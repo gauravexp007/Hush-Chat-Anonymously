@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+app/node_modules/
+app/dist/
+backend/data/
+backend/.env
+.env
+
+# Chat uploads and screenshots stay out of the code repo.
+# files/ holds private keys and test images.
+files/
+shots/

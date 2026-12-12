@@ -1,0 +1,173 @@
+import type { Message, Person, Room, SessionUser, ThemeName } from './types';
+
+const TOKEN_KEY = 'alibi-token';
+
+let token = typeof localStorage === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) ?? '';
+
+export function setToken(next: string | null) {
+  token = next ?? '';
+  if (next) localStorage.setItem(TOKEN_KEY, next);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+export function getToken() {
+  return token;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (token) headers.set('authorization', `Bearer ${token}`);
+  if (init.body && !(init.body instanceof FormData)) headers.set('content-type', 'application/json');
+  const res = await fetch(path, { ...init, headers });
+  if (!res.ok) {
+    let message = 'Something went wrong. Try again.';
+    try {
+      const data = await res.json();
+      if (typeof data.detail === 'string') message = data.detail;
+      else if (Array.isArray(data.detail) && data.detail[0]?.msg) message = data.detail[0].msg;
+    } catch {
+      /* keep the generic message */
+    }
+    throw new ApiError(message, res.status);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: SessionUser;
+  rooms?: Room[];
+}
+
+export const api = {
+  checkUsername: (username: string) =>
+    request<{ available: boolean; reason: string }>(
+      `/api/auth/check?username=${encodeURIComponent(username)}`,
+    ),
+  register: (body: { username: string; email: string; password: string }) =>
+    request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  login: (body: { username: string; password: string }) =>
+    request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  me: () => request<{ user: SessionUser }>('/api/auth/me'),
+  saveStyle: (body: { theme?: ThemeName; wallpaper?: string }) =>
+    request<{ user: SessionUser }>('/api/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
+  changePassword: (body: { current: string; next: string }) =>
+    request<{ token: string }>('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  forgot: (email: string) =>
+    request<{ sent: boolean; mailSent?: boolean; devLink?: string }>('/api/auth/forgot', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  reset: (body: { token: string; password: string }) =>
+    request<AuthResponse>('/api/auth/reset', { method: 'POST', body: JSON.stringify(body) }),
+  wipe: () => request<{ ok: boolean }>('/api/me/wipe', { method: 'POST' }),
+
+  rooms: () => request<{ rooms: Room[] }>('/api/rooms'),
+  room: (id: string) =>
+    request<{ room: Room; people: Person[]; typingUserIds: string[]; muted: boolean }>(
+      `/api/rooms/${id}`,
+    ),
+  messages: (id: string, before?: number) =>
+    request<{ messages: Message[]; hasMore: boolean; people: Person[] }>(
+      `/api/rooms/${id}/messages${before ? `?before=${before}` : ''}`,
+    ),
+  send: (id: string, body: { body: string; kind?: string; replyToId?: string | null }) =>
+    request<{ message: Message }>(`/api/rooms/${id}/messages`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  react: (roomId: string, messageId: string, emoji: string) =>
+    request<{ reactions: Message['reactions'] }>(
+      `/api/rooms/${roomId}/messages/${messageId}/reactions`,
+      { method: 'POST', body: JSON.stringify({ emoji }) },
+    ),
+  removeMessage: (roomId: string, messageId: string) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/messages/${messageId}`, { method: 'DELETE' }),
+  search: (roomId: string, q: string) =>
+    request<{ messageIds: string[] }>(
+      `/api/rooms/${roomId}/search?q=${encodeURIComponent(q)}`,
+    ),
+  read: (roomId: string) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/read`, { method: 'POST' }),
+  createRoom: (body: {
+    name: string;
+    kind: 'room' | 'club';
+    topic?: string;
+    approval?: boolean;
+    lifetime?: 'permanent' | 'temporary';
+  }) =>
+    request<{ room: Room; roomId: string }>('/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  joinRoom: (code: string) =>
+    request<{ room: Room; roomId: string }>('/api/rooms/join', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  leaveRoom: (roomId: string) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/leave`, { method: 'POST' }),
+  moderate: (roomId: string, userId: string, action: 'mute' | 'unmute' | 'kick' | 'ban' | 'unban') =>
+    request<{ ok: boolean; people: Person[] }>(`/api/rooms/${roomId}/members/${userId}/${action}`, {
+      method: 'POST',
+    }),
+  report: (roomId: string, body: { targetId?: string; messageId?: string; reason: string }) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/report`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  leaveRoomById: (roomId: string) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/leave`, { method: 'POST' }),
+  block: (roomId: string, targetId: string) =>
+    request<{ blocked: string[] }>(`/api/rooms/${roomId}/block/${targetId}`, { method: 'POST' }),
+
+  clubs: (q = '') =>
+    request<{
+      clubs: Array<{
+        id: string;
+        name: string;
+        topic: string;
+        memberCount: number;
+        openJoin: boolean;
+        joined: boolean;
+        pending: boolean;
+        role: string | null;
+        people: Person[];
+      }>;
+    }>(`/api/clubs${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  joinClub: (id: string) =>
+    request<{ status: string }>(`/api/clubs/${id}/join`, { method: 'POST' }),
+  clubRequests: (id: string) =>
+    request<{ requests: Array<{ id: string; mask: string; color: string; at: number }> }>(
+      `/api/clubs/${id}/requests`,
+    ),
+  decide: (clubId: string, userId: string, action: 'approve' | 'deny') =>
+    request<{ ok: boolean }>(`/api/clubs/${clubId}/requests/${userId}/${action}`, {
+      method: 'POST',
+    }),
+
+  blocks: () =>
+    request<{ blocked: Array<{ id: string; mask: string; color: string }> }>('/api/me/blocks'),
+  unblock: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/blocks/${id}`, { method: 'DELETE' }),
+
+  upload: async (file: Blob, name = 'drawing.png') => {
+    const data = new FormData();
+    data.append('file', file, name);
+    return request<{ id: string; url: string }>('/api/media', { method: 'POST', body: data });
+  },
+};
+
+export const DEMO_LOGIN = { username: 'host', password: 'hush-demo-2026' };

@@ -1,0 +1,423 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Ban, Clock, Copy, Ellipsis, Flag, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
+import { Avatar } from '../../components/ui/Avatar';
+import { EmojiPopover } from './EmojiPicker';
+import { cn } from '../../lib/cn';
+import type { Message, Person } from '../../lib/types';
+
+const QUICK = ['😂', '🔥', '🫶', '👀'];
+
+const timeOf = (ts: number) =>
+  new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(ts);
+
+function useCoarsePointer() {
+  const [coarse, setCoarse] = useState(false);
+  useEffect(() => {
+    setCoarse(window.matchMedia('(pointer: coarse)').matches);
+  }, []);
+  return coarse;
+}
+
+interface Props {
+  message: Message;
+  author?: Person;
+  mine: boolean;
+  grouped: boolean;
+  showTime: boolean;
+  canModerate: boolean;
+  replyTo?: { mask: string; snippet: string };
+  onReact: (messageId: string, emoji: string) => void;
+  onReply: (message: Message) => void;
+  onDelete: (messageId: string) => void;
+  onBlock: (author: Person) => void;
+  onReport: (author: Person, messageId: string) => void;
+  notify: (text: string) => void;
+}
+
+export function MessageBubble({
+  message,
+  author,
+  mine,
+  grouped,
+  showTime,
+  canModerate,
+  replyTo,
+  onReact,
+  onReply,
+  onDelete,
+  onBlock,
+  onReport,
+  notify,
+}: Props) {
+  const reduced = useReducedMotion();
+  const coarse = useCoarsePointer();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [bursts, setBursts] = useState<Array<{ id: number; emoji: string }>>([]);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [menuOpen]);
+
+  function react(emoji: string) {
+    onReact(message.id, emoji);
+    const id = Date.now() + Math.random();
+    setBursts((list) => [...list, { id, emoji }]);
+    window.setTimeout(() => setBursts((list) => list.filter((item) => item.id !== id)), 720);
+    setPickerOpen(false);
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(message.body);
+      notify('Copied.');
+    } catch {
+      notify('Could not copy this message.');
+    }
+    setMenuOpen(false);
+  }
+
+  if (message.kind === 'system') {
+    return (
+      <p className="mx-auto max-w-[34rem] px-6 py-3 text-center text-xs leading-relaxed text-muted">
+        {message.body}
+      </p>
+    );
+  }
+
+  const isSticker = message.kind === 'sticker';
+  const isImage = message.kind === 'image';
+
+  return (
+    <div
+      className={cn(
+        'group flex gap-2 px-3 sm:px-5',
+        mine ? 'flex-row-reverse' : 'flex-row',
+        grouped ? 'mt-1' : 'mt-4',
+      )}
+    >
+      {!mine ? (
+        grouped ? (
+          <span className="w-8 shrink-0" aria-hidden />
+        ) : (
+          <Avatar
+            mask={author?.mask ?? 'unknown'}
+            color={author?.color ?? '#A3AEA9'}
+            size={32}
+            online={author?.online}
+            className="mt-5"
+          />
+        )
+      ) : null}
+
+      <div className={cn('flex min-w-0 max-w-[86%] flex-col sm:max-w-[70%]', mine ? 'items-end' : 'items-start')}>
+        {!grouped ? (
+          <div className="mb-1 flex items-center gap-1.5 px-1">
+            <span className="text-xs font-medium text-text">{mine ? 'you' : author?.mask}</span>
+            {author?.role === 'moderator' ? (
+              <span className="rounded-xs border border-line px-1 py-px text-[10px] leading-tight text-muted">
+                mod
+              </span>
+            ) : null}
+            {author?.role === 'creator' && !mine ? (
+              <span className="rounded-xs border border-line px-1 py-px text-[10px] leading-tight text-muted">
+                host
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        <motion.div
+          drag={coarse && !reduced ? 'x' : false}
+          dragDirectionLock
+          dragConstraints={{ left: 0, right: 96 }}
+          dragElastic={0.35}
+          dragSnapToOrigin
+          onDragEnd={(_, info) => {
+            if (info.offset.x > 48) onReply(message);
+          }}
+          className="relative"
+          style={{ touchAction: 'pan-y' }}
+        >
+          <div
+            className={cn(
+              'rounded-lg transition-[opacity,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)]',
+              showTime && (mine ? 'rounded-br-xs' : 'rounded-bl-xs'),
+              isSticker || isImage ? 'overflow-hidden bg-transparent p-0' : 'px-3.5 py-2.5',
+              mine
+                ? isSticker || isImage
+                  ? ''
+                  : 'bg-accent text-accent-ink'
+                : isSticker || isImage
+                  ? ''
+                  : 'bg-surface2 text-text',
+              message.pending ? 'scale-[0.985] opacity-70' : 'scale-100 opacity-100',
+            )}
+          >
+            {replyTo ? (
+              <div
+                className={cn(
+                  'mb-1.5 border-l-2 pl-2 text-xs opacity-75',
+                  isImage && 'mx-3 mt-2 rounded-xs bg-surface2 px-2 py-1',
+                )}
+                style={{ borderColor: 'currentColor' }}
+              >
+                <span className="font-medium">{replyTo.mask}</span>
+                <span className="ml-1.5 line-clamp-1">{replyTo.snippet}</span>
+              </div>
+            ) : null}
+
+            {isSticker ? (
+              <span className="block select-none text-[52px] leading-none">{message.body}</span>
+            ) : isImage ? (
+              <img
+                src={message.body}
+                alt={`Picture from ${mine ? 'you' : (author?.mask ?? 'someone')}`}
+                loading="lazy"
+                className="max-h-72 w-auto max-w-full rounded-lg border border-line object-contain transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-[1.015]"
+              />
+            ) : (
+              <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{message.body}</p>
+            )}
+          </div>
+
+          <AnimatePresence>
+            {bursts.map((burst) => (
+              <motion.span
+                key={burst.id}
+                aria-hidden
+                initial={{ opacity: 0, y: 4, scale: 0.5 }}
+                animate={{ opacity: [0, 1, 1, 0], y: -42, scale: [0.6, 1.1, 1] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
+                className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-2xl"
+              >
+                {burst.emoji}
+              </motion.span>
+            ))}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {pickerOpen ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.92, y: 4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className={cn(
+                  'absolute bottom-full z-20 mb-2 flex gap-0.5 rounded-md border border-line bg-surface p-1 shadow-[0_16px_36px_-20px_rgba(0,0,0,0.9)]',
+                  mine ? 'right-0' : 'left-0',
+                )}
+              >
+                {QUICK.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    aria-label={`React ${emoji}`}
+                    onClick={() => react(emoji)}
+                    className="grid size-9 place-items-center rounded-xs text-lg transition-transform duration-150 hover:scale-110 hover:bg-surface2 active:scale-95"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  aria-label="More reactions"
+                  onClick={() => {
+                    setPickerOpen(false);
+                    setAllOpen(true);
+                  }}
+                  className="grid size-9 place-items-center rounded-xs text-muted transition-colors duration-150 hover:bg-surface2 hover:text-text"
+                >
+                  <Plus size={16} strokeWidth={2.2} />
+                </button>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {menuOpen ? (
+              <motion.div
+                ref={menuRef}
+                initial={{ opacity: 0, y: 4, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.14 }}
+                className={cn(
+                  'elev-3 absolute top-full z-30 mt-1 w-44 rounded-md border border-line bg-surface p-1',
+                  mine ? 'right-0' : 'left-0',
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onReply(message);
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                >
+                  <Reply size={15} strokeWidth={1.9} className="text-muted" />
+                  Reply
+                </button>
+                {message.kind === 'text' ? (
+                  <button
+                    type="button"
+                    onClick={copyText}
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  >
+                    <Copy size={15} strokeWidth={1.9} className="text-muted" />
+                    Copy text
+                  </button>
+                ) : null}
+                {mine || canModerate ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDelete(message.id);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
+                  >
+                    <Trash2 size={15} strokeWidth={1.9} />
+                    Delete
+                  </button>
+                ) : null}
+                {!mine && author ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onReport(author, message.id);
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                    >
+                      <Flag size={15} strokeWidth={1.9} className="text-muted" />
+                      Report
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onBlock(author);
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                    >
+                      <Ban size={15} strokeWidth={1.9} className="text-muted" />
+                      Block this mask
+                    </button>
+                  </>
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <div
+            className={cn(
+              'absolute top-1/2 hidden -translate-y-1/2 items-center gap-0.5 sm:flex',
+              'sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:opacity-100',
+              mine ? 'right-full mr-1 flex-row-reverse' : 'left-full ml-1',
+            )}
+          >
+            <button
+              type="button"
+              aria-label="Add a reaction"
+              onClick={() => setPickerOpen((v) => !v)}
+              className="text-muted transition-colors duration-150 hover:text-text"
+            >
+              <span className="grid size-8 place-items-center rounded-full border border-line bg-surface">
+                <SmilePlus size={15} strokeWidth={1.9} />
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label="More actions"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="text-muted transition-colors duration-150 hover:text-text"
+            >
+              <span className="grid size-8 place-items-center rounded-full border border-line bg-surface">
+                <Ellipsis size={15} strokeWidth={1.9} />
+              </span>
+            </button>
+          </div>
+        </motion.div>
+
+        {message.reactions.length > 0 ? (
+          <div className={cn('mt-1 flex flex-wrap gap-1', mine ? 'justify-end' : 'justify-start')}>
+            {message.reactions.map((reaction) => (
+              <button
+                key={reaction.emoji}
+                type="button"
+                onClick={() => react(reaction.emoji)}
+                aria-label={`${reaction.emoji} ${reaction.count}, ${reaction.mine ? 'remove yours' : 'add yours'}`}
+                aria-pressed={reaction.mine}
+                className={cn(
+                  'flex h-7 items-center gap-1 rounded-full border px-2 text-xs transition-transform duration-150 active:scale-95',
+                  reaction.mine
+                    ? 'border-accent bg-surface2 text-text'
+                    : 'border-line bg-surface text-muted hover:text-text',
+                )}
+              >
+                <span className="text-sm leading-none">{reaction.emoji}</span>
+                <motion.span
+                  key={reaction.count}
+                  initial={reduced ? false : { scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+                  className="tabular-nums"
+                >
+                  {reaction.count}
+                </motion.span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className={cn('mt-1 flex items-center gap-1.5 px-1', mine ? 'flex-row-reverse' : 'flex-row')}>
+          {showTime ? (
+            <time
+              dateTime={new Date(message.sentAt).toISOString()}
+              className="flex items-center gap-1 text-[11px] text-muted"
+            >
+              {message.pending ? (
+                <>
+                  <Clock size={11} strokeWidth={2} aria-hidden />
+                  <span className="sr-only">Sending.</span>
+                </>
+              ) : null}
+              {timeOf(message.sentAt)}
+            </time>
+          ) : null}
+          <span className="flex items-center gap-0.5 sm:hidden">
+            <button
+              type="button"
+              aria-label="React to this message"
+              onClick={() => setPickerOpen((v) => !v)}
+              className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-surface2"
+            >
+              <SmilePlus size={14} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              aria-label="More actions"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-surface2"
+            >
+              <Ellipsis size={14} strokeWidth={2} />
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <EmojiPopover open={allOpen} onClose={() => setAllOpen(false)} onPick={(emoji) => react(emoji)} />
+    </div>
+  );
+}

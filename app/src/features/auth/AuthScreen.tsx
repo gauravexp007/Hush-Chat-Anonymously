@@ -1,0 +1,521 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  ArrowRight,
+  AtSign,
+  Check,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+  Mail,
+  UserRound,
+} from 'lucide-react';
+import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
+import { useSession } from '../../lib/session';
+import { cn } from '../../lib/cn';
+
+type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
+
+const inputClass =
+  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+
+const labelClass = 'text-xs font-medium text-text';
+
+function Field({
+  label,
+  hint,
+  error,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  hint?: string;
+  error?: string;
+  htmlFor: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className={labelClass}>
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p role="alert" className="text-[11px] leading-snug text-alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="text-[11px] leading-snug text-muted">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  placeholder = 'At least 8 characters',
+  autoComplete = 'current-password',
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoComplete?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={shown ? 'text' : 'password'}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        className={cn(inputClass, 'pr-11')}
+        required
+        minLength={8}
+      />
+      <button
+        type="button"
+        onClick={() => setShown((v) => !v)}
+        aria-label={shown ? 'Hide password' : 'Show password'}
+        className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors duration-150 hover:text-text"
+      >
+        {shown ? <EyeOff size={17} strokeWidth={1.8} /> : <Eye size={17} strokeWidth={1.8} />}
+      </button>
+    </div>
+  );
+}
+
+function errorText(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  return 'The server did not answer. Check your connection and try again.';
+}
+
+export function AuthScreen({
+  initialMode = 'signin',
+  resetToken,
+  onDone,
+}: {
+  initialMode?: Mode;
+  resetToken?: string;
+  onDone?: () => void;
+}) {
+  const { signIn, signUp, adopt } = useSession();
+  const reduced = useReducedMotion();
+  const [mode, setMode] = useState<Mode>(resetToken ? 'reset' : initialMode);
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [check, setCheck] = useState<{ available: boolean; reason: string } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [mail, setMail] = useState<{ mailSent: boolean; devLink?: string } | null>(null);
+  const [done, setDone] = useState('');
+  const usernameId = useId();
+  const emailId = useId();
+  const passwordId = useId();
+  const confirmId = useId();
+  const debounce = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (mode !== 'signup') return;
+    const name = username.trim().toLowerCase();
+    if (name.length < 3) {
+      setCheck(null);
+      return;
+    }
+    setChecking(true);
+    if (debounce.current) window.clearTimeout(debounce.current);
+    debounce.current = window.setTimeout(() => {
+      api
+        .checkUsername(name)
+        .then(setCheck)
+        .catch(() => setCheck(null))
+        .finally(() => setChecking(false));
+    }, 380);
+    return () => {
+      if (debounce.current) window.clearTimeout(debounce.current);
+    };
+  }, [username, mode]);
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError('');
+    setMail(null);
+    setDone('');
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (mode === 'signup' && password.length < 8) {
+      setError('Use at least 8 characters.');
+      return;
+    }
+    if (mode === 'reset' && password !== confirm) {
+      setError('The two passwords do not match.');
+      return;
+    }
+    setBusy(true);
+    try {
+      if (mode === 'signin') {
+        await signIn(username.trim().toLowerCase(), password);
+        onDone?.();
+      } else if (mode === 'signup') {
+        if (check && !check.available) {
+          setError(check.reason || 'That name is taken.');
+          return;
+        }
+        await signUp({ username: username.trim().toLowerCase(), email: email.trim(), password });
+        onDone?.();
+      } else if (mode === 'forgot') {
+        const res = await api.forgot(email.trim());
+        setMail({ mailSent: Boolean(res.mailSent), devLink: res.devLink });
+      } else if (mode === 'reset' && resetToken) {
+        const res = await api.reset({ token: resetToken, password });
+        adopt(res.token, res.user);
+        history.replaceState({}, '', location.pathname);
+        onDone?.();
+      }
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function useDemo() {
+    setBusy(true);
+    setError('');
+    try {
+      await signIn(DEMO_LOGIN.username, DEMO_LOGIN.password);
+      onDone?.();
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const heading =
+    mode === 'signin'
+      ? 'Welcome back'
+      : mode === 'signup'
+        ? 'Pick a name'
+        : mode === 'forgot'
+          ? 'Get back in'
+          : 'Set a new password';
+
+  const sub =
+    mode === 'signin'
+      ? 'Sign in with your username. Rooms only ever see your mask.'
+      : mode === 'signup'
+        ? 'Your username is yours. In every room you wear a mask instead.'
+        : mode === 'forgot'
+          ? 'We send a reset link to the email on your account.'
+          : 'This link works once. Choose a new password and sign in.';
+
+  return (
+    <div className="grid min-h-dvh bg-bg text-text lg:grid-cols-[1.08fr_1fr]">
+      <aside className="relative hidden flex-col overflow-hidden border-r border-line bg-surface p-10 lg:flex xl:p-14">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.5]"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse 70% 50% at 10% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(ellipse 60% 60% at 100% 100%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%)',
+          }}
+        />
+        <div className="relative flex items-center gap-2.5">
+          <span
+            aria-hidden
+            className="grid size-9 place-items-center rounded-sm bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
+          >
+            h
+          </span>
+          <span className="display text-lg font-semibold tracking-tight">hush</span>
+        </div>
+
+        <div className="relative flex flex-1 flex-col justify-center">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">
+            Rooms without names
+          </p>
+          <h1 className="display mt-4 max-w-[13ch] text-[clamp(2.6rem,4.4vw,4rem)] font-semibold leading-[0.98]">
+            Talk like nobody is keeping notes.
+          </h1>
+          <p className="mt-6 max-w-[28ch] text-[15px] leading-relaxed text-muted">
+            One username. A new mask in every room.
+          </p>
+        </div>
+      </aside>
+
+      <main className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10">
+        <div className="mx-auto w-full max-w-[392px]">
+          <div className="mb-9 flex items-center gap-2.5 lg:hidden">
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center rounded-sm bg-accent font-display text-base font-extrabold lowercase text-accent-ink"
+            >
+              h
+            </span>
+            <span className="display text-base font-semibold tracking-tight">hush</span>
+          </div>
+
+          <motion.div
+            key={mode}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+          >
+            <h2 className="display text-[26px] font-semibold leading-tight">{heading}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{sub}</p>
+
+            {done ? (
+              <div className="mt-7 flex items-start gap-3 rounded-md border border-line bg-surface p-4">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
+                  <Check size={13} strokeWidth={3} />
+                </span>
+                <p className="text-sm leading-relaxed text-text">{done}</p>
+              </div>
+            ) : mode === 'forgot' && mail ? (
+              <div className="mt-7 rounded-md border border-line bg-surface p-4">
+                <p className="text-sm text-text">
+                  {mail.mailSent
+                    ? 'The link is on its way. It expires in 30 minutes and works once.'
+                    : 'No mail server is set up on this install, so here is the link.'}
+                </p>
+                {mail.devLink ? (
+                  <a
+                    href={mail.devLink}
+                    className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink"
+                  >
+                    <KeyRound size={14} strokeWidth={2.2} />
+                    Open the reset link
+                  </a>
+                ) : null}
+              </div>
+            ) : (
+              <form className="mt-7 flex flex-col gap-4" onSubmit={submit} noValidate>
+                {mode === 'signin' || mode === 'signup' ? (
+                  <Field
+                    label="Username"
+                    htmlFor={usernameId}
+                    error={
+                      mode === 'signup' && username.length >= 3 && check && !check.available
+                        ? check.reason
+                        : undefined
+                    }
+                    hint={
+                      mode === 'signup'
+                        ? checking
+                          ? 'Checking that name…'
+                          : check?.available
+                            ? 'That name is free.'
+                            : 'Letters, numbers, - and _. This is the name only you see.'
+                        : undefined
+                    }
+                  >
+                    <div className="relative">
+                      <UserRound
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                      />
+                      <input
+                        id={usernameId}
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value)}
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="calm-otter"
+                        className={cn(inputClass, 'pl-9')}
+                        required
+                        minLength={3}
+                        maxLength={24}
+                      />
+                      {mode === 'signup' && check?.available ? (
+                        <Check
+                          size={15}
+                          strokeWidth={2.6}
+                          aria-hidden
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-accent"
+                        />
+                      ) : null}
+                    </div>
+                  </Field>
+                ) : null}
+
+                {mode === 'signup' || mode === 'forgot' ? (
+                  <Field
+                    label="Email"
+                    htmlFor={emailId}
+                    hint="Only used to reset your password. Never shown in a room."
+                  >
+                    <div className="relative">
+                      <AtSign
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                      />
+                      <input
+                        id={emailId}
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        className={cn(inputClass, 'pl-9')}
+                        required
+                      />
+                    </div>
+                  </Field>
+                ) : null}
+
+                {mode !== 'forgot' ? (
+                  <Field
+                    label={mode === 'reset' ? 'New password' : 'Password'}
+                    htmlFor={passwordId}
+                    hint={mode === 'signup' || mode === 'reset' ? 'At least 8 characters.' : undefined}
+                  >
+                    <div className="relative">
+                      <Lock
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden
+                        className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted"
+                      />
+                      <div className="[&_input]:pl-9">
+                        <PasswordInput
+                          id={passwordId}
+                          value={password}
+                          onChange={setPassword}
+                          placeholder={
+                            mode === 'signin' ? 'Your password' : 'At least 8 characters'
+                          }
+                          autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                        />
+                      </div>
+                    </div>
+                  </Field>
+                ) : null}
+
+                {mode === 'reset' ? (
+                  <Field label="Repeat the password" htmlFor={confirmId}>
+                    <PasswordInput
+                      id={confirmId}
+                      value={confirm}
+                      onChange={setConfirm}
+                      autoComplete="new-password"
+                      placeholder="Same again"
+                    />
+                  </Field>
+                ) : null}
+
+                {error ? (
+                  <p role="alert" className="text-xs leading-snug text-alert">
+                    {error}
+                  </p>
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-accent px-4 text-sm font-semibold text-accent-ink transition-transform duration-150 active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busy ? (
+                    <Loader2 size={17} strokeWidth={2.2} className="animate-spin" />
+                  ) : (
+                    <>
+                      {mode === 'signin'
+                        ? 'Sign in'
+                        : mode === 'signup'
+                          ? 'Create the account'
+                          : mode === 'forgot'
+                            ? 'Send the reset link'
+                            : 'Save and sign in'}
+                      <ArrowRight size={16} strokeWidth={2.2} />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+
+            {mode === 'signin' ? (
+              <div className="mt-5 flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => switchMode('forgot')}
+                  className="text-muted underline-offset-4 transition-colors duration-150 hover:text-text hover:underline"
+                >
+                  Forgot the password?
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode('signup')}
+                  className="font-medium text-text underline-offset-4 hover:underline"
+                >
+                  Create an account
+                </button>
+              </div>
+            ) : null}
+
+            {mode === 'signup' ? (
+              <p className="mt-5 text-xs text-muted">
+                Already have one?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="font-medium text-text underline-offset-4 hover:underline"
+                >
+                  Sign in
+                </button>
+              </p>
+            ) : null}
+
+            {mode === 'forgot' ? (
+              <p className="mt-5 text-xs text-muted">
+                Remembered it?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="font-medium text-text underline-offset-4 hover:underline"
+                >
+                  Back to sign in
+                </button>
+              </p>
+            ) : null}
+
+            {mode === 'signin' ? (
+              <div className="mt-9 border-t border-line pt-5">
+                <p className="text-[11px] text-muted">
+                  Demo accounts use <span className="font-mono text-text">host</span> and{' '}
+                  <span className="font-mono text-text">{DEMO_LOGIN.password}</span>.
+                </p>
+                <button
+                  type="button"
+                  onClick={useDemo}
+                  disabled={busy}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-text underline-offset-4 hover:underline disabled:opacity-50"
+                >
+                  <Mail size={13} strokeWidth={2} />
+                  Open the demo club
+                </button>
+              </div>
+            ) : null}
+          </motion.div>
+        </div>
+      </main>
+    </div>
+  );
+}

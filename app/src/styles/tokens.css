@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+/* ── Scale tokens: one radius scale, one spacing base (4px) ─────────────── */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  --ease-tap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Colour tokens, swapped per theme. Components never use raw hex. ────── */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-alert: var(--alert);
+}
+
+/* 1 — Midnight (default) */
+:root,
+[data-theme="midnight"] {
+  --bg: #0e1113;
+  --surface: #181d20;
+  --surface-2: #21282b;
+  --line: #2b3438;
+  --text: #f2f5f3;
+  --muted: #a3aea9;
+  --accent: #c6f24e;
+  --accent-ink: #0e1113;
+  --alert: #ff6b5e;
+  --shadow-ink: 0 0 0;
+  --grain: 0.035;
+  --wall-veil: 0.58;
+  color-scheme: dark;
+}
+
+/* 2 — Neon */
+[data-theme="neon"] {
+  --bg: #070b0d;
+  --surface: #0f171a;
+  --surface-2: #16232a;
+  --line: #21343c;
+  --text: #ecfbf7;
+  --muted: #8fb3aa;
+  --accent: #2bf5d1;
+  --accent-ink: #04100d;
+  --alert: #ff4d8d;
+  --shadow-ink: 0 0 0;
+  --grain: 0.04;
+  color-scheme: dark;
+}
+
+/* 3 — Forest */
+[data-theme="forest"] {
+  --bg: #0b1410;
+  --surface: #13201a;
+  --surface-2: #1a2b23;
+  --line: #26382f;
+  --text: #eaf5ee;
+  --muted: #93ac9d;
+  --accent: #7be495;
+  --accent-ink: #06210f;
+  --alert: #ff8a6b;
+  --shadow-ink: 0 0 0;
+  --grain: 0.035;
+  color-scheme: dark;
+}
+
+/* 4 — Pastel */
+[data-theme="pastel"] {
+  --bg: #fbf3ec;
+  --surface: #ffffff;
+  --surface-2: #f4e7dc;
+  --line: #e8d7c8;
+  --text: #2a2320;
+  --muted: #75675f;
+  --accent: #ffc46b;
+  --accent-ink: #2a2320;
+  --alert: #d93b2b;
+  --shadow-ink: 42 35 32;
+  --grain: 0.02;
+  --wall-veil: 0.74;
+  color-scheme: light;
+}
+
+/* 5 — Retro */
+[data-theme="retro"] {
+  --bg: #f2e3c3;
+  --surface: #fff8e7;
+  --surface-2: #efdcb4;
+  --line: #d8c096;
+  --text: #2e2418;
+  --muted: #736445;
+  --accent: #ff6b3d;
+  --accent-ink: #2e2418;
+  --alert: #b8302a;
+  --shadow-ink: 46 36 24;
+  --grain: 0.025;
+  --wall-veil: 0.74;
+  color-scheme: light;
+}
+
+/* 6 — Daylight */
+[data-theme="daylight"] {
+  --bg: #f2f5f7;
+  --surface: #ffffff;
+  --surface-2: #e7edf1;
+  --line: #d3dee4;
+  --text: #101619;
+  --muted: #566267;
+  --accent: #7fc8f8;
+  --accent-ink: #0a1418;
+  --alert: #cc3b3b;
+  --shadow-ink: 16 22 25;
+  --grain: 0.015;
+  --wall-veil: 0.78;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Film grain: one fixed layer, never on a scrolling container. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* One depth scale. Shadows are tinted to the background hue, never pure black. */
+.elev-1 {
+  box-shadow: 0 1px 0 0 var(--line);
+}
+.elev-2 {
+  box-shadow: 0 18px 40px -26px rgb(var(--shadow-ink) / 0.55);
+}
+.elev-3 {
+  box-shadow: 0 28px 60px -32px rgb(var(--shadow-ink) / 0.7);
+}
+
+/* ── Motion: one easing family, three speeds, used everywhere ───────────── */
+:root {
+  --ease-flow: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 220ms;
+  --dur-3: 360ms;
+}
+
+body {
+  transition:
+    background-color var(--dur-3) var(--ease-flow),
+    color var(--dur-3) var(--ease-flow);
+}
+
+@keyframes hush-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hush-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hush-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anim-rise {
+  animation: hush-rise var(--dur-2) var(--ease-snap) both;
+}
+.anim-fade {
+  animation: hush-fade var(--dur-2) var(--ease-snap) both;
+}
+.anim-pop {
+  animation: hush-pop 260ms var(--ease-snap) both;
+}
+.press {
+  transition: transform var(--dur-1) var(--ease-tap);
+}
+.press:active {
+  transform: scale(0.97);
+}
+.lift {
+  transition:
+    transform var(--dur-2) var(--ease-snap),
+    box-shadow var(--dur-2) var(--ease-snap);
+}
+.lift:hover {
+  transform: translateY(-1px);
+}
+
+/* Theme swap: ease every colour for a moment, then return to fast transitions. */
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color var(--dur-3) var(--ease-flow),
+    border-color var(--dur-3) var(--ease-flow),
+    color var(--dur-3) var(--ease-flow) !important;
+}
+
+/* Chat wallpaper wash. Light themes wash harder so small meta text stays readable. */
+.wall-veil {
+  background-color: var(--bg);
+  opacity: var(--wall-veil, 0.6);
+}
+
+/* Headline tracking: Bricolage needs a tighter fit at display sizes. */
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

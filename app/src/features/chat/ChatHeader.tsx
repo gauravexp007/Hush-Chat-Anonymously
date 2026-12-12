@@ -1,0 +1,241 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Copy, Ellipsis, List, LogOut, Search, Users, X } from 'lucide-react';
+import { Avatar } from '../../components/ui/Avatar';
+import { IconButton } from '../../components/ui/IconButton';
+import type { Person, Room } from '../../lib/types';
+
+interface Props {
+  room: Room | null;
+  members: Person[];
+  onlineCount: number;
+  onOpenList: () => void;
+  onSearch: (query: string) => void;
+  searchQuery: string;
+  matchCount: number;
+  onLeave: () => void;
+  onOpenPeople: () => void;
+  notify: (text: string) => void;
+}
+
+export function ChatHeader({
+  room,
+  members,
+  onlineCount,
+  onOpenList,
+  onSearch,
+  searchQuery,
+  matchCount,
+  onLeave,
+  onOpenPeople,
+  notify,
+}: Props) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const debounce = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (searchOpen) input.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  useEffect(() => {
+    if (debounce.current) window.clearTimeout(debounce.current);
+    debounce.current = window.setTimeout(() => onSearch(query), 320);
+    return () => {
+      if (debounce.current) window.clearTimeout(debounce.current);
+    };
+  }, [query, onSearch]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [menuOpen]);
+
+  async function copyCode() {
+    if (!room?.code) {
+      notify('Clubs are public. Share the name instead.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(room.code);
+      setCopied(true);
+      notify('Room code copied.');
+    } catch {
+      notify(`Your code is ${room.code}. Copy it by hand.`);
+    }
+  }
+
+  const here = members.filter((person) => person.online).slice(0, 3);
+
+  return (
+    <header className="relative shrink-0 border-b border-line bg-surface">
+      <div className="flex items-center gap-2 px-2 py-2 sm:px-3">
+        <IconButton label="All chats" onClick={onOpenList} className="md:hidden">
+          <List size={20} strokeWidth={1.8} />
+        </IconButton>
+
+        <div
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
+        >
+          {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h1 className="display truncate text-[17px] font-semibold leading-tight">
+            {room?.name ?? 'Loading room'}
+          </h1>
+          <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] leading-tight text-muted">
+            {room?.code ? (
+              <button
+                type="button"
+                onClick={copyCode}
+                className="group/code -mx-1 flex shrink-0 items-center gap-1 rounded-xs px-1 py-0.5 font-mono tracking-wider text-muted transition-colors duration-150 hover:bg-surface2 hover:text-text"
+                aria-label={`Copy room code ${room.code}`}
+              >
+                {room.code}
+                {copied ? (
+                  <Check size={11} strokeWidth={3} className="text-accent" />
+                ) : (
+                  <Copy
+                    size={11}
+                    strokeWidth={2}
+                    className="opacity-0 transition-opacity duration-150 group-hover/code:opacity-100"
+                  />
+                )}
+              </button>
+            ) : (
+              <span className="shrink-0">{room?.kind === 'club' ? 'public club' : 'private room'}</span>
+            )}
+            <span aria-hidden className="shrink-0">
+              ·
+            </span>
+            <span className="shrink-0">{onlineCount} here</span>
+            {room?.role !== 'member' ? (
+              <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
+                <span aria-hidden>·</span>
+                <span className="capitalize">{room?.role}</span>
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {here.length > 0 ? (
+          <div className="mr-1 hidden items-center lg:flex" aria-hidden>
+            <div className="flex -space-x-1.5">
+              {here.map((person) => (
+                <Avatar
+                  key={person.id}
+                  mask={person.mask}
+                  color={person.color}
+                  size={28}
+                  className="ring-2 ring-surface"
+                />
+              ))}
+            </div>
+            {members.length > here.length ? (
+              <span className="ml-1.5 text-[11px] tabular-nums text-muted">
+                +{members.length - here.length}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        <IconButton label="People in this room" onClick={onOpenPeople}>
+          <Users size={19} strokeWidth={1.8} />
+        </IconButton>
+        <IconButton label="Search this chat" onClick={() => setSearchOpen((v) => !v)}>
+          {searchOpen ? <X size={19} strokeWidth={1.9} /> : <Search size={19} strokeWidth={1.9} />}
+        </IconButton>
+
+        <div className="relative">
+          <IconButton
+            label="Room menu"
+            aria-expanded={menuOpen}
+            onClick={(event) => {
+              event.stopPropagation();
+              setMenuOpen((v) => !v);
+            }}
+          >
+            <Ellipsis size={19} strokeWidth={1.9} />
+          </IconButton>
+          <AnimatePresence>
+            {menuOpen ? (
+              <motion.div
+                initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.14 }}
+                className="elev-3 absolute right-0 top-full z-30 mt-1 w-52 rounded-md border border-line bg-surface p-1"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    void copyCode();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                >
+                  <Copy size={15} strokeWidth={1.9} className="text-muted" />
+                  Copy invite code
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onLeave();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
+                >
+                  <LogOut size={15} strokeWidth={1.9} />
+                  Leave this room
+                </button>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {searchOpen ? (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden border-t border-line"
+          >
+            <div className="flex items-center gap-2 px-3 py-2">
+              <Search size={16} strokeWidth={2} className="text-muted" aria-hidden />
+              <input
+                ref={input}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Find in this chat"
+                aria-label="Find in this chat"
+                className="h-10 w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+              />
+              {searchQuery ? (
+                <p className="shrink-0 text-xs text-muted" aria-live="polite">
+                  {matchCount} {matchCount === 1 ? 'match' : 'matches'}
+                </p>
+              ) : null}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </header>
+  );
+}

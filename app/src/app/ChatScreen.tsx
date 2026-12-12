@@ -1,0 +1,329 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, MessageSquarePlus, Plus } from 'lucide-react';
+import { ChatHeader } from '../features/chat/ChatHeader';
+import { ChatList } from '../features/chat/ChatList';
+import { MessageList } from '../features/chat/MessageList';
+import { Composer } from '../features/chat/Composer';
+import { BottomNav } from './Nav';
+import { SettingsDialog } from '../features/settings/SettingsDialog';
+import { NewRoomDialog } from '../features/rooms/NewRoomDialog';
+import { ClubExplorer } from '../features/clubs/ClubExplorer';
+import { MembersPanel } from '../features/chat/MembersPanel';
+import { Sheet } from '../components/ui/Sheet';
+import { Button } from '../components/ui/Button';
+import { useChat, useOnline } from '../lib/useChat';
+import { useSession } from '../lib/session';
+import { api } from '../lib/api';
+import type { Person, Room, ThemeName } from '../lib/types';
+import type { WallpaperId } from '../lib/wallpaper';
+
+interface Props {
+  theme: ThemeName;
+  onTheme: (theme: ThemeName) => void;
+  wallpaper: WallpaperId;
+  onWallpaper: (id: WallpaperId) => void;
+  notify: (text: string) => void;
+}
+
+type Dialog = 'new' | 'clubs' | 'settings' | 'people' | null;
+
+export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: Props) {
+  const { user } = useSession();
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [roomsLoaded, setRoomsLoaded] = useState(false);
+  const [activeRoomId, setActiveRoomId] = useState<string>('');
+  const [listOpen, setListOpen] = useState(false);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchIds, setSearchIds] = useState<string[]>([]);
+  const online = useOnline();
+  const refreshTimer = useRef<number | null>(null);
+
+  const loadRooms = useCallback(async () => {
+    try {
+      const { rooms: list } = await api.rooms();
+      setRooms(list);
+      setActiveRoomId((current) => {
+        if (current && list.some((room) => room.id === current)) return current;
+        return (list.find((room) => room.unread > 0) ?? list[0])?.id ?? '';
+      });
+    } catch {
+      /* the header shows an offline bar; keep the last list */
+    } finally {
+      setRoomsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRooms();
+  }, [loadRooms]);
+
+  const onRoomsDirty = useCallback(() => {
+    if (refreshTimer.current) return;
+    refreshTimer.current = window.setTimeout(() => {
+      refreshTimer.current = null;
+      void loadRooms();
+    }, 400);
+  }, [loadRooms]);
+
+  useEffect(() => () => {
+    if (refreshTimer.current) window.clearTimeout(refreshTimer.current);
+  }, []);
+
+  const activeRoom = rooms.find((room) => room.id === activeRoomId) ?? null;
+  const chat = useChat(activeRoomId, user?.id ?? '', onRoomsDirty);
+
+  const people = useMemo(() => {
+    const map = new Map<string, Person>();
+    chat.people.forEach((person) => map.set(person.id, person));
+    return map;
+  }, [chat.people]);
+
+  const peopleList = chat.people;
+
+  const onlineCount = useMemo(
+    () => peopleList.filter((person) => person.online || person.id === user?.id).length,
+    [peopleList, user?.id],
+  );
+
+  const openChat = useCallback((roomId: string) => {
+    setActiveRoomId(roomId);
+    setListOpen(false);
+    setSearchQuery('');
+    setSearchIds([]);
+  }, []);
+
+  const joined = useCallback(
+    async (roomId: string) => {
+      setDialog(null);
+      await loadRooms();
+      openChat(roomId);
+      notify('You are in.');
+    },
+    [loadRooms, openChat, notify],
+  );
+
+  async function search(q: string) {
+    setSearchQuery(q);
+    if (!q.trim() || !activeRoom) {
+      setSearchIds([]);
+      return;
+    }
+    try {
+      const { messageIds } = await api.search(activeRoom.id, q.trim());
+      setSearchIds(messageIds);
+    } catch {
+      setSearchIds([]);
+    }
+  }
+
+  async function leaveRoom() {
+    if (!activeRoom) return;
+    const ok = window.confirm(`Leave “${activeRoom.name}”? Your messages stay for the room.`);
+    if (!ok) return;
+    await api.leaveRoom(activeRoom.id).catch(() => undefined);
+    notify('You left the room.');
+    setRooms((current) => current.filter((room) => room.id !== activeRoom.id));
+    setActiveRoomId('');
+    await loadRooms();
+  }
+
+  const hasRooms = rooms.length > 0;
+
+  return (
+    <div className="flex h-dvh overflow-hidden bg-bg text-text">
+      <div className="hidden w-[344px] shrink-0 border-r border-line bg-surface md:block">
+        <ChatList
+          rooms={rooms}
+          activeId={activeRoomId}
+          username={user?.username ?? ''}
+          mask={user?.mask ?? ''}
+          onNew={() => setDialog('new')}
+          onSettings={() => setDialog('settings')}
+          onExploreClubs={() => setDialog('clubs')}
+          onSelect={openChat}
+        />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {!online ? (
+          <div className="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-2 text-xs text-muted">
+            <AlertTriangle size={14} strokeWidth={2} className="text-alert" />
+            You are offline. Sending is paused until the connection returns.
+          </div>
+        ) : null}
+
+        {hasRooms ? (
+          <>
+            <ChatHeader
+              room={activeRoom}
+              members={peopleList}
+              onlineCount={onlineCount}
+              onOpenList={() => setListOpen(true)}
+              onSearch={search}
+              searchQuery={searchQuery}
+              matchCount={searchIds.length}
+              onLeave={leaveRoom}
+              onOpenPeople={() => setDialog('people')}
+              notify={notify}
+            />
+
+            <MessageList
+              messages={chat.messages}
+              peopleById={Object.fromEntries(people)}
+              meId={user?.id ?? ''}
+              typingUserIds={chat.typingUserIds}
+              status={chat.status}
+              wallpaper={wallpaper}
+              canModerate={(activeRoom?.role ?? 'member') !== 'member'}
+              highlightIds={searchIds}
+              searchQuery={searchQuery}
+              onReact={chat.react}
+              onReply={(message) => chat.setReplyTo(message)}
+              onRetry={chat.reload}
+              notify={notify}
+              onBlock={async (person) => {
+                if (!activeRoom) return;
+                await api.block(activeRoom.id, person.id).catch(() => undefined);
+                notify(`You blocked ${person.mask}.`);
+                chat.reload();
+              }}
+              onReport={async (person, messageId) => {
+                if (!activeRoom) return;
+                await api
+                  .report(activeRoom.id, {
+                    targetId: person.id,
+                    messageId,
+                    reason: 'Reported from the room.',
+                  })
+                  .catch(() => undefined);
+                notify('Report sent. A host sees it.');
+              }}
+              onDelete={async (messageId) => {
+                notify('Message deleted.');
+                await chat.remove(messageId);
+              }}
+            />
+
+            <Composer
+              onSend={chat.send}
+              onTyping={chat.notifyTyping}
+              replyTo={chat.replyTo}
+              replyToMask={
+                chat.replyTo?.authorId ? people.get(chat.replyTo.authorId)?.mask : undefined
+              }
+              onCancelReply={() => chat.setReplyTo(null)}
+              notify={notify}
+              disabled={!online || chat.muted}
+              muted={chat.muted}
+            />
+          </>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
+            {!roomsLoaded ? (
+              <div className="w-full max-w-sm animate-pulse space-y-3" aria-hidden>
+                <div className="mx-auto size-14 rounded-full bg-surface2" />
+                <div className="mx-auto h-4 w-40 rounded-full bg-surface2" />
+                <div className="mx-auto h-3 w-56 rounded-full bg-surface2" />
+              </div>
+            ) : (
+              <>
+                <div
+                  aria-hidden
+                  className="grid size-14 place-items-center rounded-full border border-line bg-surface text-muted"
+                >
+                  <MessageSquarePlus size={24} strokeWidth={1.6} />
+                </div>
+                <h1 className="display mt-4 text-xl font-semibold">No rooms yet</h1>
+                <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted">
+                  Start a private room and share its code, or join a club and see who is around.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                  <Button onClick={() => setDialog('new')}>
+                    <Plus size={16} strokeWidth={2.4} />
+                    New room
+                  </Button>
+                  <Button variant="quiet" onClick={() => setDialog('clubs')}>
+                    Explore clubs
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <BottomNav
+          notify={notify}
+          settingsOpen={dialog === 'settings'}
+          onSettings={() => setDialog((current) => (current === 'settings' ? null : 'settings'))}
+          onClubs={() => setDialog('clubs')}
+          onNew={() => setDialog('new')}
+        />
+      </div>
+
+      <Sheet open={listOpen} onClose={() => setListOpen(false)} label="All chats">
+        <div className="h-[78dvh]">
+          <ChatList
+            rooms={rooms}
+            activeId={activeRoomId}
+            username={user?.username ?? ''}
+            mask={user?.mask ?? ''}
+            onNew={() => {
+              setListOpen(false);
+              setDialog('new');
+            }}
+            onSettings={() => {
+              setListOpen(false);
+              setDialog('settings');
+            }}
+            onExploreClubs={() => {
+              setListOpen(false);
+              setDialog('clubs');
+            }}
+            onSelect={openChat}
+          />
+        </div>
+      </Sheet>
+
+      <NewRoomDialog
+        open={dialog === 'new'}
+        onClose={() => setDialog(null)}
+        notify={notify}
+        onJoined={joined}
+      />
+
+      <MembersPanel
+        open={dialog === 'people'}
+        onClose={() => setDialog(null)}
+        people={peopleList}
+        meId={user?.id ?? ''}
+        roomId={activeRoomId}
+        role={activeRoom?.role ?? 'member'}
+        notify={notify}
+        onChanged={() => {
+          chat.reload();
+          void loadRooms();
+        }}
+      />
+
+      <ClubExplorer
+        open={dialog === 'clubs'}
+        onClose={() => setDialog(null)}
+        notify={notify}
+        onJoined={joined}
+      />
+
+      <SettingsDialog
+        open={dialog === 'settings'}
+        onClose={() => setDialog(null)}
+        theme={theme}
+        onTheme={onTheme}
+        wallpaper={wallpaper}
+        onWallpaper={onWallpaper}
+        notify={notify}
+        onRoomsChanged={loadRooms}
+      />
+
+    </div>
+  );
+}

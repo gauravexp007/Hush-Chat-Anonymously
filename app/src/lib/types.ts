@@ -1,0 +1,71 @@
+/** Shapes shared with the API. One place to keep the client honest. */
+
+export type ThemeName = 'midnight' | 'neon' | 'forest' | 'pastel' | 'retro' | 'daylight';
+
+export type Role = 'creator' | 'moderator' | 'member';
+
+export interface Person {
+  id: string;
+  /** Mask shown to others: a word pair, never the username. */
+  mask: string;
+  color: string;
+  role: Role;
+  online: boolean;
+}
+
+export interface SessionUser {
+  id: string;
+  username: string;
+  email: string;
+  mask: string;
+  color: string;
+  theme: ThemeName;
+  wallpaper: string;
+}
+
+export type MessageKind = 'text' | 'sticker' | 'image' | 'system';
+
+export interface Reaction {
+  emoji: string;
+  count: number;
+  mine: boolean;
+}
+
+export interface Message {
+  id: string;
+  authorId: string | null;
+  kind: MessageKind;
+  body: string;
+  sentAt: number;
+  replyToId?: string | null;
+  reactions: Reaction[];
+  pending?: boolean;
+  /** True only for messages that arrive after the thread loads. History never animates. */
+  fresh?: boolean;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  kind: 'room' | 'club';
+  /** Temporary rooms are never saved to the cloud database. */
+  lifetime: 'permanent' | 'temporary';
+  code: string | null;
+  topic: string;
+  memberCount: number;
+  unread: number;
+  lastLine: string;
+  lastAt: number;
+  role: Role;
+  status: 'active' | 'pending' | 'banned';
+}
+
+export interface Thread {
+  room: Room;
+  messages: Message[];
+  people: Person[];
+  typingUserIds: string[];
+  muted?: boolean;
+}
+
+export type LoadStatus = 'loading' | 'ready' | 'error';

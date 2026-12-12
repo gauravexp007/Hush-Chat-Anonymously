@@ -1,0 +1,102 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { api, getToken, setToken } from './api';
+import { socket } from './realtime';
+import type { SessionUser } from './types';
+
+interface SessionValue {
+  user: SessionUser | null;
+  ready: boolean;
+  signIn: (username: string, password: string) => Promise<void>;
+  signUp: (input: { username: string; email: string; password: string }) => Promise<void>;
+  adopt: (token: string, user: SessionUser) => void;
+  signOut: () => void;
+  updateUser: (patch: Partial<SessionUser>) => void;
+  accessToken: string;
+}
+
+const SessionContext = createContext<SessionValue | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    if (!getToken()) {
+      setReady(true);
+      return;
+    }
+    api
+      .me()
+      .then(({ user: found }) => {
+        if (!alive) return;
+        setUser(found);
+      })
+      .catch(() => {
+        setToken(null);
+      })
+      .finally(() => {
+        if (alive) setReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const token = getToken();
+    if (user && token) socket.connect(token);
+    return () => socket.disconnect();
+  }, [user]);
+
+  const signIn = useCallback(async (username: string, password: string) => {
+    const res = await api.login({ username, password });
+    setToken(res.token);
+    setUser(res.user);
+  }, []);
+
+  const signUp = useCallback(
+    async (input: { username: string; email: string; password: string }) => {
+      const res = await api.register(input);
+      setToken(res.token);
+      setUser(res.user);
+    },
+    [],
+  );
+
+  const adopt = useCallback((token: string, next: SessionUser) => {
+    setToken(token);
+    setUser(next);
+  }, []);
+
+  const signOut = useCallback(() => {
+    socket.disconnect();
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback((patch: Partial<SessionUser>) => {
+    setUser((current) => (current ? { ...current, ...patch } : current));
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, ready, signIn, signUp, adopt, signOut, updateUser, accessToken: getToken() }),
+    [user, ready, signIn, signUp, adopt, signOut, updateUser],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession() {
+  const value = useContext(SessionContext);
+  if (!value) throw new Error('SessionProvider is missing');
+  return value;
+}
