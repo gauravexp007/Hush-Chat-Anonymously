@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUp, ImagePlus, Loader2, Pencil, Smile, Sticker, X } from 'lucide-react';
 import { IconButton } from '../../components/ui/IconButton';
 import { EmojiPicker } from './EmojiPicker';
-import { DrawingBoard, StickerSheet } from './MediaPickers';
+import { StickerSheet } from './MediaPickers';
 import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import type { Message } from '../../lib/types';
@@ -13,6 +13,7 @@ interface Props {
   onTyping: () => void;
   replyTo: Message | null;
   onCancelReply: () => void;
+  onDraw: () => void;
   notify: (text: string) => void;
   disabled?: boolean;
   muted?: boolean;
@@ -24,6 +25,7 @@ export function Composer({
   onTyping,
   replyTo,
   onCancelReply,
+  onDraw,
   notify,
   disabled,
   muted,
@@ -32,7 +34,6 @@ export function Composer({
   const [value, setValue] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [stickersOpen, setStickersOpen] = useState(false);
-  const [drawOpen, setDrawOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -204,7 +205,7 @@ export function Composer({
                 <ImagePlus size={20} strokeWidth={1.8} />
               )}
             </IconButton>
-            <IconButton label="Draw together" onClick={() => setDrawOpen(true)}>
+            <IconButton label="Draw" onClick={onDraw}>
               <Pencil size={20} strokeWidth={1.8} />
             </IconButton>
           </span>
@@ -264,13 +265,6 @@ export function Composer({
           </motion.span>
         </button>
       </form>
-
-      <DrawingBoard
-        open={drawOpen}
-        onClose={() => setDrawOpen(false)}
-        onSend={(url) => onSend(url, 'image')}
-        notify={notify}
-      />
     </div>
   );
 }
