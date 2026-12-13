@@ -40,23 +40,26 @@ async def restore_from_cloud() -> int:
     async with SessionLocal() as db:
         have = set((await db.execute(select(User.id))).scalars().all())
         names = set((await db.execute(select(User.username))).scalars().all())
-        mails = set((await db.execute(select(User.email))).scalars().all())
+        mails = {m for m in (await db.execute(select(User.email))).scalars().all() if m}
+        phones = {p for p in (await db.execute(select(User.phone))).scalars().all() if p}
 
         for user_id, raw in users.items():
             if user_id in have or not isinstance(raw, dict):
                 continue
             name = str(raw.get("username") or "")[:24]
-            mail = str(raw.get("email") or "")[:254]
+            mail = str(raw.get("email") or "")[:254] or None
+            phone = str(raw.get("phone") or "")[:20] or None
             digest = str(raw.get("passwordHash") or "")
-            if not name or not mail or not digest:
+            if not name or not digest or (not mail and not phone):
                 continue
-            if name in names or mail in mails:
+            if name in names or (mail and mail in mails) or (phone and phone in phones):
                 continue
             db.add(
                 User(
                     id=user_id,
                     username=name,
                     email=mail,
+                    phone=phone,
                     password_hash=digest,
                     mask=str(raw.get("mask") or "quiet-otter-10")[:40],
                     color=str(raw.get("color") or "#C6F24E")[:9],
@@ -67,14 +70,15 @@ async def restore_from_cloud() -> int:
             )
             have.add(user_id)
             names.add(name)
-            mails.add(mail)
+            if mail:
+                mails.add(mail)
+            if phone:
+                phones.add(phone)
             added += 1
         await db.flush()
 
         have_rooms = set((await db.execute(select(Room.id))).scalars().all())
-        codes = set(
-            (await db.execute(select(Room.code).where(Room.code.isnot(None)))).scalars().all()
-        )
+        codes = set((await db.execute(select(Room.code).where(Room.code.isnot(None)))).scalars().all())
 
         for room_id, raw in rooms.items():
             if room_id in have_rooms or not isinstance(raw, dict):
@@ -104,7 +108,11 @@ async def restore_from_cloud() -> int:
             added += 1
         await db.flush()
 
-        pairs = set((await db.execute(select(Membership.room_id, Membership.user_id))).all())
+        pairs = set(
+            (
+                await db.execute(select(Membership.room_id, Membership.user_id))
+            ).all()
+        )
         for room_id, raw in rooms.items():
             if room_id not in have_rooms or not isinstance(raw, dict):
                 continue
@@ -150,9 +158,7 @@ async def restore_from_cloud() -> int:
                         user_id=author,
                         kind=str(msg.get("kind") or "text")[:10],
                         body=str(msg.get("body") or "")[:4000],
-                        reply_to_id=(
-                            str(msg["replyToId"])[:32] if msg.get("replyToId") else None
-                        ),
+                        reply_to_id=(str(msg["replyToId"])[:32] if msg.get("replyToId") else None),
                         created_at=int(msg.get("sentAt") or now_ms()),
                     )
                 )
