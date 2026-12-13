@@ -97,7 +97,7 @@ async def init_db() -> None:
 
 
 async def _add_missing_columns(conn) -> None:
-    """Add the room columns that older SQLite files do not have yet."""
+    """Add the room and user columns that older SQLite files do not have yet."""
     from sqlalchemy import text
 
     rows = (await conn.execute(text("PRAGMA table_info(rooms)"))).all()
@@ -107,4 +107,10 @@ async def _add_missing_columns(conn) -> None:
             text("ALTER TABLE rooms ADD COLUMN lifetime VARCHAR(12) NOT NULL DEFAULT 'permanent'")
         )
     if "disbanded_at" not in names:
-        await conn.execute(text("ALTER TABLE rooms ADD COLUMN disbanded_at INTEGER"))
+        await conn.execute(
+            text("ALTER TABLE rooms ADD COLUMN disbanded_at INTEGER")
+        )
+    rows = (await conn.execute(text("PRAGMA table_info(users)"))).all()
+    names = {row[1] for row in rows}
+    if "phone" not in names:
+        await conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
