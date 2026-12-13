@@ -1,6 +1,6 @@
 """Password reset mail.
 
-Sends with Resend when HUSH_RESEND_KEY is set, else plain SMTP, else nothing.
+Sends with SMTP when HUSH_SMTP_HOST is set, else Resend, else nothing.
 Every path is synchronous; callers run it in a worker thread.
 """
 
@@ -14,7 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 RESEND_URL = "https://api.resend.com/emails"
-DEFAULT_FROM = "hush <onboarding@resend.dev>"
+DEFAULT_FROM = "hush no-reply <onboarding@resend.dev>"
 SUBJECT = "Reset your hush password"
 
 
@@ -129,20 +129,33 @@ def send_with_smtp(to: str, link: str) -> None:
     msg.set_content(text_body(link))
     msg.add_alternative(html_body(link), subtype="html")
     port = int(os.getenv("HUSH_SMTP_PORT", "587"))
-    with smtplib.SMTP(host, port, timeout=10) as smtp:
+    # Port 465 (or HUSH_SMTP_SSL=1) speaks TLS from the first byte.
+    # Port 587 (or 25) starts plain and upgrades with STARTTLS.
+    if port == 465 or os.getenv("HUSH_SMTP_SSL") == "1":
+        smtp = smtplib.SMTP_SSL(host, port, timeout=10)
+        use_starttls = False
+    else:
+        smtp = smtplib.SMTP(host, port, timeout=10)
+        use_starttls = True
+    with smtp:
         if os.getenv("HUSH_SMTP_USER"):
-            smtp.starttls()
+            if use_starttls:
+                smtp.starttls()
             smtp.login(os.getenv("HUSH_SMTP_USER"), os.getenv("HUSH_SMTP_PASS", ""))
         smtp.send_message(msg)
 
 
 def send_reset_mail(to: str, link: str) -> bool:
-    """Send the reset mail. Returns False when no sender is set."""
+    """Send the reset mail. Returns False when no sender is set.
+
+    SMTP wins when both are set, so a real mail box can replace Resend
+    without deleting the Resend key.
+    """
+    if os.getenv("HUSH_SMTP_HOST"):
+        send_with_smtp(to, link)
+        return True
     key = os.getenv("HUSH_RESEND_KEY")
     if key:
         send_with_resend(to, link, key)
-        return True
-    if os.getenv("HUSH_SMTP_HOST"):
-        send_with_smtp(to, link)
         return True
     return False

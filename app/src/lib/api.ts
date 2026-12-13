@@ -1,3 +1,4 @@
+import { API_BASE } from './base';
 import type { Message, Person, Room, SessionUser, ThemeName } from './types';
 
 const TOKEN_KEY = 'alibi-token';
@@ -26,7 +27,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (token) headers.set('authorization', `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData)) headers.set('content-type', 'application/json');
-  const res = await fetch(path, { ...init, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     let message = 'Something went wrong. Try again.';
     try {
@@ -35,6 +36,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       else if (Array.isArray(data.detail) && data.detail[0]?.msg) message = data.detail[0].msg;
     } catch {
       /* keep the generic message */
+    }
+    // 404, 502 and 503 usually mean the server is not there, not a bad password.
+    if (message === 'Something went wrong. Try again.' && res.status >= 404) {
+      message = 'The server did not answer. Try again in a minute.';
     }
     throw new ApiError(message, res.status);
   }
