@@ -1,5 +1,7 @@
 /** One WebSocket for the whole tab: messages, reactions, typing, presence. */
 
+import { WS_BASE } from './base';
+
 export type SocketEvent = {
   type: string;
   roomId?: string;
@@ -28,7 +30,8 @@ class Socket {
   private open() {
     if (this.closed) return;
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${scheme}://${location.host}/ws?token=${encodeURIComponent(this.token)}`);
+    const origin = WS_BASE || `${scheme}://${location.host}`;
+    const ws = new WebSocket(`${origin}/ws?token=${encodeURIComponent(this.token)}`);
     this.ws = ws;
 
     ws.onopen = () => {

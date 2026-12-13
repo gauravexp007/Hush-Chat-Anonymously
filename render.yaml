@@ -1,0 +1,46 @@
+# One-click setup for Render: https://render.com
+# New > Blueprint > pick this repo. Render reads this file.
+#
+# The disk keeps the database, the pictures and the token key between
+# restarts. Disks need a paid plan (Starter, about 7 dollars a month).
+# On the free plan the service sleeps and loses all data on each restart.
+
+services:
+  - type: web
+    name: hush-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: hush-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: HUSH_DATA
+        value: /var/data
+      - key: HUSH_PUBLIC_URL
+        value: https://hush-chatting.vercel.app
+      - key: HUSH_FIREBASE_DB_URL
+        value: https://hush---chat-anonymously-default-rtdb.firebaseio.com
+      # Random token key. Render makes one for us.
+      - key: HUSH_SECRET
+        generateValue: true
+      # Mail for password reset. Fill these in the Render dashboard.
+      - key: HUSH_SMTP_HOST
+        value: smtp.gmail.com
+      - key: HUSH_SMTP_PORT
+        value: "465"
+      - key: HUSH_SMTP_SSL
+        value: "1"
+      - key: HUSH_SMTP_USER
+        sync: false
+      - key: HUSH_SMTP_PASS
+        sync: false
+      - key: HUSH_MAIL_FROM
+        sync: false
+      # Firebase copy of kept rooms. Optional.
+      - key: HUSH_FIREBASE_KEY
+        sync: false
