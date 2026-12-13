@@ -21,6 +21,10 @@ interface SessionValue {
     password: string;
   }) => Promise<{ contact: string; kind: 'email' | 'phone'; sent: boolean; devCode?: string | null }>;
   signUpVerify: (contact: string, code: string) => Promise<void>;
+  signInGoogle: (
+    idToken: string,
+    username?: string,
+  ) => Promise<{ needsUsername: true; email: string } | null>;
   adopt: (token: string, user: SessionUser) => void;
   signOut: () => void;
   updateUser: (patch: Partial<SessionUser>) => void;
@@ -80,6 +84,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   }, []);
 
+  const signInGoogle = useCallback(async (idToken: string, username?: string) => {
+    const res = await api.google({ idToken, username });
+    if ('needsUsername' in res) return res;
+    setToken(res.token);
+    setUser(res.user);
+    return null;
+  }, []);
+
   const adopt = useCallback((token: string, next: SessionUser) => {
     setToken(token);
     setUser(next);
@@ -102,12 +114,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       signUpStart,
       signUpVerify,
+      signInGoogle,
       adopt,
       signOut,
       updateUser,
       accessToken: getToken(),
     }),
-    [user, ready, signIn, signUpStart, signUpVerify, adopt, signOut, updateUser],
+    [user, ready, signIn, signUpStart, signUpVerify, signInGoogle, adopt, signOut, updateUser],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
