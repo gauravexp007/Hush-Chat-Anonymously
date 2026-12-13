@@ -4,12 +4,12 @@ import { ChatHeader } from '../features/chat/ChatHeader';
 import { ChatList } from '../features/chat/ChatList';
 import { MessageList } from '../features/chat/MessageList';
 import { Composer } from '../features/chat/Composer';
+import { DrawPad } from '../features/chat/DrawPad';
 import { BottomNav } from './Nav';
 import { SettingsDialog } from '../features/settings/SettingsDialog';
 import { NewRoomDialog } from '../features/rooms/NewRoomDialog';
 import { ClubExplorer } from '../features/clubs/ClubExplorer';
 import { MembersPanel } from '../features/chat/MembersPanel';
-import { Sheet } from '../components/ui/Sheet';
 import { Button } from '../components/ui/Button';
 import { useChat, useOnline } from '../lib/useChat';
 import { useSession } from '../lib/session';
@@ -32,10 +32,10 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomsLoaded, setRoomsLoaded] = useState(false);
   const [activeRoomId, setActiveRoomId] = useState<string>('');
-  const [listOpen, setListOpen] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchIds, setSearchIds] = useState<string[]>([]);
+  const [drawOpen, setDrawOpen] = useState(false);
   const online = useOnline();
   const refreshTimer = useRef<number | null>(null);
 
@@ -43,10 +43,9 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     try {
       const { rooms: list } = await api.rooms();
       setRooms(list);
-      setActiveRoomId((current) => {
-        if (current && list.some((room) => room.id === current)) return current;
-        return (list.find((room) => room.unread > 0) ?? list[0])?.id ?? '';
-      });
+      setActiveRoomId((current) =>
+        current && list.some((room) => room.id === current) ? current : '',
+      );
     } catch {
       /* the header shows an offline bar; keep the last list */
     } finally {
@@ -88,7 +87,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
 
   const openChat = useCallback((roomId: string) => {
     setActiveRoomId(roomId);
-    setListOpen(false);
+    setDrawOpen(false);
     setSearchQuery('');
     setSearchIds([]);
   }, []);
@@ -153,13 +152,13 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           </div>
         ) : null}
 
-        {hasRooms ? (
+        {activeRoom ? (
           <>
             <ChatHeader
               room={activeRoom}
               members={peopleList}
               onlineCount={onlineCount}
-              onOpenList={() => setListOpen(true)}
+              onOpenList={() => setActiveRoomId('')}
               onSearch={search}
               searchQuery={searchQuery}
               matchCount={searchIds.length}
@@ -180,6 +179,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               searchQuery={searchQuery}
               onReact={chat.react}
               onReply={(message) => chat.setReplyTo(message)}
+              onDraw={() => setDrawOpen(true)}
               onRetry={chat.reload}
               notify={notify}
               onBlock={async (person) => {
@@ -205,8 +205,16 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               }}
             />
 
+            <DrawPad
+              open={drawOpen}
+              onClose={() => setDrawOpen(false)}
+              onSend={(url) => chat.send(url, 'image')}
+              notify={notify}
+            />
+
             <Composer
               onSend={chat.send}
+              onDraw={() => setDrawOpen(true)}
               onTyping={chat.notifyTyping}
               replyTo={chat.replyTo}
               replyToMask={
@@ -217,6 +225,34 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               disabled={!online || chat.muted}
               muted={chat.muted}
             />
+          </>
+        ) : hasRooms ? (
+          <>
+            <div className="min-h-0 flex-1 md:hidden">
+              <ChatList
+                rooms={rooms}
+                activeId={activeRoomId}
+                username={user?.username ?? ''}
+                mask={user?.mask ?? ''}
+                onNew={() => setDialog('new')}
+                onSettings={() => setDialog('settings')}
+                onExploreClubs={() => setDialog('clubs')}
+                onSelect={openChat}
+              />
+            </div>
+            <div className="hidden min-h-0 flex-1 flex-col items-center justify-center px-6 text-center md:flex">
+              <div
+                aria-hidden
+                className="grid size-14 place-items-center rounded-full border border-line bg-surface text-muted"
+              >
+                <MessageSquarePlus size={24} strokeWidth={1.6} />
+              </div>
+              <h1 className="display mt-4 text-xl font-semibold">Pick a chat</h1>
+              <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted">
+                Choose a room or club on the left to open it. Chats with new messages are at the
+                top.
+              </p>
+            </div>
           </>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
@@ -253,37 +289,14 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         )}
 
         <BottomNav
-          notify={notify}
+          chatsActive={!activeRoom}
           settingsOpen={dialog === 'settings'}
           onSettings={() => setDialog((current) => (current === 'settings' ? null : 'settings'))}
           onClubs={() => setDialog('clubs')}
           onNew={() => setDialog('new')}
+          onChats={() => setActiveRoomId('')}
         />
       </div>
-
-      <Sheet open={listOpen} onClose={() => setListOpen(false)} label="All chats">
-        <div className="h-[78dvh]">
-          <ChatList
-            rooms={rooms}
-            activeId={activeRoomId}
-            username={user?.username ?? ''}
-            mask={user?.mask ?? ''}
-            onNew={() => {
-              setListOpen(false);
-              setDialog('new');
-            }}
-            onSettings={() => {
-              setListOpen(false);
-              setDialog('settings');
-            }}
-            onExploreClubs={() => {
-              setListOpen(false);
-              setDialog('clubs');
-            }}
-            onSelect={openChat}
-          />
-        </div>
-      </Sheet>
 
       <NewRoomDialog
         open={dialog === 'new'}
