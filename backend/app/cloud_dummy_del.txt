@@ -1,0 +1,2 @@
+async def delete_user(user_id: str) -> None:
+    await _run("DELETE", f"users/{user_id}")
