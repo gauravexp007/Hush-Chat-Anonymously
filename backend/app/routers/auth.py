@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
 from .. import cloud
+from ..firebase_auth import verify_id_token
 from ..mail import mail_ready, send_code_mail, send_reset_mail
 from ..models import Membership, ResetToken, Room, SignupCode, User
 from ..realtime import hub
@@ -54,6 +55,8 @@ MAIL = TypeAdapter(EmailStr)
 PHONE_NOISE = re.compile(r"[\s\-().]")
 CODE_TTL = 600  # ten minutes
 MAX_TRIES = 5
+# A Google account has no password of its own. Login asks for Google instead.
+GOOGLE_ONLY = "google"
 
 
 def read_contact(raw: str) -> tuple[str, str]:
@@ -125,6 +128,11 @@ class SignupVerifyIn(BaseModel):
 class LoginIn(BaseModel):
     username: str
     password: str
+
+
+class GoogleIn(BaseModel):
+    idToken: str = Field(min_length=20)
+    username: str | None = None
 
 
 class PasswordIn(BaseModel):
@@ -274,6 +282,72 @@ async def signup_verify(
     return {"token": create_token(user), "user": user_out(user), "rooms": await rooms_for_user(db, user.id)}
 
 
+@router.post("/google")
+async def google_sign_in(
+    body: GoogleIn, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
+    """Sign in with a Google account. A new account picks a username first."""
+    if not limiter.allow(f"google:{request.client.host}", 20, 600):
+        raise HTTPException(status_code=429, detail="Too many tries. Wait a few minutes.")
+    try:
+        claims = await asyncio.to_thread(verify_id_token, body.idToken)
+    except Exception as error:
+        logging.getLogger("hush.auth").warning("google token rejected: %s", error)
+        raise HTTPException(
+            status_code=401, detail="Google could not sign you in. Try again."
+        ) from error
+    email = str(claims.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="That Google account has no mail address.")
+
+    user = (
+        await db.execute(select(User).where(User.email == email))
+    ).scalar_one_or_none()
+    if user:
+        limiter.reset(f"google:{request.client.host}")
+        return {
+            "token": create_token(user),
+            "user": user_out(user),
+            "rooms": await rooms_for_user(db, user.id),
+        }
+
+    if not body.username:
+        # A new person: ask for the name only they see.
+        return {"needsUsername": True, "email": email}
+
+    name = clean_username(body.username)
+    if len(name) < 3:
+        raise HTTPException(status_code=422, detail="Use at least 3 characters.")
+    if (
+        await db.execute(select(User.id).where(User.username == name))
+    ).scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="That username is taken.")
+
+    user = User(
+        username=name,
+        email=email,
+        password_hash=GOOGLE_ONLY,
+        mask=make_mask(),
+        color=random.choice(COLORS),
+    )
+    db.add(user)
+    await db.flush()
+
+    welcome = (
+        await db.execute(select(Room).where(Room.kind == "club").order_by(Room.created_at))
+    ).scalars().first()
+    if welcome:
+        db.add(Membership(room_id=welcome.id, user_id=user.id, role="member", status="active"))
+    await db.commit()
+    mirror_user(user)
+    limiter.reset(f"google:{request.client.host}")
+    return {
+        "token": create_token(user),
+        "user": user_out(user),
+        "rooms": await rooms_for_user(db, user.id),
+    }
+
+
 @router.post("/login")
 async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_db)) -> dict:
     key = f"login:{request.client.host}:{body.username.lower()}"
@@ -282,6 +356,10 @@ async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_
     user = (
         await db.execute(select(User).where(User.username == body.username.strip().lower()))
     ).scalar_one_or_none()
+    if user and user.password_hash == GOOGLE_ONLY:
+        raise HTTPException(
+            status_code=401, detail="This account signs in with Google. Use the Google button."
+        )
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong username or password.")
     limiter.reset(key)
@@ -328,6 +406,9 @@ async def forgot(body: ForgotIn, request: Request, db: AsyncSession = Depends(ge
     user = (
         await db.execute(select(User).where(User.email == body.email.lower()))
     ).scalar_one_or_none()
+    if user and user.password_hash == GOOGLE_ONLY:
+        # Nothing to reset: this account has no password of its own.
+        return {"sent": True, "mailSent": False}
     response: dict = {"sent": True}
     if user:
         token = secrets.token_urlsafe(32)
