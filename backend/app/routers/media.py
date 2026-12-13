@@ -58,4 +58,4 @@ async def read(upload_id: str, db: AsyncSession = Depends(get_db)):
     path = UPLOAD_DIR / row.path
     if not path.exists():
         raise HTTPException(status_code=404, detail="Picture not found.")
-    return FileResponse(path, media_type=row.mime, headers={"Cache-Control": "private, max-age=86400"}})
+    return FileResponse(path, media_type=row.mime, headers={"Cache-Control": "private, max-age=86400"})

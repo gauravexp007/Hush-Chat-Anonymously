@@ -2,20 +2,22 @@ import { Compass, MessageCircle, Plus, Settings } from 'lucide-react';
 import { cn } from '../lib/cn';
 
 export function BottomNav({
-  notify,
+  chatsActive,
+  onChats,
   onSettings,
   onClubs,
   onNew,
   settingsOpen,
 }: {
-  notify: (text: string) => void;
+  chatsActive: boolean;
+  onChats: () => void;
   onSettings: () => void;
   onClubs: () => void;
   onNew: () => void;
   settingsOpen: boolean;
 }) {
   const items = [
-    { id: 'chats', label: 'Chats', icon: MessageCircle, onPick: () => notify('You are on your chats.') },
+    { id: 'chats', label: 'Chats', icon: MessageCircle, onPick: onChats },
     { id: 'clubs', label: 'Clubs', icon: Compass, onPick: onClubs },
     { id: 'create', label: 'New', icon: Plus, onPick: onNew },
     { id: 'settings', label: 'Settings', icon: Settings, onPick: onSettings },
@@ -29,7 +31,8 @@ export function BottomNav({
       <ul className="flex items-stretch justify-around">
         {items.map((item) => {
           const Icon = item.icon;
-          const isActive = item.id === 'settings' ? settingsOpen : !settingsOpen && item.id === 'chats';
+          const isActive =
+            item.id === 'settings' ? settingsOpen : item.id === 'chats' ? chatsActive : false;
           return (
             <li key={item.id} className="flex-1">
               <button
