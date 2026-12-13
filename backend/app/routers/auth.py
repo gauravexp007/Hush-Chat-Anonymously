@@ -15,6 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .. import cloud
 from ..db import get_db
 from ..mail import mail_ready, send_reset_mail
 from ..models import Membership, ResetToken, Room, User
@@ -57,6 +58,25 @@ def user_out(user: User) -> dict:
         "theme": user.theme,
         "wallpaper": user.wallpaper,
     }
+
+
+def mirror_user(user: User) -> None:
+    """Keep the account in Firebase, so a restart does not lose it."""
+    cloud.push(
+        cloud.save_user,
+        user.id,
+        {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "passwordHash": user.password_hash,
+            "mask": user.mask,
+            "color": user.color,
+            "theme": user.theme,
+            "wallpaper": user.wallpaper,
+            "createdAt": user.created_at,
+        },
+    )
 
 
 class RegisterIn(BaseModel):
@@ -137,6 +157,7 @@ async def register(body: RegisterIn, request: Request, db: AsyncSession = Depend
     if welcome:
         db.add(Membership(room_id=welcome.id, user_id=user.id, role="member", status="active"))
     await db.commit()
+    mirror_user(user)
     return {"token": create_token(user), "user": user_out(user), "rooms": await rooms_for_user(db, user.id)}
 
 
@@ -168,6 +189,7 @@ async def update_style(
     if body.wallpaper:
         user.wallpaper = body.wallpaper[:20]
     await db.commit()
+    mirror_user(user)
     return {"user": user_out(user)}
 
 
@@ -180,6 +202,7 @@ async def change_password(
     user.password_hash = hash_password(body.next)
     user.token_version += 1
     await db.commit()
+    mirror_user(user)
     return {"token": create_token(user)}
 
 
@@ -237,4 +260,5 @@ async def reset(body: ResetIn, db: AsyncSession = Depends(get_db)) -> dict:
     user.token_version += 1
     row.used = True
     await db.commit()
+    mirror_user(user)
     return {"token": create_token(user), "user": user_out(user)}
