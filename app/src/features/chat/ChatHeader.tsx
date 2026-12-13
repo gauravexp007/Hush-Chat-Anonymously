@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Ellipsis, List, LogOut, Search, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Ellipsis, LogOut, Search, Users, X } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { IconButton } from '../../components/ui/IconButton';
 import type { Person, Room } from '../../lib/types';
@@ -81,8 +81,8 @@ export function ChatHeader({
   return (
     <header className="relative shrink-0 border-b border-line bg-surface">
       <div className="flex items-center gap-2 px-2 py-2 sm:px-3">
-        <IconButton label="All chats" onClick={onOpenList} className="md:hidden">
-          <List size={20} strokeWidth={1.8} />
+        <IconButton label="Back to chats" onClick={onOpenList} className="md:hidden">
+          <ArrowLeft size={20} strokeWidth={1.9} />
         </IconButton>
 
         <div

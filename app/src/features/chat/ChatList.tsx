@@ -41,12 +41,15 @@ export function ChatList({
   const filterId = useId();
 
   const groups = useMemo(() => {
-    const filtered = rooms.filter((room) =>
-      room.name.toLowerCase().includes(query.trim().toLowerCase()),
-    );
+    const filtered = rooms
+      .filter((room) => room.name.toLowerCase().includes(query.trim().toLowerCase()))
+      .sort((a, b) => b.lastAt - a.lastAt);
+    const unread = filtered.filter((room) => room.unread > 0);
+    const rest = filtered.filter((room) => room.unread === 0);
     return [
-      { label: 'Rooms', items: filtered.filter((room) => room.kind === 'room') },
-      { label: 'Clubs', items: filtered.filter((room) => room.kind === 'club') },
+      { label: 'Unread', items: unread },
+      { label: 'Rooms', items: rest.filter((room) => room.kind === 'room') },
+      { label: 'Clubs', items: rest.filter((room) => room.kind === 'club') },
     ];
   }, [rooms, query]);
 
@@ -111,7 +114,14 @@ export function ChatList({
           group.items.length ? (
             <section key={group.label} className="mt-3">
               <div className="flex items-center justify-between gap-2 px-2 pb-1">
-                <h3 className="text-[11px] font-medium text-muted">{group.label}</h3>
+                <h3
+                  className={cn(
+                    'text-[11px] font-medium',
+                    group.label === 'Unread' ? 'text-accent' : 'text-muted',
+                  )}
+                >
+                  {group.label}
+                </h3>
                 {group.label === 'Clubs' && onExploreClubs ? (
                   <button
                     type="button"
