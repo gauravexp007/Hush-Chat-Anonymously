@@ -87,6 +87,7 @@ async def report(
 @router.post("/wipe")
 async def wipe(user: User = Depends(current_user), db: AsyncSession = Depends(get_db)) -> dict:
     """Leave every room, drop authored messages and close the account."""
+    user_id = user.id
     rooms = (
         await db.execute(select(Membership.room_id).where(Membership.user_id == user.id))
     ).scalars().all()
@@ -115,6 +116,7 @@ async def wipe(user: User = Depends(current_user), db: AsyncSession = Depends(ge
     await db.execute(delete(Report).where(Report.reporter_id == user.id))
     await db.delete(user)
     await db.commit()
+    cloud.push(cloud.delete_user, user_id)
     for room_id in rooms:
         await hub.broadcast(room_id, {"type": "members_changed", "roomId": room_id, "action": "left"})
     return {"ok": True}
