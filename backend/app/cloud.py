@@ -122,6 +122,10 @@ async def save_user(user_id: str, data: dict) -> None:
     await _run("PUT", f"users/{user_id}", data)
 
 
+async def delete_user(user_id: str) -> None:
+    await _run("DELETE", f"users/{user_id}")
+
+
 async def load_all() -> dict:
     """Read the whole copy back: users, rooms, members and messages."""
     data = await asyncio.to_thread(_call, "GET", "")
