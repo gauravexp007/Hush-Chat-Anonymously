@@ -16,7 +16,9 @@ export interface Person {
 export interface SessionUser {
   id: string;
   username: string;
-  email: string;
+  email: string | null;
+  /** Set when the account was made with a phone number. */
+  phone?: string | null;
   mask: string;
   color: string;
   theme: ThemeName;

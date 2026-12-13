@@ -15,7 +15,12 @@ interface SessionValue {
   user: SessionUser | null;
   ready: boolean;
   signIn: (username: string, password: string) => Promise<void>;
-  signUp: (input: { username: string; email: string; password: string }) => Promise<void>;
+  signUpStart: (input: {
+    contact: string;
+    username: string;
+    password: string;
+  }) => Promise<{ contact: string; kind: 'email' | 'phone'; sent: boolean; devCode?: string | null }>;
+  signUpVerify: (contact: string, code: string) => Promise<void>;
   adopt: (token: string, user: SessionUser) => void;
   signOut: () => void;
   updateUser: (patch: Partial<SessionUser>) => void;
@@ -63,14 +68,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   }, []);
 
-  const signUp = useCallback(
-    async (input: { username: string; email: string; password: string }) => {
-      const res = await api.register(input);
-      setToken(res.token);
-      setUser(res.user);
-    },
+  const signUpStart = useCallback(
+    async (input: { contact: string; username: string; password: string }) =>
+      api.signupStart(input),
     [],
   );
+
+  const signUpVerify = useCallback(async (contact: string, code: string) => {
+    const res = await api.signupVerify({ contact, code });
+    setToken(res.token);
+    setUser(res.user);
+  }, []);
 
   const adopt = useCallback((token: string, next: SessionUser) => {
     setToken(token);
@@ -88,8 +96,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, ready, signIn, signUp, adopt, signOut, updateUser, accessToken: getToken() }),
-    [user, ready, signIn, signUp, adopt, signOut, updateUser],
+    () => ({
+      user,
+      ready,
+      signIn,
+      signUpStart,
+      signUpVerify,
+      adopt,
+      signOut,
+      updateUser,
+      accessToken: getToken(),
+    }),
+    [user, ready, signIn, signUpStart, signUpVerify, adopt, signOut, updateUser],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
