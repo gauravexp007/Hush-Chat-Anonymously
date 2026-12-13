@@ -22,6 +22,7 @@ from sqlalchemy import select, text
 from .db import SessionLocal, init_db
 from .models import Membership
 from .realtime import hub
+from .restore import restore_from_cloud
 from .routers import auth, clubs, media, rooms, users
 from .security import user_from_token
 from .seed import seed
@@ -36,7 +37,10 @@ load_dotenv(ROOT / "backend" / ".env")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
-    await seed()
+    # A free host has no disk, so the copy in Firebase rebuilds the database.
+    restored = await restore_from_cloud()
+    if not restored:
+        await seed()
     yield
 
 
