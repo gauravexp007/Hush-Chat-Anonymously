@@ -25,7 +25,9 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     username: Mapped[str] = mapped_column(String(24), unique=True, index=True)
-    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    # An account has a mail address or a phone number, never both.
+    email: Mapped[str | None] = mapped_column(String(254), unique=True, index=True, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(20), unique=True, index=True, nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     mask: Mapped[str] = mapped_column(String(40))
     color: Mapped[str] = mapped_column(String(9))
@@ -119,6 +121,22 @@ class Report(Base):
     message_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     target_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     reason: Mapped[str] = mapped_column(String(400), default="")
+    created_at: Mapped[int] = mapped_column(Integer, default=now_ms)
+
+
+class SignupCode(Base):
+    """One-time code sent to a mail address or a phone number at sign-up."""
+
+    __tablename__ = "signup_codes"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    contact: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(8), default="email")  # email | phone
+    code_hash: Mapped[str] = mapped_column(String(64))
+    username: Mapped[str] = mapped_column(String(24))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[int] = mapped_column(Integer, default=now_ms)
 
 
