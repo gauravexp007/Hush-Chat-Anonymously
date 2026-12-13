@@ -118,6 +118,16 @@ def push(fn, *args) -> None:
         pass
 
 
+async def save_user(user_id: str, data: dict) -> None:
+    await _run("PUT", f"users/{user_id}", data)
+
+
+async def load_all() -> dict:
+    """Read the whole copy back: users, rooms, members and messages."""
+    data = await asyncio.to_thread(_call, "GET", "")
+    return data if isinstance(data, dict) else {}
+
+
 async def save_room(room_id: str, meta: dict) -> None:
     await _run("PUT", f"rooms/{room_id}/meta", meta)
 
