@@ -64,6 +64,7 @@ interface Props {
   canModerate?: boolean;
   onReact: (messageId: string, emoji: string) => void;
   onReply: (message: Message) => void;
+  onDraw: () => void;
   onRetry: () => void;
   notify: (text: string) => void;
   onBlock: (person: Person) => void;
@@ -83,6 +84,7 @@ export function MessageList({
   canModerate = false,
   onReact,
   onReply,
+  onDraw,
   onRetry,
   notify,
   onBlock,
@@ -260,6 +262,7 @@ export function MessageList({
                   replyTo={row.replyTo}
                   onReact={onReact}
                   onReply={onReply}
+                  onDraw={onDraw}
                   onDelete={onDelete}
                   onBlock={onBlock}
                   onReport={onReport}
