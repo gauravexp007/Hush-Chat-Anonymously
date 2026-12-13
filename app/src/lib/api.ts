@@ -3,6 +3,15 @@ import type { Message, Person, Room, SessionUser, ThemeName } from './types';
 
 const TOKEN_KEY = 'alibi-token';
 
+/** Free servers sleep. Give a cold start time to wake up. */
+const TIMEOUT_MS = 75_000;
+const RETRY_WAIT_MS = 4_000;
+
+const DOWN = 'The chat server is not awake. Try again in a minute.';
+const OFFLINE = 'The server did not answer. Check your connection and try again.';
+
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
 let token = typeof localStorage === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) ?? '';
 
 export function setToken(next: string | null) {
@@ -23,11 +32,49 @@ export class ApiError extends Error {
   }
 }
 
+function isDown(status: number) {
+  return status === 502 || status === 503 || status === 504;
+}
+
+async function fetchOnce(url: string, init: RequestInit) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (token) headers.set('authorization', `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData)) headers.set('content-type', 'application/json');
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  const url = `${API_BASE}${path}`;
+  const options: RequestInit = { ...init, headers };
+
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      res = await fetchOnce(url, options);
+    } catch {
+      // No answer at all: a cold start looks the same as a lost connection.
+      if (attempt === 0) {
+        await sleep(RETRY_WAIT_MS);
+        continue;
+      }
+      throw new ApiError(OFFLINE, 0);
+    }
+    if (isDown(res.status) && attempt === 0) {
+      // Server is asleep or restarting. Wait, then try once more.
+      await sleep(RETRY_WAIT_MS);
+      continue;
+    }
+    break;
+  }
+
+  if (!res) throw new ApiError(OFFLINE, 0);
+
   if (!res.ok) {
     let message = 'Something went wrong. Try again.';
     try {
@@ -38,13 +85,27 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       /* keep the generic message */
     }
     // 404, 502 and 503 usually mean the server is not there, not a bad password.
-    if (message === 'Something went wrong. Try again.' && res.status >= 404) {
+    if (message === 'Something went wrong. Try again.' && isDown(res.status)) {
+      message = DOWN;
+    } else if (message === 'Something went wrong. Try again.' && res.status >= 404) {
       message = 'The server did not answer. Try again in a minute.';
     }
     throw new ApiError(message, res.status);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
+}
+
+/** Wake a sleeping server while the user is still on the sign-in page. */
+export function warmServer() {
+  if (typeof fetch === 'undefined') return;
+  const controller =
+    typeof AbortController === 'undefined' ? undefined : new AbortController();
+  fetch(`${API_BASE}/api/health`, {
+    signal: controller?.signal,
+    cache: 'no-store',
+  }).catch(() => undefined);
+  if (controller) window.setTimeout(() => controller.abort(), 80_000);
 }
 
 export interface AuthResponse {
