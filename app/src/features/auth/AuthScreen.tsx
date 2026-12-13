@@ -10,13 +10,15 @@ import {
   Loader2,
   Lock,
   Mail,
+  ShieldCheck,
+  Smartphone,
   UserRound,
 } from 'lucide-react';
 import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { cn } from '../../lib/cn';
 
-type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
+type Mode = 'signin' | 'signup' | 'signupcode' | 'forgot' | 'reset';
 
 const inputClass =
   'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
@@ -106,10 +108,18 @@ export function AuthScreen({
   resetToken?: string;
   onDone?: () => void;
 }) {
-  const { signIn, signUp, adopt } = useSession();
+  const { signIn, signUpStart, signUpVerify, adopt } = useSession();
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>(resetToken ? 'reset' : initialMode);
   const [username, setUsername] = useState('');
+  const [contact, setContact] = useState('');
+  const [code, setCode] = useState('');
+  const [ticket, setTicket] = useState<{
+    contact: string;
+    kind: 'email' | 'phone';
+    sent: boolean;
+    devCode?: string | null;
+  } | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -120,6 +130,8 @@ export function AuthScreen({
   const [mail, setMail] = useState<{ mailSent: boolean; devLink?: string } | null>(null);
   const [done, setDone] = useState('');
   const usernameId = useId();
+  const contactId = useId();
+  const codeId = useId();
   const emailId = useId();
   const passwordId = useId();
   const confirmId = useId();
@@ -160,6 +172,14 @@ export function AuthScreen({
       setError('Use at least 8 characters.');
       return;
     }
+    if (mode === 'signup' && contact.trim().length < 3) {
+      setError('Give a Gmail address or a phone number.');
+      return;
+    }
+    if (mode === 'signupcode' && code.length !== 6) {
+      setError('Type the 6 digits of the code.');
+      return;
+    }
     if (mode === 'reset' && password !== confirm) {
       setError('The two passwords do not match.');
       return;
@@ -174,7 +194,16 @@ export function AuthScreen({
           setError(check.reason || 'That name is taken.');
           return;
         }
-        await signUp({ username: username.trim().toLowerCase(), email: email.trim(), password });
+        const res = await signUpStart({
+          contact: contact.trim(),
+          username: username.trim().toLowerCase(),
+          password,
+        });
+        setTicket(res);
+        setCode('');
+        setMode('signupcode');
+      } else if (mode === 'signupcode' && ticket) {
+        await signUpVerify(ticket.contact, code);
         onDone?.();
       } else if (mode === 'forgot') {
         const res = await api.forgot(email.trim());
@@ -210,18 +239,22 @@ export function AuthScreen({
       ? 'Welcome back'
       : mode === 'signup'
         ? 'Pick a name'
-        : mode === 'forgot'
-          ? 'Get back in'
-          : 'Set a new password';
+        : mode === 'signupcode'
+          ? 'Enter the code'
+          : mode === 'forgot'
+            ? 'Get back in'
+            : 'Set a new password';
 
   const sub =
     mode === 'signin'
       ? 'Sign in with your username. Rooms only ever see your mask.'
       : mode === 'signup'
-        ? 'Your username is yours. In every room you wear a mask instead.'
-        : mode === 'forgot'
-          ? 'We send a reset link to the email on your account.'
-          : 'This link works once. Choose a new password and sign in.';
+        ? 'Give a Gmail address or a phone number. We send one code. After that you sign in with your username and password.'
+        : mode === 'signupcode'
+          ? 'This code works one time and ends in 10 minutes.'
+          : mode === 'forgot'
+            ? 'We send a reset link to the email on your account.'
+            : 'This link works once. Choose a new password and sign in.';
 
   return (
     <div className="grid min-h-dvh bg-bg text-text lg:grid-cols-[1.08fr_1fr]">
@@ -355,7 +388,74 @@ export function AuthScreen({
                   </Field>
                 ) : null}
 
-                {mode === 'signup' || mode === 'forgot' ? (
+                {mode === 'signup' ? (
+                  <>
+                    <Field
+                      label="Gmail or phone number"
+                      htmlFor={contactId}
+                      hint="We send one code here, at sign-up only."
+                    >
+                      <div className="relative">
+                        <Smartphone
+                          size={16}
+                          strokeWidth={1.8}
+                          aria-hidden
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                        />
+                        <input
+                          id={contactId}
+                          value={contact}
+                          onChange={(event) => setContact(event.target.value)}
+                          autoComplete="email"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          placeholder="you@gmail.com or +91 98765 43210"
+                          className={cn(inputClass, 'pl-9')}
+                          required
+                        />
+                      </div>
+                    </Field>
+                    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-accent">
+                      <ShieldCheck size={13} strokeWidth={2} className="mt-px shrink-0" />
+                      We will keep your mail hidden from others.
+                    </p>
+                  </>
+                ) : null}
+
+                {mode === 'signupcode' ? (
+                  <>
+                    <div className="rounded-md border border-line bg-surface p-4">
+                      <p className="text-sm leading-relaxed text-text">
+                        {ticket?.sent
+                          ? `The code is on its way to ${ticket.contact}.`
+                          : ticket?.kind === 'phone'
+                            ? 'SMS is not set up on this server, so your code shows here.'
+                            : 'Mail is not set up on this server, so your code shows here.'}
+                      </p>
+                      {ticket?.devCode ? (
+                        <p className="display mt-2 text-2xl font-semibold tracking-[0.3em] text-accent">
+                          {ticket.devCode}
+                        </p>
+                      ) : null}
+                    </div>
+                    <Field label="The 6-digit code" htmlFor={codeId}>
+                      <input
+                        id={codeId}
+                        value={code}
+                        onChange={(event) =>
+                          setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+                        }
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        placeholder="000000"
+                        className={cn(inputClass, 'text-center font-mono tracking-[0.4em]')}
+                        required
+                      />
+                    </Field>
+                  </>
+                ) : null}
+
+                {mode === 'forgot' ? (
                   <Field
                     label="Email"
                     htmlFor={emailId}
@@ -382,7 +482,7 @@ export function AuthScreen({
                   </Field>
                 ) : null}
 
-                {mode !== 'forgot' ? (
+                {mode !== 'forgot' && mode !== 'signupcode' ? (
                   <Field
                     label={mode === 'reset' ? 'New password' : 'Password'}
                     htmlFor={passwordId}
@@ -440,10 +540,12 @@ export function AuthScreen({
                       {mode === 'signin'
                         ? 'Sign in'
                         : mode === 'signup'
-                          ? 'Create the account'
-                          : mode === 'forgot'
-                            ? 'Send the reset link'
-                            : 'Save and sign in'}
+                          ? 'Send the code'
+                          : mode === 'signupcode'
+                            ? 'Create the account'
+                            : mode === 'forgot'
+                              ? 'Send the reset link'
+                              : 'Save and sign in'}
                       <ArrowRight size={16} strokeWidth={2.2} />
                     </>
                   )}
@@ -479,6 +581,19 @@ export function AuthScreen({
                   className="font-medium text-text underline-offset-4 hover:underline"
                 >
                   Sign in
+                </button>
+              </p>
+            ) : null}
+
+            {mode === 'signupcode' ? (
+              <p className="mt-5 text-xs text-muted">
+                Wrong details or no code?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signup')}
+                  className="font-medium text-text underline-offset-4 hover:underline"
+                >
+                  Start again
                 </button>
               </p>
             ) : null}
