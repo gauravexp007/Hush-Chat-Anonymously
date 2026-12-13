@@ -119,8 +119,16 @@ export const api = {
     request<{ available: boolean; reason: string }>(
       `/api/auth/check?username=${encodeURIComponent(username)}`,
     ),
-  register: (body: { username: string; email: string; password: string }) =>
-    request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  signupStart: (body: { contact: string; username: string; password: string }) =>
+    request<{ contact: string; kind: 'email' | 'phone'; sent: boolean; devCode?: string | null }>(
+      '/api/auth/signup/start',
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  signupVerify: (body: { contact: string; code: string }) =>
+    request<AuthResponse>('/api/auth/signup/verify', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   login: (body: { username: string; password: string }) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request<{ user: SessionUser }>('/api/auth/me'),
