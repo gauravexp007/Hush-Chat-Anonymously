@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Ban, Clock, Copy, Ellipsis, Flag, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
+import { Ban, Clock, Copy, Ellipsis, Flag, Pencil, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { EmojiPopover } from './EmojiPicker';
 import { cn } from '../../lib/cn';
@@ -29,6 +29,7 @@ interface Props {
   replyTo?: { mask: string; snippet: string };
   onReact: (messageId: string, emoji: string) => void;
   onReply: (message: Message) => void;
+  onDraw: () => void;
   onDelete: (messageId: string) => void;
   onBlock: (author: Person) => void;
   onReport: (author: Person, messageId: string) => void;
@@ -45,6 +46,7 @@ export function MessageBubble({
   replyTo,
   onReact,
   onReply,
+  onDraw,
   onDelete,
   onBlock,
   onReport,
@@ -55,6 +57,7 @@ export function MessageBubble({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuUp, setMenuUp] = useState(false);
   const [bursts, setBursts] = useState<Array<{ id: number; emoji: string }>>([]);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -63,9 +66,29 @@ export function MessageBubble({
     const onClick = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [menuOpen]);
+
+  /** Open the menu where it fits: above the button near the bottom of the screen. */
+  function toggleMenu(button: HTMLElement) {
+    if (menuOpen) {
+      setMenuOpen(false);
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom;
+    const above = rect.top;
+    setMenuUp(below < 260 && above > below);
+    setMenuOpen(true);
+  }
 
   function react(emoji: string) {
     onReact(message.id, emoji);
@@ -252,7 +275,8 @@ export function MessageBubble({
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.14 }}
                 className={cn(
-                  'elev-3 absolute top-full z-30 mt-1 w-44 rounded-md border border-line bg-surface p-1',
+                  'elev-3 absolute z-30 w-44 rounded-md border border-line bg-surface p-1',
+                  menuUp ? 'bottom-full mb-1' : 'top-full mt-1',
                   mine ? 'right-0' : 'left-0',
                 )}
               >
@@ -266,6 +290,17 @@ export function MessageBubble({
                 >
                   <Reply size={15} strokeWidth={1.9} className="text-muted" />
                   Reply
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDraw();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                >
+                  <Pencil size={15} strokeWidth={1.9} className="text-muted" />
+                  Draw
                 </button>
                 {message.kind === 'text' ? (
                   <button
@@ -340,7 +375,8 @@ export function MessageBubble({
             <button
               type="button"
               aria-label="More actions"
-              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              onClick={(event) => toggleMenu(event.currentTarget)}
               className="text-muted transition-colors duration-150 hover:text-text"
             >
               <span className="grid size-8 place-items-center rounded-full border border-line bg-surface">
@@ -408,7 +444,8 @@ export function MessageBubble({
             <button
               type="button"
               aria-label="More actions"
-              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              onClick={(event) => toggleMenu(event.currentTarget)}
               className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-surface2"
             >
               <Ellipsis size={14} strokeWidth={2} />
