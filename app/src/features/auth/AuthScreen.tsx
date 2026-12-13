@@ -16,9 +16,31 @@ import {
 } from 'lucide-react';
 import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
 import { useSession } from '../../lib/session';
+import { GoogleError, googleIdToken } from '../../lib/google';
+import { LoginScene } from './LoginScene';
 import { cn } from '../../lib/cn';
 
-type Mode = 'signin' | 'signup' | 'signupcode' | 'forgot' | 'reset';
+type Mode = 'signin' | 'signup' | 'signupcode' | 'googlename' | 'forgot' | 'reset';
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden>
+      <path
+        fill="#4285F4"
+        d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.4 0 4.5-.8 6-2.3l-2.9-2.2c-.8.5-1.8.9-3.1.9a5.4 5.4 0 0 1-5.1-3.7H1v2.3A9 9 0 0 0 9 18Z"
+      />
+      <path fill="#FBBC05" d="M3.9 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l2.9-2.3Z" />
+      <path
+        fill="#EA4335"
+        d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 1 5l2.9 2.3A5.4 5.4 0 0 1 9 3.6Z"
+      />
+    </svg>
+  );
+}
 
 const inputClass =
   'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
@@ -96,6 +118,7 @@ function PasswordInput({
 
 function errorText(error: unknown) {
   if (error instanceof ApiError) return error.message;
+  if (error instanceof GoogleError) return error.message;
   return 'The server did not answer. Check your connection and try again.';
 }
 
@@ -108,9 +131,11 @@ export function AuthScreen({
   resetToken?: string;
   onDone?: () => void;
 }) {
-  const { signIn, signUpStart, signUpVerify, adopt } = useSession();
+  const { signIn, signUpStart, signUpVerify, signInGoogle, adopt } = useSession();
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>(resetToken ? 'reset' : initialMode);
+  const [googleToken, setGoogleToken] = useState('');
+  const [googleEmail, setGoogleEmail] = useState('');
   const [username, setUsername] = useState('');
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
@@ -138,7 +163,7 @@ export function AuthScreen({
   const debounce = useRef<number | null>(null);
 
   useEffect(() => {
-    if (mode !== 'signup') return;
+    if (mode !== 'signup' && mode !== 'googlename') return;
     const name = username.trim().toLowerCase();
     if (name.length < 3) {
       setCheck(null);
@@ -205,6 +230,13 @@ export function AuthScreen({
       } else if (mode === 'signupcode' && ticket) {
         await signUpVerify(ticket.contact, code);
         onDone?.();
+      } else if (mode === 'googlename' && googleToken) {
+        const res = await signInGoogle(googleToken, username.trim().toLowerCase());
+        if (res) {
+          setError('That name is taken. Try another one.');
+          return;
+        }
+        onDone?.();
       } else if (mode === 'forgot') {
         const res = await api.forgot(email.trim());
         setMail({ mailSent: Boolean(res.mailSent), devLink: res.devLink });
@@ -212,6 +244,27 @@ export function AuthScreen({
         const res = await api.reset({ token: resetToken, password });
         adopt(res.token, res.user);
         history.replaceState({}, '', location.pathname);
+        onDone?.();
+      }
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function useGoogle() {
+    setError('');
+    setBusy(true);
+    try {
+      const token = await googleIdToken();
+      setGoogleToken(token);
+      const res = await signInGoogle(token);
+      if (res) {
+        setGoogleEmail(res.email);
+        setUsername('');
+        setMode('googlename');
+      } else {
         onDone?.();
       }
     } catch (caught) {
@@ -241,9 +294,11 @@ export function AuthScreen({
         ? 'Pick a name'
         : mode === 'signupcode'
           ? 'Enter the code'
-          : mode === 'forgot'
-            ? 'Get back in'
-            : 'Set a new password';
+          : mode === 'googlename'
+            ? 'Pick a name'
+            : mode === 'forgot'
+              ? 'Get back in'
+              : 'Set a new password';
 
   const sub =
     mode === 'signin'
@@ -252,9 +307,11 @@ export function AuthScreen({
         ? 'Give a Gmail address or a phone number. We send one code. After that you sign in with your username and password.'
         : mode === 'signupcode'
           ? 'This code works one time and ends in 10 minutes.'
-          : mode === 'forgot'
-            ? 'We send a reset link to the email on your account.'
-            : 'This link works once. Choose a new password and sign in.';
+          : mode === 'googlename'
+            ? `Google knows you as ${googleEmail || 'a new friend'}. Now pick the username only you see.`
+            : mode === 'forgot'
+              ? 'We send a reset link to the email on your account.'
+              : 'This link works once. Choose a new password and sign in.';
 
   return (
     <div className="grid min-h-dvh bg-bg text-text lg:grid-cols-[1.08fr_1fr]">
@@ -288,6 +345,8 @@ export function AuthScreen({
             One username. A new mask in every room.
           </p>
         </div>
+
+        <LoginScene />
       </aside>
 
       <main className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10">
@@ -336,18 +395,38 @@ export function AuthScreen({
                 ) : null}
               </div>
             ) : (
-              <form className="mt-7 flex flex-col gap-4" onSubmit={submit} noValidate>
+              <>
                 {mode === 'signin' || mode === 'signup' ? (
+                  <div className="mt-7">
+                    <button
+                      type="button"
+                      onClick={useGoogle}
+                      disabled={busy}
+                      className="press flex h-11 w-full items-center justify-center gap-2.5 rounded-sm border border-line bg-surface px-4 text-sm font-semibold text-text transition-colors duration-150 hover:border-accent/60 disabled:opacity-50"
+                    >
+                      <GoogleMark />
+                      Continue with Google
+                    </button>
+                    <div className="mt-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-muted">
+                      <span className="h-px flex-1 bg-line" />
+                      or
+                      <span className="h-px flex-1 bg-line" />
+                    </div>
+                  </div>
+                ) : null}
+
+                <form className="mt-7 flex flex-col gap-4" onSubmit={submit} noValidate>
+                {mode === 'signin' || mode === 'signup' || mode === 'googlename' ? (
                   <Field
                     label="Username"
                     htmlFor={usernameId}
                     error={
-                      mode === 'signup' && username.length >= 3 && check && !check.available
+                      mode !== 'signin' && username.length >= 3 && check && !check.available
                         ? check.reason
                         : undefined
                     }
                     hint={
-                      mode === 'signup'
+                      mode !== 'signin'
                         ? checking
                           ? 'Checking that name…'
                           : check?.available
@@ -376,7 +455,7 @@ export function AuthScreen({
                         minLength={3}
                         maxLength={24}
                       />
-                      {mode === 'signup' && check?.available ? (
+                      {mode !== 'signin' && check?.available ? (
                         <Check
                           size={15}
                           strokeWidth={2.6}
@@ -482,7 +561,7 @@ export function AuthScreen({
                   </Field>
                 ) : null}
 
-                {mode !== 'forgot' && mode !== 'signupcode' ? (
+                {mode !== 'forgot' && mode !== 'signupcode' && mode !== 'googlename' ? (
                   <Field
                     label={mode === 'reset' ? 'New password' : 'Password'}
                     htmlFor={passwordId}
@@ -541,7 +620,7 @@ export function AuthScreen({
                         ? 'Sign in'
                         : mode === 'signup'
                           ? 'Send the code'
-                          : mode === 'signupcode'
+                          : mode === 'signupcode' || mode === 'googlename'
                             ? 'Create the account'
                             : mode === 'forgot'
                               ? 'Send the reset link'
@@ -550,7 +629,8 @@ export function AuthScreen({
                     </>
                   )}
                 </button>
-              </form>
+                </form>
+              </>
             )}
 
             {mode === 'signin' ? (
@@ -594,6 +674,19 @@ export function AuthScreen({
                   className="font-medium text-text underline-offset-4 hover:underline"
                 >
                   Start again
+                </button>
+              </p>
+            ) : null}
+
+            {mode === 'googlename' ? (
+              <p className="mt-5 text-xs text-muted">
+                Not you?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="font-medium text-text underline-offset-4 hover:underline"
+                >
+                  Back to sign in
                 </button>
               </p>
             ) : null}
