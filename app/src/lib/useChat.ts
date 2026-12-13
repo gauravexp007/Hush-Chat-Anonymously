@@ -38,6 +38,15 @@ export function useChat(roomId: string, meId: string, onRoomsDirty?: () => void)
   }, [roomId, onRoomsDirty]);
 
   useEffect(() => {
+    if (!roomId) {
+      setRoom(null);
+      setPeople([]);
+      setMessages([]);
+      setTyping([]);
+      setReplyTo(null);
+      setStatus('loading');
+      return;
+    }
     let alive = true;
     setStatus('loading');
     setMessages([]);
