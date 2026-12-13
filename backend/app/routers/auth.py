@@ -4,21 +4,23 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import logging
 import os
 import random
+import re
 import secrets
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from pydantic import BaseModel, EmailStr, Field, TypeAdapter
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import cloud
 from ..db import get_db
-from ..mail import mail_ready, send_reset_mail
-from ..models import Membership, ResetToken, Room, User
+from .. import cloud
+from ..mail import mail_ready, send_code_mail, send_reset_mail
+from ..models import Membership, ResetToken, Room, SignupCode, User
 from ..realtime import hub
 from ..security import (
     current_user,
@@ -48,11 +50,40 @@ def make_mask() -> str:
     return f"{random.choice(ADJECTIVES)}-{random.choice(ANIMALS)}-{random.randint(10, 97)}"
 
 
+MAIL = TypeAdapter(EmailStr)
+PHONE_NOISE = re.compile(r"[\s\-().]")
+CODE_TTL = 600  # ten minutes
+MAX_TRIES = 5
+
+
+def read_contact(raw: str) -> tuple[str, str]:
+    """Read the sign-up contact: a mail address or a phone number."""
+    value = raw.strip()
+    if "@" in value:
+        try:
+            return "email", str(MAIL.validate_python(value.lower()))
+        except Exception:
+            raise HTTPException(status_code=422, detail="That mail address is not right.") from None
+    digits = PHONE_NOISE.sub("", value)
+    if not re.fullmatch(r"\+?\d{7,15}", digits):
+        raise HTTPException(status_code=422, detail="Give a Gmail address or a phone number.")
+    return "phone", digits
+
+
+def make_code() -> str:
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def code_hash(contact: str, code: str) -> str:
+    return hashlib.sha256(f"{contact}:{code}".encode()).hexdigest()
+
+
 def user_out(user: User) -> dict:
     return {
         "id": user.id,
         "username": user.username,
         "email": user.email,
+        "phone": user.phone,
         "mask": user.mask,
         "color": user.color,
         "theme": user.theme,
@@ -69,6 +100,7 @@ def mirror_user(user: User) -> None:
             "id": user.id,
             "username": user.username,
             "email": user.email,
+            "phone": user.phone,
             "passwordHash": user.password_hash,
             "mask": user.mask,
             "color": user.color,
@@ -79,10 +111,15 @@ def mirror_user(user: User) -> None:
     )
 
 
-class RegisterIn(BaseModel):
+class SignupStartIn(BaseModel):
+    contact: str = Field(min_length=3, max_length=254)
     username: str = Field(min_length=3, max_length=24)
-    email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+
+class SignupVerifyIn(BaseModel):
+    contact: str = Field(min_length=3, max_length=254)
+    code: str = Field(min_length=4, max_length=8)
 
 
 class LoginIn(BaseModel):
@@ -131,20 +168,94 @@ async def check_username(username: str, db: AsyncSession = Depends(get_db)) -> d
     return {"available": taken is None, "reason": "That name is taken." if taken else ""}
 
 
-@router.post("/register")
-async def register(body: RegisterIn, request: Request, db: AsyncSession = Depends(get_db)) -> dict:
-    if not limiter.allow(f"reg:{request.client.host}", 8, 600):
-        raise HTTPException(status_code=429, detail="Too many accounts from here. Wait a few minutes.")
+async def contact_taken(db: AsyncSession, kind: str, contact: str) -> bool:
+    column = User.email if kind == "email" else User.phone
+    row = (await db.execute(select(User.id).where(column == contact))).scalar_one_or_none()
+    return row is not None
+
+
+@router.post("/signup/start")
+async def signup_start(
+    body: SignupStartIn, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
+    """Step 1: check the details and send one code to the mail address or phone."""
+    if not limiter.allow(f"code:{request.client.host}", 8, 600):
+        raise HTTPException(status_code=429, detail="Too many codes from here. Wait a few minutes.")
+    kind, contact = read_contact(body.contact)
     name = clean_username(body.username)
-    email = body.email.lower()
     if (
-        await db.execute(select(User).where((User.username == name) | (User.email == email)))
+        await db.execute(select(User.id).where(User.username == name))
     ).scalar_one_or_none():
-        raise HTTPException(status_code=409, detail="That username or email is taken.")
+        raise HTTPException(status_code=409, detail="That username is taken.")
+    if await contact_taken(db, kind, contact):
+        raise HTTPException(
+            status_code=409,
+            detail="That mail is already used. Sign in with your username."
+            if kind == "email"
+            else "That number is already used. Sign in with your username.",
+        )
+
+    code = make_code()
+    # One open code per contact. A new request replaces the old one.
+    await db.execute(delete(SignupCode).where(SignupCode.contact == contact))
+    db.add(
+        SignupCode(
+            contact=contact,
+            kind=kind,
+            code_hash=code_hash(contact, code),
+            username=name,
+            password_hash=hash_password(body.password),
+            expires_at=int(time.time()) + CODE_TTL,
+        )
+    )
+    await db.commit()
+
+    # No SMS sender is set up, so a phone number gets the code on the screen.
+    # A mail that fails to go out does the same, so a sign-up never stops.
+    sent = False
+    if kind == "email" and mail_ready():
+        try:
+            sent = await asyncio.to_thread(send_code_mail, contact, code)
+        except Exception as error:
+            logging.getLogger("hush.mail").warning("code mail failed: %s", error)
+            sent = False
+    return {
+        "contact": contact,
+        "kind": kind,
+        "sent": bool(sent),
+        "devCode": None if sent else code,
+    }
+
+
+@router.post("/signup/verify")
+async def signup_verify(
+    body: SignupVerifyIn, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
+    """Step 2: check the code, then make the account and copy it to Firebase."""
+    if not limiter.allow(f"verify:{request.client.host}", 15, 600):
+        raise HTTPException(status_code=429, detail="Too many tries. Wait a few minutes.")
+    _, contact = read_contact(body.contact)
+    row = (
+        await db.execute(select(SignupCode).where(SignupCode.contact == contact))
+    ).scalar_one_or_none()
+    if not row or row.expires_at < int(time.time()) or row.attempts >= MAX_TRIES:
+        raise HTTPException(status_code=400, detail="That code is old. Ask for a new one.")
+    if not hmac.compare_digest(row.code_hash, code_hash(contact, body.code.strip())):
+        row.attempts += 1
+        await db.commit()
+        raise HTTPException(status_code=400, detail="That code is wrong. Try again.")
+    if (
+        await db.execute(select(User.id).where(User.username == row.username))
+    ).scalar_one_or_none() or await contact_taken(db, row.kind, contact):
+        await db.delete(row)
+        await db.commit()
+        raise HTTPException(status_code=409, detail="That username or mail is taken now.")
+
     user = User(
-        username=name,
-        email=email,
-        password_hash=hash_password(body.password),
+        username=row.username,
+        email=contact if row.kind == "email" else None,
+        phone=contact if row.kind == "phone" else None,
+        password_hash=row.password_hash,
         mask=make_mask(),
         color=random.choice(COLORS),
     )
@@ -156,8 +267,10 @@ async def register(body: RegisterIn, request: Request, db: AsyncSession = Depend
     ).scalars().first()
     if welcome:
         db.add(Membership(room_id=welcome.id, user_id=user.id, role="member", status="active"))
+    await db.delete(row)
     await db.commit()
     mirror_user(user)
+    limiter.reset(f"verify:{request.client.host}")
     return {"token": create_token(user), "user": user_out(user), "rooms": await rooms_for_user(db, user.id)}
 
 
@@ -210,6 +323,8 @@ async def change_password(
 async def forgot(body: ForgotIn, request: Request, db: AsyncSession = Depends(get_db)) -> dict:
     if not limiter.allow(f"forgot:{request.client.host}", 5, 600):
         raise HTTPException(status_code=429, detail="Too many reset mails. Wait a few minutes.")
+    if not body.email:
+        return {"sent": True}
     user = (
         await db.execute(select(User).where(User.email == body.email.lower()))
     ).scalar_one_or_none()
