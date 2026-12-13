@@ -5,7 +5,7 @@ from __future__ import annotations
 import secrets
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,7 @@ MAX_BYTES = 4 * 1024 * 1024
 
 @router.post("")
 async def upload(
+    request: Request,
     file: UploadFile = File(...),
     user: User = Depends(current_user),
     db: AsyncSession = Depends(get_db),
@@ -43,7 +44,10 @@ async def upload(
     row = Upload(owner_id=user.id, mime=file.content_type or "image/png", path=name)
     db.add(row)
     await db.commit()
-    return {"id": row.id, "url": f"/api/media/{row.id}"}
+    # Full address, so pictures load when the site and this server are on
+    # different hosts.
+    base = str(request.base_url).rstrip("/")
+    return {"id": row.id, "url": f"{base}/api/media/{row.id}"}
 
 
 @router.get("/{upload_id}")
@@ -54,4 +58,4 @@ async def read(upload_id: str, db: AsyncSession = Depends(get_db)):
     path = UPLOAD_DIR / row.path
     if not path.exists():
         raise HTTPException(status_code=404, detail="Picture not found.")
-    return FileResponse(path, media_type=row.mime, headers={"Cache-Control": "private, max-age=86400"})
+    return FileResponse(path, media_type=row.mime, headers={"Cache-Control": "private, max-age=86400"}})
