@@ -129,6 +129,7 @@ async def restore_from_cloud() -> int:
                         room_id=room_id,
                         user_id=user_id,
                         role=str(mem.get("role") or "member")[:10],
+                        nickname=str(mem.get("nickname") or "")[:24],
                         status=str(mem.get("status") or "active")[:10],
                         joined_at=int(mem.get("joinedAt") or now_ms()),
                         muted_until=int(mem.get("mutedUntil") or 0),
