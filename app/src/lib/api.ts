@@ -129,7 +129,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  google: (body: { idToken: string; username?: string }) =>
+  google: (body: { idToken: string; username?: string; password?: string }) =>
     request<AuthResponse | { needsUsername: true; email: string }>('/api/auth/google', {
       method: 'POST',
       body: JSON.stringify(body),
