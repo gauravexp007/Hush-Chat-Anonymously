@@ -190,11 +190,15 @@ export function ClubExplorer({
       </div>
 
       <ul className="mt-2 divide-y divide-line/70">
-        {clubs.map((club) => {
+        {clubs.map((club, index) => {
           const canModerate = club.role === 'creator' || club.role === 'moderator';
           const shownRequests = requests[club.id];
           return (
-            <li key={club.id} className="py-3">
+            <li
+              key={club.id}
+              className="anim-fade py-3"
+              style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+            >
               <div className="flex items-start gap-3">
                 <Avatar
                   mask={club.name.replace(/\s+/g, '-')}
