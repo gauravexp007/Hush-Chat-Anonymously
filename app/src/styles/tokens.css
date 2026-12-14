@@ -236,8 +236,49 @@ body {
 .anim-fade {
   animation: hush-fade var(--dur-2) var(--ease-snap) both;
 }
+@keyframes hush-slide-x {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hush-glide {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .anim-pop {
   animation: hush-pop 260ms var(--ease-snap) both;
+}
+.anim-slide {
+  animation: hush-slide-x var(--dur-2) var(--ease-snap) both;
+}
+.anim-glide {
+  animation: hush-glide var(--dur-3) var(--ease-snap) both;
+}
+
+/* One smooth feel for every small control. Utilities still win when needed. */
+@layer base {
+  button,
+  [role="button"],
+  a,
+  input,
+  textarea,
+  select {
+    transition-property: background-color, border-color, color, opacity, transform, box-shadow;
+    transition-duration: var(--dur-2);
+    transition-timing-function: var(--ease-snap);
+  }
 }
 .press {
   transition: transform var(--dur-1) var(--ease-tap);
