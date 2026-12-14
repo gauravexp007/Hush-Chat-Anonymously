@@ -8,6 +8,8 @@ export interface Person {
   id: string;
   /** Mask shown to others: a word pair, never the username. */
   mask: string;
+  /** The name this person chose for this room. Empty means show the mask. */
+  nickname?: string;
   color: string;
   role: Role;
   online: boolean;
@@ -60,6 +62,8 @@ export interface Room {
   lastAt: number;
   role: Role;
   status: 'active' | 'pending' | 'banned';
+  /** The name you chose for this room. Empty means you have not chosen yet. */
+  nickname?: string;
 }
 
 export interface Thread {
