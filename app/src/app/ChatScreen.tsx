@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, MessageSquarePlus, Plus } from 'lucide-react';
 import { ChatHeader } from '../features/chat/ChatHeader';
 import { ChatList } from '../features/chat/ChatList';
@@ -8,6 +9,7 @@ import { DrawPad } from '../features/chat/DrawPad';
 import { BottomNav } from './Nav';
 import { SettingsDialog } from '../features/settings/SettingsDialog';
 import { NewRoomDialog } from '../features/rooms/NewRoomDialog';
+import { NicknamePrompt } from '../features/rooms/NicknamePrompt';
 import { ClubExplorer } from '../features/clubs/ClubExplorer';
 import { MembersPanel } from '../features/chat/MembersPanel';
 import { Button } from '../components/ui/Button';
@@ -36,21 +38,40 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   const [searchQuery, setSearchQuery] = useState('');
   const [searchIds, setSearchIds] = useState<string[]>([]);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [joinCode, setJoinCode] = useState('');
+  const [asking, setAsking] = useState<Room | null>(null);
+  const [nickBusy, setNickBusy] = useState(false);
+  const [nickError, setNickError] = useState('');
   const online = useOnline();
+  const reduced = useReducedMotion();
   const refreshTimer = useRef<number | null>(null);
+  const roomsRef = useRef<Room[]>([]);
+  roomsRef.current = rooms;
 
-  const loadRooms = useCallback(async () => {
+  const loadRooms = useCallback(async (): Promise<Room[]> => {
     try {
       const { rooms: list } = await api.rooms();
       setRooms(list);
+      roomsRef.current = list;
       setActiveRoomId((current) =>
         current && list.some((room) => room.id === current) ? current : '',
       );
+      return list;
     } catch {
       /* the header shows an offline bar; keep the last list */
+      return roomsRef.current;
     } finally {
       setRoomsLoaded(true);
     }
+  }, []);
+
+  // A QR code or invite link opens the app with ?join=CODE.
+  useEffect(() => {
+    const param = new URLSearchParams(location.search).get('join');
+    if (!param) return;
+    setJoinCode(param.toUpperCase().slice(0, 12));
+    setDialog('new');
+    history.replaceState({}, '', location.pathname);
   }, []);
 
   useEffect(() => {
@@ -85,22 +106,61 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     [peopleList, user?.id],
   );
 
-  const openChat = useCallback((roomId: string) => {
+  const enterRoom = useCallback((roomId: string) => {
     setActiveRoomId(roomId);
     setDrawOpen(false);
     setSearchQuery('');
     setSearchIds([]);
   }, []);
 
+  /** Enter a room only after the person has a nickname for it. */
+  const openChat = useCallback(
+    (roomId: string) => {
+      const room = roomsRef.current.find((item) => item.id === roomId);
+      if (room && !(room.nickname ?? '').trim()) {
+        setNickError('');
+        setAsking(room);
+        return;
+      }
+      enterRoom(roomId);
+    },
+    [enterRoom],
+  );
+
   const joined = useCallback(
     async (roomId: string) => {
       setDialog(null);
-      await loadRooms();
-      openChat(roomId);
+      const list = await loadRooms();
+      const room = list.find((item) => item.id === roomId);
+      if (room && !(room.nickname ?? '').trim()) {
+        setNickError('');
+        setAsking(room);
+        return;
+      }
+      enterRoom(roomId);
       notify('You are in.');
     },
-    [loadRooms, openChat, notify],
+    [loadRooms, enterRoom, notify],
   );
+
+  async function saveNickname(name: string) {
+    if (!asking) return;
+    setNickBusy(true);
+    setNickError('');
+    try {
+      await api.setNickname(asking.id, name);
+      setRooms((current) =>
+        current.map((item) => (item.id === asking.id ? { ...item, nickname: name } : item)),
+      );
+      enterRoom(asking.id);
+      setAsking(null);
+      notify('You are in.');
+    } catch (caught) {
+      setNickError(caught instanceof Error ? caught.message : 'That did not work.');
+    } finally {
+      setNickBusy(false);
+    }
+  }
 
   async function search(q: string) {
     setSearchQuery(q);
@@ -152,6 +212,13 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           </div>
         ) : null}
 
+        <motion.div
+          key={activeRoom?.id ?? (hasRooms ? 'list' : 'empty')}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          className="flex min-h-0 flex-1 flex-col"
+        >
         {activeRoom ? (
           <>
             <ChatHeader
@@ -287,6 +354,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
             )}
           </div>
         )}
+        </motion.div>
 
         <BottomNav
           chatsActive={!activeRoom}
@@ -300,9 +368,29 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
 
       <NewRoomDialog
         open={dialog === 'new'}
-        onClose={() => setDialog(null)}
+        onClose={() => {
+          setDialog(null);
+          setJoinCode('');
+        }}
         notify={notify}
         onJoined={joined}
+        username={user?.username ?? ''}
+        initialCode={joinCode}
+      />
+
+      <NicknamePrompt
+        open={asking !== null}
+        roomName={asking?.name ?? ''}
+        username={user?.username ?? ''}
+        busy={nickBusy}
+        error={nickError}
+        onSubmit={(name) => void saveNickname(name)}
+        onClose={() => {
+          if (nickBusy) return;
+          setNickError('');
+          setAsking(null);
+          setDialog(null);
+        }}
       />
 
       <MembersPanel
