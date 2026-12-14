@@ -11,10 +11,11 @@ from .models import Block, Membership, Message, Reaction, Room, User
 from .realtime import hub
 
 
-def person_out(user: User, role: str = "member", online: bool = False) -> dict:
+def person_out(user: User, role: str = "member", online: bool = False, nickname: str = "") -> dict:
     return {
         "id": user.id,
         "mask": user.mask,
+        "nickname": nickname,
         "color": user.color,
         "role": role,
         "online": online,
@@ -37,7 +38,7 @@ async def blocked_ids(db: AsyncSession, me_id: str) -> set[str]:
 
 async def room_members(db: AsyncSession, room_id: str, include_pending: bool = False) -> list[dict]:
     stmt = (
-        select(User, Membership.role, Membership.status)
+        select(User, Membership.role, Membership.status, Membership.nickname)
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.room_id == room_id)
     )
@@ -46,8 +47,12 @@ async def room_members(db: AsyncSession, room_id: str, include_pending: bool = F
     stmt = stmt.order_by(Membership.joined_at)
     rows = (await db.execute(stmt)).all()
     return [
-        {**person_out(user, role, hub.online(user.id)), "status": status, "joinedAt": 0}
-        for user, role, status in rows
+        {
+            **person_out(user, role, hub.online(user.id), nickname),
+            "status": status,
+            "joinedAt": 0,
+        }
+        for user, role, status, nickname in rows
     ]
 
 
@@ -156,6 +161,7 @@ async def room_payload(db: AsyncSession, room: Room, membership: Membership) -> 
         "lastAt": last.created_at if last else 0,
         "role": membership.role,
         "status": membership.status,
+        "nickname": membership.nickname or "",
     }
 
 
