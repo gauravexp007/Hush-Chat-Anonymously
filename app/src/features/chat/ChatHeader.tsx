@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Check, Copy, Ellipsis, LogOut, Search, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Ellipsis, LogOut, QrCode, Search, Users, X } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { IconButton } from '../../components/ui/IconButton';
+import { Modal } from '../../components/ui/Modal';
+import { RoomInvite } from '../rooms/RoomInvite';
 import type { Person, Room } from '../../lib/types';
 
 interface Props {
@@ -34,6 +36,7 @@ export function ChatHeader({
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const debounce = useRef<number | null>(null);
 
@@ -191,6 +194,19 @@ export function ChatHeader({
                   <Copy size={15} strokeWidth={1.9} className="text-muted" />
                   Copy invite code
                 </button>
+                {room?.code ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setInviteOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  >
+                    <QrCode size={15} strokeWidth={1.9} className="text-muted" />
+                    Show invite QR
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
@@ -207,6 +223,16 @@ export function ChatHeader({
           </AnimatePresence>
         </div>
       </div>
+
+      <Modal
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        label="Invite people"
+        title={room?.name ?? 'Invite people'}
+        subtitle="Send the code or the picture. Anyone with it can ask to join."
+      >
+        {room ? <RoomInvite room={room} /> : null}
+      </Modal>
 
       <AnimatePresence initial={false}>
         {searchOpen ? (
