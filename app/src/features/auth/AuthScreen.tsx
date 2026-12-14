@@ -193,7 +193,7 @@ export function AuthScreen({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError('');
-    if (mode === 'signup' && password.length < 8) {
+    if ((mode === 'signup' || mode === 'googlename') && password.length < 8) {
       setError('Use at least 8 characters.');
       return;
     }
@@ -231,7 +231,7 @@ export function AuthScreen({
         await signUpVerify(ticket.contact, code);
         onDone?.();
       } else if (mode === 'googlename' && googleToken) {
-        const res = await signInGoogle(googleToken, username.trim().toLowerCase());
+        const res = await signInGoogle(googleToken, username.trim().toLowerCase(), password);
         if (res) {
           setError('That name is taken. Try another one.');
           return;
@@ -308,7 +308,7 @@ export function AuthScreen({
         : mode === 'signupcode'
           ? 'This code works one time and ends in 10 minutes.'
           : mode === 'googlename'
-            ? `Google knows you as ${googleEmail || 'a new friend'}. Now pick the username only you see.`
+            ? `Google knows you as ${googleEmail || 'a new friend'}. Pick the username only you see, and a password. You can then sign in with them, even without Google.`
             : mode === 'forgot'
               ? 'We send a reset link to the email on your account.'
               : 'This link works once. Choose a new password and sign in.';
@@ -561,11 +561,15 @@ export function AuthScreen({
                   </Field>
                 ) : null}
 
-                {mode !== 'forgot' && mode !== 'signupcode' && mode !== 'googlename' ? (
+                {mode !== 'forgot' && mode !== 'signupcode' ? (
                   <Field
                     label={mode === 'reset' ? 'New password' : 'Password'}
                     htmlFor={passwordId}
-                    hint={mode === 'signup' || mode === 'reset' ? 'At least 8 characters.' : undefined}
+                    hint={
+                      mode === 'signup' || mode === 'reset' || mode === 'googlename'
+                        ? 'At least 8 characters. You use it to sign in later.'
+                        : undefined
+                    }
                   >
                     <div className="relative">
                       <Lock
