@@ -92,25 +92,37 @@ async def init_db() -> None:
             await conn.execute(text("PRAGMA synchronous=NORMAL"))
             await conn.execute(text("PRAGMA foreign_keys=ON"))
         await conn.run_sync(Base.metadata.create_all)
-        if IS_SQLITE:
-            await _add_missing_columns(conn)
+        await _add_missing_columns(conn)
+
+
+async def _columns(conn, table: str) -> set[str]:
+    from sqlalchemy import inspect
+
+    def read(sync_conn) -> set[str]:
+        return {column["name"] for column in inspect(sync_conn).get_columns(table)}
+
+    return await conn.run_sync(read)
 
 
 async def _add_missing_columns(conn) -> None:
-    """Add the room and user columns that older SQLite files do not have yet."""
+    """Add the columns that older databases do not have yet. Works on both kinds."""
     from sqlalchemy import text
 
-    rows = (await conn.execute(text("PRAGMA table_info(rooms)"))).all()
-    names = {row[1] for row in rows}
-    if "lifetime" not in names:
-        await conn.execute(
-            text("ALTER TABLE rooms ADD COLUMN lifetime VARCHAR(12) NOT NULL DEFAULT 'permanent'")
-        )
-    if "disbanded_at" not in names:
-        await conn.execute(
-            text("ALTER TABLE rooms ADD COLUMN disbanded_at INTEGER")
-        )
-    rows = (await conn.execute(text("PRAGMA table_info(users)"))).all()
-    names = {row[1] for row in rows}
-    if "phone" not in names:
-        await conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
+    if await _columns(conn, "rooms"):
+        names = await _columns(conn, "rooms")
+        if "lifetime" not in names:
+            await conn.execute(
+                text("ALTER TABLE rooms ADD COLUMN lifetime VARCHAR(12) NOT NULL DEFAULT 'permanent'")
+            )
+        if "disbanded_at" not in names:
+            await conn.execute(text("ALTER TABLE rooms ADD COLUMN disbanded_at INTEGER"))
+    if await _columns(conn, "users"):
+        names = await _columns(conn, "users")
+        if "phone" not in names:
+            await conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
+    if await _columns(conn, "memberships"):
+        names = await _columns(conn, "memberships")
+        if "nickname" not in names:
+            await conn.execute(
+                text("ALTER TABLE memberships ADD COLUMN nickname VARCHAR(24) NOT NULL DEFAULT ''")
+            )
