@@ -133,6 +133,7 @@ class LoginIn(BaseModel):
 class GoogleIn(BaseModel):
     idToken: str = Field(min_length=20)
     username: str | None = None
+    password: str | None = Field(default=None, max_length=128)
 
 
 class PasswordIn(BaseModel):
@@ -286,7 +287,7 @@ async def signup_verify(
 async def google_sign_in(
     body: GoogleIn, request: Request, db: AsyncSession = Depends(get_db)
 ) -> dict:
-    """Sign in with a Google account. A new account picks a username first."""
+    """Sign in with a Google account. A new account picks a username and a password."""
     if not limiter.allow(f"google:{request.client.host}", 20, 600):
         raise HTTPException(status_code=429, detail="Too many tries. Wait a few minutes.")
     try:
@@ -312,21 +313,25 @@ async def google_sign_in(
         }
 
     if not body.username:
-        # A new person: ask for the name only they see.
+        # A new person: ask for the name only they see, and a password.
         return {"needsUsername": True, "email": email}
 
     name = clean_username(body.username)
     if len(name) < 3:
         raise HTTPException(status_code=422, detail="Use at least 3 characters.")
+    if len((body.password or "").strip()) < 8:
+        raise HTTPException(status_code=422, detail="Use at least 8 characters for the password.")
     if (
         await db.execute(select(User.id).where(User.username == name))
     ).scalar_one_or_none():
         raise HTTPException(status_code=409, detail="That username is taken.")
 
+    # The password is kept, so the person can also sign in with the name and
+    # password later. Mail is not needed for that.
     user = User(
         username=name,
         email=email,
-        password_hash=GOOGLE_ONLY,
+        password_hash=hash_password(body.password.strip()),
         mask=make_mask(),
         color=random.choice(COLORS),
     )
