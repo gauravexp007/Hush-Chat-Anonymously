@@ -24,6 +24,7 @@ interface SessionValue {
   signInGoogle: (
     idToken: string,
     username?: string,
+    password?: string,
   ) => Promise<{ needsUsername: true; email: string } | null>;
   adopt: (token: string, user: SessionUser) => void;
   signOut: () => void;
@@ -84,8 +85,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   }, []);
 
-  const signInGoogle = useCallback(async (idToken: string, username?: string) => {
-    const res = await api.google({ idToken, username });
+  const signInGoogle = useCallback(async (idToken: string, username?: string, password?: string) => {
+    const res = await api.google({ idToken, username, password });
     if ('needsUsername' in res) return res;
     setToken(res.token);
     setUser(res.user);
@@ -128,6 +129,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession() {
   const value = useContext(SessionContext);
-  if (!value) throw new Error('SessionProvider is missing');
+  if (!value) throw new Error('useSession must be used inside SessionProvider');
   return value;
 }
