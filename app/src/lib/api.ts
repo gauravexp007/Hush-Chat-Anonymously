@@ -191,10 +191,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  joinRoom: (code: string) =>
-    request<{ room: Room; roomId: string }>('/api/rooms/join', {
+  joinRoom: (code: string, nickname = '') =>
+    request<{ room: Room; roomId: string; status?: 'active' | 'pending' }>('/api/rooms/join', {
       method: 'POST',
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, nickname }),
+    }),
+  setNickname: (roomId: string, nickname: string) =>
+    request<{ nickname: string }>(`/api/rooms/${roomId}/nickname`, {
+      method: 'POST',
+      body: JSON.stringify({ nickname }),
     }),
   leaveRoom: (roomId: string) =>
     request<{ ok: boolean }>(`/api/rooms/${roomId}/leave`, { method: 'POST' }),
