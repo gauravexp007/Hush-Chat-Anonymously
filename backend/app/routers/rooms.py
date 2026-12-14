@@ -45,6 +45,11 @@ class CreateIn(BaseModel):
 
 class JoinIn(BaseModel):
     code: str = Field(min_length=4, max_length=12)
+    nickname: str = Field(default="", max_length=24)
+
+
+class NicknameIn(BaseModel):
+    nickname: str = Field(min_length=1, max_length=24)
 
 
 class MessageIn(BaseModel):
@@ -135,6 +140,7 @@ def mirror_member(room: Room, membership: Membership) -> None:
         {
             "userId": membership.user_id,
             "role": membership.role,
+            "nickname": membership.nickname or "",
             "status": membership.status,
             "joinedAt": membership.joined_at,
             "mutedUntil": membership.muted_until,
@@ -142,14 +148,16 @@ def mirror_member(room: Room, membership: Membership) -> None:
     )
 
 
-async def broadcast_message(db: AsyncSession, message: Message, author: User) -> None:
+async def broadcast_message(
+    db: AsyncSession, message: Message, author: User, nickname: str = ""
+) -> None:
     await hub.broadcast(
         message.room_id,
         {
             "type": "message",
             "roomId": message.room_id,
             "message": message_payload(message),
-            "author": person_out(author, online=True),
+            "author": person_out(author, online=True, nickname=nickname or ""),
         },
     )
 
@@ -166,13 +174,11 @@ async def create_room(
     if not limiter.allow(f"create:{user.id}", 6, 3600):
         raise HTTPException(status_code=429, detail="That is a lot of rooms. Try again later.")
     kind = "club" if body.kind == "club" else "room"
-    code = None
-    if kind == "room":
+    code = make_code()
+    while (
+        await db.execute(select(Room).where(Room.code == code))
+    ).scalar_one_or_none():
         code = make_code()
-        while (
-            await db.execute(select(Room).where(Room.code == code))
-        ).scalar_one_or_none():
-            code = make_code()
     room = Room(
         name=body.name.strip(),
         kind=kind,
@@ -197,37 +203,74 @@ async def join_room(
     body: JoinIn, user: User = Depends(current_user), db: AsyncSession = Depends(get_db)
 ) -> dict:
     code = body.code.strip().upper()
+    nickname = " ".join(body.nickname.split())[:24]
     room = (await db.execute(select(Room).where(Room.code == code))).scalar_one_or_none()
-    if not room:
+    if not room or room.disbanded_at is not None:
         raise HTTPException(status_code=404, detail="No room has that code.")
     existing = (
         await db.execute(
             select(Membership).where(Membership.room_id == room.id, Membership.user_id == user.id)
         )
     ).scalar_one_or_none()
+    if existing and existing.status == "banned":
+        raise HTTPException(status_code=403, detail="You cannot rejoin this room.")
+    # A club that asks first puts the new person in a waiting list.
+    waiting = room.kind == "club" and not room.open_join
     if existing:
-        if existing.status == "banned":
-            raise HTTPException(status_code=403, detail="You cannot rejoin this room.")
         if existing.status == "active":
-            return {"room": await room_payload(db, room, existing), "roomId": room.id}
-        existing.status = "active"
+            if nickname:
+                existing.nickname = nickname
+                await db.commit()
+            return {
+                "room": await room_payload(db, room, existing),
+                "roomId": room.id,
+                "status": "active",
+            }
+        existing.status = "pending" if waiting else "active"
         existing.role = "member"
+        if nickname:
+            existing.nickname = nickname
     else:
-        db.add(Membership(room_id=room.id, user_id=user.id, role="member", status="active"))
+        db.add(
+            Membership(
+                room_id=room.id,
+                user_id=user.id,
+                role="member",
+                nickname=nickname,
+                status="pending" if waiting else "active",
+            )
+        )
+    await db.commit()
+    membership = await member(db, room.id, user.id, active=False)
+    mirror_member(room, membership)
+    if waiting:
+        hosts = (
+            await db.execute(
+                select(Membership.user_id).where(
+                    Membership.room_id == room.id,
+                    Membership.role.in_(["creator", "moderator"]),
+                )
+            )
+        ).scalars().all()
+        for host_id in hosts:
+            await hub.to_user(host_id, {"type": "join_request", "roomId": room.id})
+        return {
+            "room": await room_payload(db, room, membership),
+            "roomId": room.id,
+            "status": "pending",
+        }
     system = Message(
         room_id=room.id,
         user_id=None,
         kind="system",
-        body=f"{user.mask} joined the room.",
+        body=f"{membership.nickname or user.mask} joined the room.",
     )
     db.add(system)
     await db.commit()
-    membership = await member(db, room.id, user.id)
     await db.refresh(system)
-    mirror_member(room, membership)
     mirror_message(room, system)
     await hub.broadcast(room.id, {"type": "system", "roomId": room.id, "message": message_payload(system)})
-    return {"room": await room_payload(db, room, membership), "roomId": room.id}
+    return {"room": await room_payload(db, room, membership), "roomId": room.id, "status": "active"}
 
 
 @router.get("/{room_id}")
@@ -303,7 +346,7 @@ async def send_message(
     await db.refresh(message)
     room = await room_or_404(db, room_id)
     mirror_message(room, message)
-    await broadcast_message(db, message, user)
+    await broadcast_message(db, message, user, mine.nickname or "")
     return {"message": message_payload(message)}
 
 
@@ -361,6 +404,29 @@ async def toggle_reaction(
         {"type": "reactions", "roomId": room_id, "messageId": message_id, "reactions": reactions},
     )
     return {"reactions": reactions}
+
+
+@router.post("/{room_id}/nickname")
+async def set_nickname(
+    room_id: str,
+    body: NicknameIn,
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Choose the name other people in this room see."""
+    room = await room_or_404(db, room_id)
+    mine = await member(db, room_id, user.id, active=False)
+    name = " ".join(body.nickname.split())[:24]
+    if not name:
+        raise HTTPException(status_code=422, detail="Write a name first.")
+    mine.nickname = name
+    await db.commit()
+    mirror_member(room, mine)
+    await hub.broadcast(
+        room_id,
+        {"type": "members_changed", "roomId": room_id, "action": "nickname", "userId": user.id},
+    )
+    return {"nickname": name}
 
 
 @router.post("/{room_id}/read")
