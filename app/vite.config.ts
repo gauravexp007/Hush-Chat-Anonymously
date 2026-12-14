@@ -19,5 +19,18 @@ export default defineConfig({
       '/ws': { target: 'ws://127.0.0.1:8000', ws: true },
     },
   },
+  build: {
+    // Keep the Firebase code in its own file, so the app shell loads first.
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+            return 'firebase';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   preview: { host: '0.0.0.0', port: 3000 },
 });
