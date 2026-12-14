@@ -65,6 +65,8 @@ class Membership(Base):
     room_id: Mapped[str] = mapped_column(ForeignKey("rooms.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(10), default="member")
+    # The name this person chose for this room. Empty means the mask is shown.
+    nickname: Mapped[str] = mapped_column(String(24), default="")
     status: Mapped[str] = mapped_column(String(10), default="active")  # active | pending | banned
     joined_at: Mapped[int] = mapped_column(Integer, default=now_ms)
     last_read_at: Mapped[int] = mapped_column(Integer, default=0)
