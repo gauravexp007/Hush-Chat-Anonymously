@@ -3,6 +3,12 @@ import { api } from './api';
 import { socket, type SocketEvent } from './realtime';
 import type { LoadStatus, Message, Person, Room } from './types';
 
+/** People see the nickname a person chose for this room, or the mask if none. */
+export function named(person: Person): Person {
+  const nickname = person.nickname?.trim();
+  return nickname ? { ...person, mask: nickname } : person;
+}
+
 export interface ChatState {
   room: Room | null;
   people: Person[];
@@ -58,7 +64,7 @@ export function useChat(roomId: string, meId: string, onRoomsDirty?: () => void)
       .then(([detail, page]) => {
         if (!alive) return;
         setRoom(detail.room);
-        setPeople(detail.people);
+        setPeople(detail.people.map(named));
         setMessages(page.messages.map((m) => ({ ...m, fresh: false })));
         setMuted(detail.muted);
         setStatus('ready');
@@ -84,10 +90,15 @@ export function useChat(roomId: string, meId: string, onRoomsDirty?: () => void)
           const incoming = event.message as Message;
           const author = event.author as Person | undefined;
           if (author) {
+            const shown = named(author);
             setPeople((current) =>
               current.some((p) => p.id === author.id)
-                ? current.map((p) => (p.id === author.id ? { ...p, online: p.online || author.online } : p))
-                : [...current, author],
+                ? current.map((p) =>
+                    p.id === author.id
+                      ? { ...p, nickname: author.nickname, mask: shown.mask, online: p.online || author.online }
+                      : p,
+                  )
+                : [...current, shown],
             );
           }
           setMessages((current) => {
@@ -153,7 +164,7 @@ export function useChat(roomId: string, meId: string, onRoomsDirty?: () => void)
         }
         case 'members_changed': {
           api.room(roomId).then((detail) => {
-            setPeople(detail.people);
+            setPeople(detail.people.map(named));
             setRoom(detail.room);
           }).catch(() => undefined);
           break;

@@ -60,11 +60,15 @@ export function MembersPanel({
       }
     >
       <ul className="divide-y divide-line/70">
-        {people.map((person) => {
+        {people.map((person, index) => {
           const mine = person.id === meId;
           const protectedRole = person.role === 'creator';
           return (
-            <li key={person.id} className="flex items-center gap-3 py-2.5">
+            <li
+              key={person.id}
+              className="anim-fade flex items-center gap-3 py-2.5"
+              style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+            >
               <Avatar mask={person.mask} color={person.color} size={34} online={person.online} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate text-sm text-text">
