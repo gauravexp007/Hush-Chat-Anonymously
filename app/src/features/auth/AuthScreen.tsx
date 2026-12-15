@@ -12,15 +12,24 @@ import {
   Mail,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   UserRound,
 } from 'lucide-react';
 import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { GoogleError, googleIdToken } from '../../lib/google';
-import { LoginScene } from './LoginScene';
+import { HushMark, HushWord } from '../../components/Brand';
 import { cn } from '../../lib/cn';
 
 type Mode = 'signin' | 'signup' | 'signupcode' | 'googlename' | 'forgot' | 'reset';
+
+const FLOW_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
+const clayCards = [
+  { icon: UserRound, title: 'One name to join', body: 'Your username stays private.' },
+  { icon: Sparkles, title: 'A new mask in every room', body: 'Rooms only ever see the mask.' },
+  { icon: ShieldCheck, title: 'Your mail stays hidden', body: 'We never show it to anyone.' },
+];
 
 function GoogleMark() {
   return (
@@ -126,10 +135,12 @@ export function AuthScreen({
   initialMode = 'signin',
   resetToken,
   onDone,
+  enter = true,
 }: {
   initialMode?: Mode;
   resetToken?: string;
   onDone?: () => void;
+  enter?: boolean;
 }) {
   const { signIn, signUpStart, signUpVerify, signInGoogle, adopt } = useSession();
   const reduced = useReducedMotion();
@@ -314,50 +325,78 @@ export function AuthScreen({
               : 'This link works once. Choose a new password and sign in.';
 
   return (
-    <div className="grid min-h-dvh bg-bg text-text lg:grid-cols-[1.08fr_1fr]">
-      <aside className="relative hidden flex-col overflow-hidden border-r border-line bg-surface p-10 lg:flex xl:p-14">
+    <div className="grid min-h-dvh bg-bg text-text lg:grid-cols-[1.05fr_1fr]">
+      <motion.aside
+        initial={reduced ? { opacity: 0 } : { opacity: 0, x: -34 }}
+        animate={
+          enter
+            ? { opacity: 1, x: 0 }
+            : reduced
+              ? { opacity: 0 }
+              : { opacity: 0, x: -34 }
+        }
+        transition={{ duration: 0.95, delay: enter ? 0.1 : 0, ease: FLOW_EASE }}
+        className="relative hidden flex-col overflow-hidden border-r border-line bg-surface p-10 lg:flex xl:p-14"
+      >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.5]"
+          className="pointer-events-none absolute inset-0 opacity-[0.6]"
           style={{
             backgroundImage:
-              'radial-gradient(ellipse 70% 50% at 10% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(ellipse 60% 60% at 100% 100%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%)',
+              'radial-gradient(ellipse 70% 50% at 10% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%), radial-gradient(ellipse 60% 60% at 100% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%)',
           }}
         />
         <div className="relative flex items-center gap-2.5">
-          <span
-            aria-hidden
-            className="grid size-9 place-items-center rounded-sm bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
-          >
-            h
-          </span>
+          <HushMark className="size-8" />
           <span className="display text-lg font-semibold tracking-tight">hush</span>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-center">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">
-            Rooms without names
-          </p>
-          <h1 className="display mt-4 max-w-[13ch] text-[clamp(2.6rem,4.4vw,4rem)] font-semibold leading-[0.98]">
-            Talk like nobody is keeping notes.
-          </h1>
-          <p className="mt-6 max-w-[28ch] text-[15px] leading-relaxed text-muted">
-            One username. A new mask in every room.
-          </p>
+        <div className="relative flex flex-1 flex-col items-center justify-center py-8 text-center">
+          <div
+            aria-hidden
+            className="accent-halo pointer-events-none absolute size-[420px] max-w-full rounded-full blur-3xl"
+          />
+          <div className={cn('relative', reduced ? undefined : 'float-slow')}>
+            <HushMark className="mx-auto size-[92px] xl:size-[104px]" glow />
+            <div className="word-glow mt-5">
+              <HushWord
+                animate
+                delay={0.55}
+                className="display text-[clamp(2.6rem,3.8vw,3.4rem)] font-semibold leading-none tracking-[-0.04em]"
+              />
+            </div>
+            <p className="mx-auto mt-4 max-w-[24ch] text-[13px] leading-relaxed text-muted">
+              Talk like nobody is keeping notes.
+            </p>
+          </div>
         </div>
 
-        <LoginScene />
-      </aside>
+        <div className="relative grid gap-3">
+          {clayCards.map((card) => (
+            <div key={card.title} className="clay flex items-start gap-3 p-4 text-left">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
+                <card.icon size={17} strokeWidth={1.9} />
+              </span>
+              <div>
+                <p className="text-[13px] font-semibold text-text">{card.title}</p>
+                <p className="text-[11px] leading-snug text-muted">{card.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </motion.aside>
 
-      <main className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10">
+      <motion.main
+        initial={reduced ? { opacity: 0 } : { opacity: 0, x: 38 }}
+        animate={
+          enter ? { opacity: 1, x: 0 } : reduced ? { opacity: 0 } : { opacity: 0, x: 38 }
+        }
+        transition={{ duration: 0.95, delay: enter ? 0.3 : 0, ease: FLOW_EASE }}
+        className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10"
+      >
         <div className="mx-auto w-full max-w-[392px]">
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
-            <span
-              aria-hidden
-              className="grid size-8 place-items-center rounded-sm bg-accent font-display text-base font-extrabold lowercase text-accent-ink"
-            >
-              h
-            </span>
+            <HushMark className="size-8" />
             <span className="display text-base font-semibold tracking-tight">hush</span>
           </div>
 
@@ -387,7 +426,7 @@ export function AuthScreen({
                 {mail.devLink ? (
                   <a
                     href={mail.devLink}
-                    className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink"
+                    className="accent-grad mt-3 inline-flex h-10 items-center gap-1.5 rounded-sm px-3 text-xs font-semibold text-accent-ink"
                   >
                     <KeyRound size={14} strokeWidth={2.2} />
                     Open the reset link
@@ -454,6 +493,13 @@ export function AuthScreen({
                         required
                         minLength={3}
                         maxLength={24}
+                        onKeyDown={(event) => {
+                          // At sign-in, Enter moves on to the password, never sends.
+                          if (event.key === 'Enter' && mode === 'signin') {
+                            event.preventDefault();
+                            document.getElementById(passwordId)?.focus();
+                          }
+                        }}
                       />
                       {mode !== 'signin' && check?.available ? (
                         <Check
@@ -614,7 +660,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-accent px-4 text-sm font-semibold text-accent-ink transition-transform duration-150 active:scale-[0.98] disabled:opacity-50"
+                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-sm accent-grad px-4 text-sm font-semibold text-accent-ink active:scale-[0.98] disabled:opacity-50"
                 >
                   {busy ? (
                     <Loader2 size={17} strokeWidth={2.2} className="animate-spin" />
@@ -727,7 +773,7 @@ export function AuthScreen({
             ) : null}
           </motion.div>
         </div>
-      </main>
+      </motion.main>
     </div>
   );
 }

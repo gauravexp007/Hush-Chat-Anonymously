@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChatScreen } from './ChatScreen';
-import { AuthScreen } from '../features/auth/AuthScreen';
+import { LandingPage } from '../features/landing/LandingPage';
 import { Toast, type ToastData } from '../components/ui/Toast';
+import { HushMark } from '../components/Brand';
 import { SessionProvider, useSession } from '../lib/session';
 import { api } from '../lib/api';
 import type { ThemeName } from '../lib/types';
@@ -15,12 +16,7 @@ function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center bg-bg text-text">
       <div className="flex items-center gap-2.5">
-        <span
-          aria-hidden
-          className="grid size-9 animate-pulse place-items-center rounded-sm bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
-        >
-          h
-        </span>
+        <HushMark className="size-9 animate-pulse" />
         <span className="display text-lg font-semibold tracking-tight">hush</span>
       </div>
     </div>
@@ -106,7 +102,7 @@ function Root() {
               notify={notify}
             />
           ) : (
-            <AuthScreen resetToken={resetToken} />
+            <LandingPage resetToken={resetToken} />
           )}
         </motion.div>
       </AnimatePresence>

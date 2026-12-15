@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Plus, Search, Settings } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
+import { HushMark } from '../../components/Brand';
 import { IconButton } from '../../components/ui/IconButton';
 import { cn } from '../../lib/cn';
 import type { Room } from '../../lib/types';
@@ -58,12 +59,7 @@ export function ChatList({
       <div className="shrink-0 px-4 pb-2 pt-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span
-              aria-hidden
-              className="grid size-8 place-items-center rounded-sm bg-accent font-display text-sm font-extrabold lowercase text-accent-ink"
-            >
-              h
-            </span>
+            <HushMark className="size-8" />
             <span className="display truncate text-[15px] font-semibold tracking-tight">hush</span>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
