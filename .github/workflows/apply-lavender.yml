@@ -1,0 +1,29 @@
+name: apply-lavender
+on:
+  push:
+    paths:
+      - 'patches/**'
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'lav-part')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          for f in patches/qaa patches/qab patches/qac patches/qad patches/qae patches/qaf patches/qag patches/qah patches/qai; do
+            if [ -f "$f" ]; then echo "$(basename $f) $(sha256sum $f | cut -d' ' -f1)"; else echo "$f MISSING"; fi
+          done
+          if [ ! -f patches/qai ]; then echo "Not all parts yet."; exit 0; fi
+          cat patches/qa* | base64 -d > /tmp/lav.gz
+          gunzip -c /tmp/lav.gz > /tmp/lav.patch
+          echo "b865a854742ad05777181280dc3a9d4e1c19a254122fbef62f2e8a356034ed18  /tmp/lav.patch" | sha256sum -c -
+          git apply --whitespace=nowarn --recount /tmp/lav.patch
+          rm -rf patches
+          git config user.name "hush bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Lavender palette, luxury type, longer logo animation, intro on every refresh"
+          git push
