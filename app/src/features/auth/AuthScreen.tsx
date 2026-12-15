@@ -347,8 +347,8 @@ export function AuthScreen({
           }}
         />
         <div className="relative flex items-center gap-2.5">
-          <HushMark className="size-8" />
-          <span className="luxe-word luxe-letter text-[26px] leading-none">hush</span>
+          <HushMark className="size-9" />
+          <span className="luxe-word luxe-letter text-[28px] leading-none">hush</span>
         </div>
 
         <div className="relative flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -357,16 +357,17 @@ export function AuthScreen({
             className="accent-halo pointer-events-none absolute size-[420px] max-w-full rounded-full blur-3xl"
           />
           <div className={cn('relative', reduced ? undefined : 'mark-drift')}>
-            <HushMark className="mx-auto size-[96px] xl:size-[110px]" glow />
+            <HushMark className="mx-auto size-[128px] xl:size-[152px]" glow />
             <div className="word-glow mt-6">
               <HushWord
                 animate
                 delay={0.55}
                 letterClassName="luxe-letter"
-                className="luxe-word text-[clamp(3.6rem,5.2vw,4.6rem)] font-light leading-[0.85]"
+                className="luxe-word font-light leading-[0.85]"
+                size="clamp(4.4rem, 6.4vw, 6rem)"
               />
             </div>
-            <p className="luxe mx-auto mt-4 max-w-[26ch] text-[15px] leading-snug text-muted">
+            <p className="luxe mx-auto mt-5 max-w-[30ch] text-[17.5px] leading-snug text-muted">
               Talk like nobody is keeping notes.
             </p>
           </div>
@@ -397,8 +398,8 @@ export function AuthScreen({
       >
         <div className="mx-auto w-full max-w-[392px]">
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
-            <HushMark className="size-8" />
-            <span className="luxe-word luxe-letter text-[24px] leading-none">hush</span>
+            <HushMark className="size-9" />
+            <span className="luxe-word luxe-letter text-[26px] leading-none">hush</span>
           </div>
 
           <motion.div

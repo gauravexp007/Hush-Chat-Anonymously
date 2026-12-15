@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '../lib/cn';
 
 /**
- * The hush mark: a soft speech bubble with closed eyes.
- * The bubble says "talk". The shut eyes say "hush".
+ * The hush mark: a messaging bubble with closed eyes and three quiet dots.
+ * The eyes blink, the dots breathe, and a soft sheen slides over the bubble,
+ * so the logo itself is alive even when it sits still.
  */
 export function HushMark({
   className,
@@ -21,45 +22,60 @@ export function HushMark({
 
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 64 64"
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
       className={cn(
-        glow && 'drop-shadow-[0_16px_38px_rgb(var(--accent-glow)/0.45)]',
+        glow && 'drop-shadow-[0_18px_44px_rgb(var(--accent-glow)/0.5)]',
         className,
       )}
     >
       <defs>
-        <linearGradient id={fill} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={fill} gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="60" y2="56">
           <stop offset="0%" stopColor="var(--accent-1)" />
-          <stop offset="48%" stopColor="var(--accent-3)" />
+          <stop offset="46%" stopColor="var(--accent-3)" />
           <stop offset="100%" stopColor="var(--accent-2)" />
         </linearGradient>
-        <radialGradient id={shine} cx="0.3" cy="0.18" r="0.75">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.6" />
+        <radialGradient id={shine} gradientUnits="userSpaceOnUse" cx="22" cy="14" r="30">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.66" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <path
-        d="M14 4h20a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H21.6l-9.2 7.2a1.7 1.7 0 0 1-2.7-1.4v-7.2A10 10 0 0 1 4 25.4V14A10 10 0 0 1 14 4Z"
-        fill={`url(#${fill})`}
-      />
-      <ellipse cx="16.5" cy="14" rx="11.5" ry="8" fill={`url(#${shine})`} />
+      <g className="mark-drift-inner">
+        <rect x="4" y="5" width="56" height="42" rx="17" fill={`url(#${fill})`} />
+        {/* The tail turns the block into a speech bubble, like a chat app icon. */}
+        <path
+          d="M17.5 44.5v10.2a3 3 0 0 0 4.9 2.2l11.4-12.4Z"
+          fill={`url(#${fill})`}
+        />
+        <ellipse
+          className="mark-shine"
+          cx="18"
+          cy="13"
+          rx="16"
+          ry="10"
+          fill={`url(#${shine})`}
+        />
+      </g>
 
       <g
+        className="mark-eyes"
         fill="none"
         stroke="var(--accent-ink)"
-        strokeWidth="2.5"
+        strokeWidth="3.1"
         strokeLinecap="round"
-        opacity="0.88"
+        opacity="0.9"
       >
-        <path d="M14.6 21.8c2.3 2.7 5.2 2.7 7.5 0" />
-        <path d="M25.9 21.8c2.3 2.7 5.2 2.7 7.5 0" />
-        <path d="M12.8 20.2l-1.6-1.8" />
-        <path d="M35.2 20.2l1.6-1.8" />
-        <path d="M22.4 30.4h5.2" />
+        <path d="M17.6 24.6c3 3.4 7.3 3.4 10.3 0" />
+        <path d="M36.1 24.6c3 3.4 7.3 3.4 10.3 0" />
+      </g>
+
+      <g fill="var(--accent-ink)" opacity="0.7">
+        <circle className="mark-dot mark-dot-1" cx="24.5" cy="35.5" r="2.5" />
+        <circle className="mark-dot mark-dot-2" cx="32" cy="35.5" r="2.5" />
+        <circle className="mark-dot mark-dot-3" cx="39.5" cy="35.5" r="2.5" />
       </g>
     </svg>
   );
@@ -71,27 +87,34 @@ export function HushWord({
   letterClassName,
   animate = false,
   delay = 0,
+  size,
 }: {
   className?: string;
   letterClassName?: string;
   animate?: boolean;
   delay?: number;
+  /** Optional inline font size, for steps that a class cannot reach. */
+  size?: string;
 }) {
   const reduced = useReducedMotion() ?? false;
   const letters = 'hush'.split('');
 
   return (
-    <span className={cn('inline-flex items-baseline', className)} aria-label="hush">
+    <span
+      className={cn('inline-flex items-baseline', className)}
+      style={size ? { fontSize: size } : undefined}
+      aria-label="hush"
+    >
       {letters.map((letter, index) => (
         <motion.span
           key={letter + index}
           aria-hidden
           className={cn('inline-block lowercase', letterClassName)}
-          initial={animate && !reduced ? { opacity: 0, y: 18, filter: 'blur(10px)' } : false}
+          initial={animate && !reduced ? { opacity: 0, y: 22, filter: 'blur(10px)' } : false}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{
-            duration: 1.7,
-            delay: delay + index * 0.16,
+            duration: 1.8,
+            delay: delay + index * 0.17,
             ease: [0.65, 0, 0.35, 1],
           }}
         >

@@ -8,6 +8,11 @@ import type { Message, Person } from '../../lib/types';
 
 const QUICK = ['😂', '🔥', '🫶', '👀'];
 
+/** A message that holds only emoji plays its own small animation. */
+const EMOJI_ONLY =
+  /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\s]){1,16}$/u;
+const isBigEmoji = (body: string) => EMOJI_ONLY.test(body.trim()) && /\p{Extended_Pictographic}/u.test(body);
+
 const timeOf = (ts: number) =>
   new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(ts);
 
@@ -24,6 +29,8 @@ interface Props {
   author?: Person;
   mine: boolean;
   grouped: boolean;
+  /** True when no message from the same person follows inside the group window. */
+  groupEnd: boolean;
   showTime: boolean;
   canModerate: boolean;
   replyTo?: { mask: string; snippet: string };
@@ -41,6 +48,7 @@ export function MessageBubble({
   author,
   mine,
   grouped,
+  groupEnd,
   showTime,
   canModerate,
   replyTo,
@@ -119,12 +127,21 @@ export function MessageBubble({
   const isSticker = message.kind === 'sticker';
   const isImage = message.kind === 'image';
 
+  /* Close messages share one rounded block; far-apart ones get their own bar. */
+  const first = !grouped;
+  const last = groupEnd;
+  const corners = cn(
+    first ? 'rounded-t-[26px]' : 'rounded-t-[9px]',
+    last ? 'rounded-b-[26px]' : 'rounded-b-[9px]',
+  );
+  const solid = isSticker || isImage;
+
   return (
     <div
       className={cn(
         'group flex gap-2 px-3 sm:px-5',
         mine ? 'flex-row-reverse' : 'flex-row',
-        grouped ? 'mt-1' : 'mt-4',
+        grouped ? 'mt-[3px]' : 'mt-5',
       )}
     >
       {!mine ? (
@@ -172,15 +189,12 @@ export function MessageBubble({
         >
           <div
             className={cn(
-              'rounded-lg transition-[opacity,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)]',
-              showTime && (mine ? 'rounded-br-xs' : 'rounded-bl-xs'),
-              isSticker || isImage ? 'overflow-hidden bg-transparent p-0' : 'px-3.5 py-2.5',
-              mine
-                ? isSticker || isImage
-                  ? ''
-                  : 'bg-accent text-accent-ink'
-                : isSticker || isImage
-                  ? ''
+              'transition-[opacity,transform,border-radius] duration-300 ease-[cubic-bezier(.16,1,.3,1)]',
+              solid ? 'overflow-hidden rounded-[26px] bg-transparent p-0' : cn(corners, 'px-3.5 py-2.5'),
+              solid
+                ? ''
+                : mine
+                  ? 'bg-accent text-accent-ink'
                   : 'bg-surface2 text-text',
               message.pending ? 'scale-[0.985] opacity-70' : 'scale-100 opacity-100',
             )}
@@ -207,6 +221,8 @@ export function MessageBubble({
                 loading="lazy"
                 className="max-h-72 w-auto max-w-full rounded-lg border border-line object-contain transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-[1.015]"
               />
+            ) : isBigEmoji(message.body) ? (
+              <p className="emoji-big select-none">{message.body.trim()}</p>
             ) : (
               <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{message.body}</p>
             )}

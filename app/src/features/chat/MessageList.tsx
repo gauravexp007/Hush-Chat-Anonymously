@@ -117,6 +117,12 @@ export function MessageList({
         message.kind !== 'system' &&
         previous.authorId === message.authorId &&
         message.sentAt - previous.sentAt < GROUP_WINDOW;
+      const nextGrouped =
+        !!next &&
+        next.kind !== 'system' &&
+        message.kind !== 'system' &&
+        next.authorId === message.authorId &&
+        next.sentAt - message.sentAt < GROUP_WINDOW;
       const showTime =
         !next || next.authorId !== message.authorId || next.sentAt - message.sentAt > GROUP_WINDOW;
       const showDay = !previous || dayKey(previous.sentAt) !== dayKey(message.sentAt);
@@ -128,6 +134,7 @@ export function MessageList({
       return {
         message,
         grouped,
+        groupEnd: !nextGrouped,
         showTime,
         showDay,
         replyTo: parent
@@ -257,6 +264,7 @@ export function MessageList({
                   author={row.message.authorId ? peopleById[row.message.authorId] : undefined}
                   mine={row.message.authorId === meId}
                   grouped={row.grouped}
+                  groupEnd={row.groupEnd}
                   showTime={row.showTime}
                   canModerate={canModerate}
                   replyTo={row.replyTo}

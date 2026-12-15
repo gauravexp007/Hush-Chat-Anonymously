@@ -8,8 +8,10 @@ import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import type { Message } from '../../lib/types';
 
-interface Props {
-  onSend: (body: string, kind?: 'text' | 'sticker' | 'image') => Promise<boolean>;
+/** One tap sends one of these. They land as their own animated message. */
+const QUICK_EMOJI = ['😂', '🔥', '🫶', '👀', '✨'];
+
+interface Props {  onSend: (body: string, kind?: 'text' | 'sticker' | 'image') => Promise<boolean>;
   onTyping: () => void;
   replyTo: Message | null;
   onCancelReply: () => void;
@@ -81,10 +83,20 @@ export function Composer({
     }
   }
 
-  async function sendWith(kind: 'sticker' | 'image', body: string) {
-    const ok = await onSend(body, kind);
+  async function sendWith(kind: 'sticker' | 'image', body: string) {    const ok = await onSend(body, kind);
     if (!ok) notify('That did not send. Check the connection.');
     else setStickersOpen(false);
+  }
+
+  async function quickSend(emoji: string) {
+    if (disabled) {
+      notify(muted ? 'You are muted in this room.' : 'Offline. Sending is paused.');
+      return;
+    }
+    setEmojiOpen(false);
+    setStickersOpen(false);
+    const ok = await onSend(emoji);
+    if (!ok) notify('That emoji did not send. Check the connection.');
   }
 
   async function pickFile(file: File | undefined) {
@@ -162,6 +174,21 @@ export function Composer({
         onPick={(sticker) => void sendWith('sticker', sticker)}
         onClose={() => setStickersOpen(false)}
       />
+
+      <div className="mx-auto flex w-full max-w-[880px] items-center gap-1.5 overflow-x-auto px-2 pt-2 sm:px-3">
+        <span className="luxe-label mr-1 hidden shrink-0 sm:inline">One tap</span>
+        {QUICK_EMOJI.map((emoji) => (
+          <button
+            key={emoji}
+            type="button"
+            onClick={() => void quickSend(emoji)}
+            aria-label={`Send ${emoji}`}
+            className="emoji-chip grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface2/70 text-lg leading-none"
+          >
+            {emoji}
+          </button>
+        ))}
+      </div>
 
       <form
         className="mx-auto flex w-full max-w-[880px] items-end gap-1 px-2 py-2 sm:px-3"
