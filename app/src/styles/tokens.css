@@ -4,6 +4,7 @@
 @theme {
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-luxe: "Cormorant Garamond Variable", "Cormorant Garamond", ui-serif, Georgia, serif;
 
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -28,21 +29,32 @@
   --color-alert: var(--alert);
 }
 
+/* ── The lavender ramp. One family of shades, from pale mist to deep plum. */
+:root {
+  --lav-1: #efe7ff;
+  --lav-2: #d8c8fd;
+  --lav-3: #c4aef7;
+  --lav-4: #a182ee;
+  --lav-5: #7b5bd0;
+  --lav-6: #563a99;
+  --lav-pink: #edd7f4;
+}
+
 /* 1 — Midnight (default) */
 :root,
 [data-theme="midnight"] {
-  --bg: #0e0d14;
-  --surface: #181724;
-  --surface-2: #221f31;
-  --line: #302c44;
-  --text: #f3f0fb;
-  --muted: #a9a3bf;
-  --accent: #c3b2fb;
-  --accent-ink: #16102a;
-  --accent-1: #e3d8ff;
-  --accent-2: #a68bf8;
-  --accent-3: #cbb8ff;
-  --accent-glow: 198 178 251;
+  --bg: #0d0b16;
+  --surface: #171325;
+  --surface-2: #211b34;
+  --line: #322a4d;
+  --text: #f5f1fd;
+  --muted: #ada3c6;
+  --accent: #c4aef7;
+  --accent-ink: #150f28;
+  --accent-1: #efe7ff;
+  --accent-2: #a182ee;
+  --accent-3: #d8c8fd;
+  --accent-glow: 196 174 247;
   --alert: #ff6b5e;
   --shadow-ink: 0 0 0;
   --grain: 0.035;
@@ -52,18 +64,18 @@
 
 /* 2 — Neon */
 [data-theme="neon"] {
-  --bg: #08060e;
-  --surface: #100d1b;
-  --surface-2: #191428;
-  --line: #2a2340;
-  --text: #f2edff;
-  --muted: #a79bc4;
-  --accent: #c9b3ff;
-  --accent-ink: #0c0618;
-  --accent-1: #efe4ff;
-  --accent-2: #9d7bfb;
-  --accent-3: #c8a9ff;
-  --accent-glow: 201 179 255;
+  --bg: #08060f;
+  --surface: #120e1f;
+  --surface-2: #1b1530;
+  --line: #2c2447;
+  --text: #f3efff;
+  --muted: #a99cc9;
+  --accent: #cbb4ff;
+  --accent-ink: #0b0618;
+  --accent-1: #f0e6ff;
+  --accent-2: #9b7bfd;
+  --accent-3: #d9c6ff;
+  --accent-glow: 203 180 255;
   --alert: #ff4d8d;
   --shadow-ink: 0 0 0;
   --grain: 0.04;
@@ -72,18 +84,18 @@
 
 /* 3 — Forest */
 [data-theme="forest"] {
-  --bg: #0c0b14;
-  --surface: #14121f;
-  --surface-2: #1d1a2c;
-  --line: #2c2740;
-  --text: #f0edf8;
-  --muted: #a49dbd;
-  --accent: #b9a7f2;
+  --bg: #0c0a15;
+  --surface: #14111f;
+  --surface-2: #1d182c;
+  --line: #2d2542;
+  --text: #f0ecf9;
+  --muted: #a69cc0;
+  --accent: #bfa9f2;
   --accent-ink: #120c22;
-  --accent-1: #ded2ff;
-  --accent-2: #9b86e8;
-  --accent-3: #c5b4ff;
-  --accent-glow: 185 167 242;
+  --accent-1: #e6dbff;
+  --accent-2: #9d86e8;
+  --accent-3: #cdbcff;
+  --accent-glow: 191 169 242;
   --alert: #ff8a6b;
   --shadow-ink: 0 0 0;
   --grain: 0.035;
@@ -92,20 +104,20 @@
 
 /* 4 — Pastel */
 [data-theme="pastel"] {
-  --bg: #fbf3ec;
+  --bg: #fbf4fb;
   --surface: #ffffff;
-  --surface-2: #f4e7dc;
-  --line: #e8d7c8;
-  --text: #2a2320;
-  --muted: #75675f;
-  --accent: #f0b264;
-  --accent-ink: #2a2320;
-  --accent-1: #ffd9a3;
-  --accent-2: #e09b4f;
-  --accent-3: #ffcaa0;
-  --accent-glow: 240 178 100;
+  --surface-2: #f4e8f6;
+  --line: #e6d8ea;
+  --text: #241f2a;
+  --muted: #6f6478;
+  --accent: #7d5bc4;
+  --accent-ink: #171029;
+  --accent-1: #d8c6ff;
+  --accent-2: #a789ef;
+  --accent-3: #eee5ff;
+  --accent-glow: 141 111 210;
   --alert: #d93b2b;
-  --shadow-ink: 42 35 32;
+  --shadow-ink: 42 35 50;
   --grain: 0.02;
   --wall-veil: 0.74;
   color-scheme: light;
@@ -113,20 +125,20 @@
 
 /* 5 — Retro */
 [data-theme="retro"] {
-  --bg: #f2e3c3;
-  --surface: #fff8e7;
-  --surface-2: #efdcb4;
-  --line: #d8c096;
-  --text: #2e2418;
-  --muted: #736445;
-  --accent: #ff7a4d;
-  --accent-ink: #2e2418;
-  --accent-1: #ffb38a;
-  --accent-2: #e8542f;
-  --accent-3: #ffa06b;
-  --accent-glow: 255 122 77;
+  --bg: #f6eef2;
+  --surface: #fffafc;
+  --surface-2: #efe0ea;
+  --line: #ddc9d8;
+  --text: #2b2130;
+  --muted: #6f5f6e;
+  --accent: #8a5fc0;
+  --accent-ink: #1a1026;
+  --accent-1: #dcc9ff;
+  --accent-2: #a887e6;
+  --accent-3: #f0e6ff;
+  --accent-glow: 150 113 208;
   --alert: #b8302a;
-  --shadow-ink: 46 36 24;
+  --shadow-ink: 46 36 48;
   --grain: 0.025;
   --wall-veil: 0.74;
   color-scheme: light;
@@ -134,18 +146,18 @@
 
 /* 6 — Daylight */
 [data-theme="daylight"] {
-  --bg: #f2f5f7;
+  --bg: #f4f3fb;
   --surface: #ffffff;
-  --surface-2: #e7edf1;
-  --line: #d3dee4;
-  --text: #101619;
-  --muted: #566267;
-  --accent: #92c8f2;
-  --accent-ink: #0a1418;
-  --accent-1: #cbe6ff;
-  --accent-2: #6fa9dc;
-  --accent-3: #a9d5fb;
-  --accent-glow: 146 200 242;
+  --surface-2: #eae7f6;
+  --line: #d9d3ea;
+  --text: #141220;
+  --muted: #5d5870;
+  --accent: #7f5ec7;
+  --accent-ink: #150f28;
+  --accent-1: #d9c9ff;
+  --accent-2: #a98cef;
+  --accent-3: #f1e9ff;
+  --accent-glow: 145 114 210;
   --alert: #cc3b3b;
   --shadow-ink: 16 22 25;
   --grain: 0.015;
@@ -369,6 +381,46 @@ body {
     inset -6px -8px 16px rgb(0 0 0 / 0.3);
 }
 
+/* Soft lavender balls that float behind the story. No boxes, no edges. */
+.clay-orb {
+  position: absolute;
+  border-radius: 999px;
+  background-image: radial-gradient(
+    circle at 32% 26%,
+    #ffffff 0%,
+    var(--lav-2) 32%,
+    var(--lav-3) 62%,
+    var(--lav-5) 100%
+  );
+  box-shadow:
+    inset -8px -10px 18px rgb(0 0 0 / 0.3),
+    inset 6px 6px 14px rgb(255 255 255 / 0.45),
+    18px 24px 44px -18px rgb(var(--accent-glow) / 0.55);
+  opacity: 0.42;
+  animation: hush-orb 15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.clay-orb:nth-child(2) {
+  animation-delay: -4s;
+  animation-duration: 18s;
+}
+.clay-orb:nth-child(3) {
+  animation-delay: -8s;
+  animation-duration: 21s;
+}
+.clay-orb:nth-child(4) {
+  animation-delay: -2s;
+  animation-duration: 16s;
+}
+@keyframes hush-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -22px, 0) scale(1.05);
+  }
+}
+
 /* Soft lavender halo under the wordmark. */
 .accent-halo {
   background: radial-gradient(
@@ -388,20 +440,95 @@ body {
     transform: translateY(-12px);
   }
 }
+/* The mark drifts and breathes for a long, slow time. */
+@keyframes hush-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(4px, -14px, 0) scale(1.035) rotate(1.4deg);
+  }
+  50% {
+    transform: translate3d(0, -20px, 0) scale(1.05) rotate(0deg);
+  }
+  75% {
+    transform: translate3d(-4px, -12px, 0) scale(1.035) rotate(-1.4deg);
+  }
+}
 @keyframes hush-word-glow {
   0%,
   100% {
-    filter: drop-shadow(0 0 18px rgb(var(--accent-glow) / 0.35));
+    filter: drop-shadow(0 0 16px rgb(var(--accent-glow) / 0.3));
   }
   50% {
-    filter: drop-shadow(0 0 34px rgb(var(--accent-glow) / 0.7));
+    filter: drop-shadow(0 0 38px rgb(var(--accent-glow) / 0.72));
   }
 }
 .float-slow {
-  animation: hush-float 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: hush-float 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.mark-drift {
+  animation: hush-drift 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.mark-drift:hover {
+  animation-duration: 6s;
 }
 .word-glow {
-  animation: hush-word-glow 5.5s ease-in-out infinite;
+  animation: hush-word-glow 7s ease-in-out infinite;
+}
+
+/* ── Luxury type: a light serif with a lavender sheen ─────────────── */
+.luxe {
+  font-family: var(--font-luxe);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  font-variant-ligatures: common-ligatures;
+}
+.luxe-word {
+  font-family: var(--font-luxe);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+/* The sheen sits on each letter, so the letters can still move and blur. */
+.luxe-letter {
+  background-image: linear-gradient(
+    165deg,
+    var(--lav-1) 0%,
+    var(--lav-2) 34%,
+    var(--lav-3) 68%,
+    var(--lav-4) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="pastel"] .luxe-letter,
+[data-theme="retro"] .luxe-letter,
+[data-theme="daylight"] .luxe-letter {
+  background-image: linear-gradient(
+    165deg,
+    var(--lav-4) 0%,
+    var(--lav-5) 40%,
+    var(--lav-6) 78%,
+    var(--lav-5) 100%
+  );
+}
+.luxe-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.luxe-line {
+  font-family: var(--font-luxe);
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--text);
 }
 
 /* Theme swap: ease every colour for a moment, then return to fast transitions. */

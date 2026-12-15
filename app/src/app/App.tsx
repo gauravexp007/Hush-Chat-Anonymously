@@ -17,7 +17,7 @@ function Splash() {
     <div className="grid min-h-dvh place-items-center bg-bg text-text">
       <div className="flex items-center gap-2.5">
         <HushMark className="size-9 animate-pulse" />
-        <span className="display text-lg font-semibold tracking-tight">hush</span>
+        <span className="luxe-word luxe-letter text-[26px] leading-none">hush</span>
       </div>
     </div>
   );

@@ -348,7 +348,7 @@ export function AuthScreen({
         />
         <div className="relative flex items-center gap-2.5">
           <HushMark className="size-8" />
-          <span className="display text-lg font-semibold tracking-tight">hush</span>
+          <span className="luxe-word luxe-letter text-[26px] leading-none">hush</span>
         </div>
 
         <div className="relative flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -356,16 +356,17 @@ export function AuthScreen({
             aria-hidden
             className="accent-halo pointer-events-none absolute size-[420px] max-w-full rounded-full blur-3xl"
           />
-          <div className={cn('relative', reduced ? undefined : 'float-slow')}>
-            <HushMark className="mx-auto size-[92px] xl:size-[104px]" glow />
-            <div className="word-glow mt-5">
+          <div className={cn('relative', reduced ? undefined : 'mark-drift')}>
+            <HushMark className="mx-auto size-[96px] xl:size-[110px]" glow />
+            <div className="word-glow mt-6">
               <HushWord
                 animate
                 delay={0.55}
-                className="display text-[clamp(2.6rem,3.8vw,3.4rem)] font-semibold leading-none tracking-[-0.04em]"
+                letterClassName="luxe-letter"
+                className="luxe-word text-[clamp(3.6rem,5.2vw,4.6rem)] font-light leading-[0.85]"
               />
             </div>
-            <p className="mx-auto mt-4 max-w-[24ch] text-[13px] leading-relaxed text-muted">
+            <p className="luxe mx-auto mt-4 max-w-[26ch] text-[15px] leading-snug text-muted">
               Talk like nobody is keeping notes.
             </p>
           </div>
@@ -397,7 +398,7 @@ export function AuthScreen({
         <div className="mx-auto w-full max-w-[392px]">
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
             <HushMark className="size-8" />
-            <span className="display text-base font-semibold tracking-tight">hush</span>
+            <span className="luxe-word luxe-letter text-[24px] leading-none">hush</span>
           </div>
 
           <motion.div

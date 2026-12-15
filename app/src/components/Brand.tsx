@@ -90,8 +90,8 @@ export function HushWord({
           initial={animate && !reduced ? { opacity: 0, y: 18, filter: 'blur(10px)' } : false}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{
-            duration: 1.1,
-            delay: delay + index * 0.11,
+            duration: 1.7,
+            delay: delay + index * 0.16,
             ease: [0.65, 0, 0.35, 1],
           }}
         >
