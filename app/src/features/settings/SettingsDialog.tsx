@@ -158,7 +158,11 @@ export function SettingsDialog({
       setCurrent('');
       setNext('');
       setPasswordOpen(false);
-      notify('Password changed. Other devices are signed out.');
+      notify(
+        user?.hasPassword === false
+          ? 'Password saved. You can now sign in with your username and password.'
+          : 'Password changed. Other devices are signed out.',
+      );
     } catch (caught) {
       setPwError(caught instanceof ApiError ? caught.message : 'That did not work.');
     } finally {
@@ -262,18 +266,27 @@ export function SettingsDialog({
                       onSubmit={changePassword}
                     >
                       <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-                        <label htmlFor="current-pass" className="text-[11px] text-muted">
-                          Current password
-                        </label>
-                        <input
-                          id="current-pass"
-                          type="password"
-                          value={current}
-                          onChange={(event) => setCurrent(event.target.value)}
-                          autoComplete="current-password"
-                          className={field}
-                          required
-                        />
+                        {user.hasPassword === false ? (
+                          <p className="text-[11px] leading-snug text-muted">
+                            This account has no password yet. Type the one you want. After that you
+                            can sign in with your username and password.
+                          </p>
+                        ) : (
+                          <>
+                            <label htmlFor="current-pass" className="text-[11px] text-muted">
+                              Current password
+                            </label>
+                            <input
+                              id="current-pass"
+                              type="password"
+                              value={current}
+                              onChange={(event) => setCurrent(event.target.value)}
+                              autoComplete="current-password"
+                              className={field}
+                              required
+                            />
+                          </>
+                        )}
                         <label htmlFor="next-pass" className="text-[11px] text-muted">
                           New password
                         </label>

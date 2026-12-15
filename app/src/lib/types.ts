@@ -25,6 +25,8 @@ export interface SessionUser {
   color: string;
   theme: ThemeName;
   wallpaper: string;
+  /** False when the account was made with Google and has no password yet. */
+  hasPassword?: boolean;
 }
 
 export type MessageKind = 'text' | 'sticker' | 'image' | 'system';

@@ -91,6 +91,8 @@ def user_out(user: User) -> dict:
         "color": user.color,
         "theme": user.theme,
         "wallpaper": user.wallpaper,
+        # False when the account was made with Google and has no password yet.
+        "hasPassword": user.password_hash != GOOGLE_ONLY,
     }
 
 
@@ -313,7 +315,7 @@ async def google_sign_in(
         }
 
     if not body.username:
-        # A new person: ask for the name only they see, and a password.
+        # A new person: ask for the name only they see.
         return {"needsUsername": True, "email": email}
 
     name = clean_username(body.username)
@@ -362,9 +364,24 @@ async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_
         await db.execute(select(User).where(User.username == body.username.strip().lower()))
     ).scalar_one_or_none()
     if user and user.password_hash == GOOGLE_ONLY:
-        raise HTTPException(
-            status_code=401, detail="This account signs in with Google. Use the Google button."
-        )
+        # The account was made with Google and has no password yet.
+        # The password typed here becomes its password, so the next sign-in
+        # needs only the username and the password.
+        typed = (body.password or "").strip()
+        if len(typed) < 8:
+            raise HTTPException(
+                status_code=400,
+                detail="This account has no password yet. Type 8 characters or more to set one now.",
+            )
+        user.password_hash = hash_password(typed)
+        await db.commit()
+        mirror_user(user)
+        limiter.reset(key)
+        return {
+            "token": create_token(user),
+            "user": user_out(user),
+            "rooms": await rooms_for_user(db, user.id),
+        }
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong username or password.")
     limiter.reset(key)
@@ -393,7 +410,8 @@ async def update_style(
 async def change_password(
     body: PasswordIn, user: User = Depends(current_user), db: AsyncSession = Depends(get_db)
 ) -> dict:
-    if not verify_password(body.current, user.password_hash):
+    # An account made with Google has no password yet, so it has nothing to check.
+    if user.password_hash != GOOGLE_ONLY and not verify_password(body.current, user.password_hash):
         raise HTTPException(status_code=403, detail="Current password is wrong.")
     user.password_hash = hash_password(body.next)
     user.token_version += 1
@@ -411,9 +429,6 @@ async def forgot(body: ForgotIn, request: Request, db: AsyncSession = Depends(ge
     user = (
         await db.execute(select(User).where(User.email == body.email.lower()))
     ).scalar_one_or_none()
-    if user and user.password_hash == GOOGLE_ONLY:
-        # Nothing to reset: this account has no password of its own.
-        return {"sent": True, "mailSent": False}
     response: dict = {"sent": True}
     if user:
         token = secrets.token_urlsafe(32)
