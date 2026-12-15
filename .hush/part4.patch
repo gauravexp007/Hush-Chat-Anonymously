@@ -1,0 +1,363 @@
+diff --git a/app/src/features/landing/LandingPage.tsx b/app/src/features/landing/LandingPage.tsx
+new file mode 100644
+index 00000000..cb4f5e06
+--- /dev/null
++++ b/app/src/features/landing/LandingPage.tsx
+@@ -0,0 +1,138 @@
++import { useCallback, useEffect, useState } from 'react';
++import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
++import { AuthScreen } from '../auth/AuthScreen';
++import { HushMark, HushWord } from '../../components/Brand';
++
++const INTRO_KEY = 'hush-seen-intro';
++const FLOW = [0.65, 0, 0.35, 1] as const;
++
++const clayPoints = [
++  { title: 'One account', body: 'Your name stays behind the door.' },
++  { title: 'A new mask', body: 'Every room gives you a new name.' },
++  { title: 'No notes', body: 'Nothing is kept for later.' },
++];
++
++/**
++ * The landing page. It plays one short story, then hands over to the sign-in
++ * form: the mark floats on the left, the form slides in from the right.
++ */
++export function LandingPage({ resetToken }: { resetToken?: string }) {
++  const reduced = useReducedMotion() ?? false;
++  const [stage, setStage] = useState(0);
++  const [showIntro, setShowIntro] = useState(() => {
++    if (typeof window === 'undefined') return false;
++    if (new URLSearchParams(location.search).get('reset')) return false;
++    return sessionStorage.getItem(INTRO_KEY) !== '1';
++  });
++
++  const finish = useCallback(() => {
++    try {
++      sessionStorage.setItem(INTRO_KEY, '1');
++    } catch {
++      /* private mode: just play it again next time */
++    }
++    setShowIntro(false);
++  }, []);
++
++  useEffect(() => {
++    if (!showIntro) return;
++    if (reduced) {
++      finish();
++      return;
++    }
++    const timers = [
++      window.setTimeout(() => setStage(1), 780),
++      window.setTimeout(() => setStage(2), 1620),
++      window.setTimeout(() => setStage(3), 2380),
++      window.setTimeout(() => finish(), 4250),
++    ];
++    return () => timers.forEach((id) => window.clearTimeout(id));
++  }, [showIntro, reduced, finish]);
++
++  return (
++    <>
++      <AuthScreen resetToken={resetToken} enter={!showIntro} />
++
++      <AnimatePresence>
++        {showIntro ? (
++          <motion.div
++            key="intro"
++            className="fixed inset-0 z-30 grid place-items-center overflow-hidden bg-bg px-6"
++            initial={{ opacity: 0 }}
++            animate={{ opacity: 1 }}
++            exit={{ opacity: 0, scale: 1.015, filter: 'blur(10px)' }}
++            transition={{ duration: 0.8, ease: FLOW }}
++          >
++            <motion.div
++              aria-hidden
++              className="accent-halo pointer-events-none absolute size-[min(120vw,760px)] rounded-full blur-3xl"
++              initial={{ opacity: 0, scale: 0.7 }}
++              animate={{ opacity: 0.55, scale: 1 }}
++              transition={{ duration: 2.2, ease: FLOW }}
++            />
++
++            <div className="relative flex w-full max-w-[560px] flex-col items-center text-center">
++              <motion.div
++                initial={{ opacity: 0, scale: 0.55, rotate: -10 }}
++                animate={{ opacity: 1, scale: 1, rotate: 0 }}
++                transition={{ duration: 1.2, ease: FLOW }}
++              >
++                <HushMark className="size-[96px] sm:size-[116px]" glow />
++              </motion.div>
++
++              <div className="word-glow mt-7">
++                <HushWord
++                  animate
++                  delay={0.85}
++                  className="display text-[clamp(3.4rem,13vw,5.4rem)] font-semibold leading-[0.9] tracking-[-0.045em]"
++                />
++              </div>
++
++              <motion.p
++                className="mt-6 max-w-[34ch] text-[15px] leading-relaxed text-muted"
++                initial={{ opacity: 0, y: 14 }}
++                animate={stage >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
++                transition={{ duration: 0.9, ease: FLOW }}
++              >
++                A quiet place to talk without your name. Make one account. In every room you
++                wear a new mask. Your mail stays hidden.
++              </motion.p>
++
++              <motion.ul
++                className="mt-9 flex flex-wrap items-center justify-center gap-2.5"
++                initial={{ opacity: 0 }}
++                animate={stage >= 2 ? { opacity: 1 } : { opacity: 0 }}
++                transition={{ duration: 0.7, ease: FLOW }}
++              >
++                {clayPoints.map((point, index) => (
++                  <motion.li
++                    key={point.title}
++                    className="clay px-4 py-2.5 text-[12px] font-medium text-text"
++                    initial={{ opacity: 0, y: 16, scale: 0.94 }}
++                    animate={
++                      stage >= 2 ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.94 }
++                    }
++                    transition={{ duration: 0.8, delay: index * 0.12, ease: FLOW }}
++                  >
++                    {point.title}
++                  </motion.li>
++                ))}
++              </motion.ul>
++            </div>
++
++            <motion.button
++              type="button"
++              onClick={finish}
++              className="absolute bottom-7 right-7 rounded-full border border-line px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 hover:text-text"
++              initial={{ opacity: 0 }}
++              animate={{ opacity: stage >= 1 ? 1 : 0 }}
++              transition={{ duration: 0.8, ease: FLOW }}
++            >
++              Skip
++            </motion.button>
++          </motion.div>
++        ) : null}
++      </AnimatePresence>
++    </>
++  );
++}
+diff --git a/app/src/styles/tokens.css b/app/src/styles/tokens.css
+index df0470db..13936eeb 100644
+--- a/app/src/styles/tokens.css
++++ b/app/src/styles/tokens.css
+@@ -31,14 +31,18 @@
+ /* 1 — Midnight (default) */
+ :root,
+ [data-theme="midnight"] {
+-  --bg: #0e1113;
+-  --surface: #181d20;
+-  --surface-2: #21282b;
+-  --line: #2b3438;
+-  --text: #f2f5f3;
+-  --muted: #a3aea9;
+-  --accent: #c6f24e;
+-  --accent-ink: #0e1113;
++  --bg: #0e0d14;
++  --surface: #181724;
++  --surface-2: #221f31;
++  --line: #302c44;
++  --text: #f3f0fb;
++  --muted: #a9a3bf;
++  --accent: #c3b2fb;
++  --accent-ink: #16102a;
++  --accent-1: #e3d8ff;
++  --accent-2: #a68bf8;
++  --accent-3: #cbb8ff;
++  --accent-glow: 198 178 251;
+   --alert: #ff6b5e;
+   --shadow-ink: 0 0 0;
+   --grain: 0.035;
+@@ -48,14 +52,18 @@
+ 
+ /* 2 — Neon */
+ [data-theme="neon"] {
+-  --bg: #070b0d;
+-  --surface: #0f171a;
+-  --surface-2: #16232a;
+-  --line: #21343c;
+-  --text: #ecfbf7;
+-  --muted: #8fb3aa;
+-  --accent: #2bf5d1;
+-  --accent-ink: #04100d;
++  --bg: #08060e;
++  --surface: #100d1b;
++  --surface-2: #191428;
++  --line: #2a2340;
++  --text: #f2edff;
++  --muted: #a79bc4;
++  --accent: #c9b3ff;
++  --accent-ink: #0c0618;
++  --accent-1: #efe4ff;
++  --accent-2: #9d7bfb;
++  --accent-3: #c8a9ff;
++  --accent-glow: 201 179 255;
+   --alert: #ff4d8d;
+   --shadow-ink: 0 0 0;
+   --grain: 0.04;
+@@ -64,14 +72,18 @@
+ 
+ /* 3 — Forest */
+ [data-theme="forest"] {
+-  --bg: #0b1410;
+-  --surface: #13201a;
+-  --surface-2: #1a2b23;
+-  --line: #26382f;
+-  --text: #eaf5ee;
+-  --muted: #93ac9d;
+-  --accent: #7be495;
+-  --accent-ink: #06210f;
++  --bg: #0c0b14;
++  --surface: #14121f;
++  --surface-2: #1d1a2c;
++  --line: #2c2740;
++  --text: #f0edf8;
++  --muted: #a49dbd;
++  --accent: #b9a7f2;
++  --accent-ink: #120c22;
++  --accent-1: #ded2ff;
++  --accent-2: #9b86e8;
++  --accent-3: #c5b4ff;
++  --accent-glow: 185 167 242;
+   --alert: #ff8a6b;
+   --shadow-ink: 0 0 0;
+   --grain: 0.035;
+@@ -86,8 +98,12 @@
+   --line: #e8d7c8;
+   --text: #2a2320;
+   --muted: #75675f;
+-  --accent: #ffc46b;
++  --accent: #f0b264;
+   --accent-ink: #2a2320;
++  --accent-1: #ffd9a3;
++  --accent-2: #e09b4f;
++  --accent-3: #ffcaa0;
++  --accent-glow: 240 178 100;
+   --alert: #d93b2b;
+   --shadow-ink: 42 35 32;
+   --grain: 0.02;
+@@ -103,8 +119,12 @@
+   --line: #d8c096;
+   --text: #2e2418;
+   --muted: #736445;
+-  --accent: #ff6b3d;
++  --accent: #ff7a4d;
+   --accent-ink: #2e2418;
++  --accent-1: #ffb38a;
++  --accent-2: #e8542f;
++  --accent-3: #ffa06b;
++  --accent-glow: 255 122 77;
+   --alert: #b8302a;
+   --shadow-ink: 46 36 24;
+   --grain: 0.025;
+@@ -120,8 +140,12 @@
+   --line: #d3dee4;
+   --text: #101619;
+   --muted: #566267;
+-  --accent: #7fc8f8;
++  --accent: #92c8f2;
+   --accent-ink: #0a1418;
++  --accent-1: #cbe6ff;
++  --accent-2: #6fa9dc;
++  --accent-3: #a9d5fb;
++  --accent-glow: 146 200 242;
+   --alert: #cc3b3b;
+   --shadow-ink: 16 22 25;
+   --grain: 0.015;
+@@ -295,6 +319,91 @@ body {
+   transform: translateY(-1px);
+ }
+ 
++/* ── Brand accent: a lavender gradient that slides on hover ───────── */
++.accent-grad {
++  background-image: linear-gradient(
++    130deg,
++    var(--accent-1) 0%,
++    var(--accent-3) 22%,
++    var(--accent-2) 52%,
++    var(--accent-1) 100%
++  );
++  background-size: 200% 200%;
++  background-position: 0% 50%;
++  transition:
++    background-position 780ms cubic-bezier(0.65, 0, 0.35, 1),
++    box-shadow 420ms cubic-bezier(0.65, 0, 0.35, 1),
++    transform 260ms cubic-bezier(0.65, 0, 0.35, 1),
++    filter 420ms cubic-bezier(0.65, 0, 0.35, 1);
++}
++.accent-grad:hover {
++  background-position: 100% 50%;
++  box-shadow: 0 16px 40px -18px rgb(var(--accent-glow) / 0.65);
++  filter: saturate(1.06);
++}
++
++/* ── Claymorphism: soft, pressed-in shapes for the landing page ───── */
++.clay {
++  border-radius: var(--radius-lg);
++  border: 1px solid color-mix(in srgb, var(--line) 60%, #ffffff 18%);
++  background-image: linear-gradient(
++    155deg,
++    color-mix(in srgb, var(--surface-2) 72%, #ffffff 28%),
++    color-mix(in srgb, var(--surface) 88%, #000000 12%)
++  );
++  box-shadow:
++    14px 18px 34px -14px rgb(var(--shadow-ink) / 0.85),
++    -10px -10px 26px -16px rgb(255 255 255 / 0.3),
++    inset 2px 2px 6px rgb(255 255 255 / 0.22),
++    inset -6px -8px 16px rgb(0 0 0 / 0.34);
++  transition:
++    transform 520ms cubic-bezier(0.65, 0, 0.35, 1),
++    box-shadow 520ms cubic-bezier(0.65, 0, 0.35, 1);
++}
++.clay:hover {
++  transform: translateY(-5px);
++  box-shadow:
++    20px 26px 44px -16px rgb(var(--shadow-ink) / 0.9),
++    -12px -12px 30px -16px rgb(255 255 255 / 0.34),
++    inset 2px 2px 6px rgb(255 255 255 / 0.26),
++    inset -6px -8px 16px rgb(0 0 0 / 0.3);
++}
++
++/* Soft lavender halo under the wordmark. */
++.accent-halo {
++  background: radial-gradient(
++    ellipse at 50% 55%,
++    rgb(var(--accent-glow) / 0.42),
++    rgb(var(--accent-glow) / 0.12) 45%,
++    transparent 72%
++  );
++}
++
++@keyframes hush-float {
++  0%,
++  100% {
++    transform: translateY(0);
++  }
++  50% {
++    transform: translateY(-12px);
++  }
++}
++@keyframes hush-word-glow {
++  0%,
++  100% {
++    filter: drop-shadow(0 0 18px rgb(var(--accent-glow) / 0.35));
++  }
++  50% {
++    filter: drop-shadow(0 0 34px rgb(var(--accent-glow) / 0.7));
++  }
++}
++.float-slow {
++  animation: hush-float 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
++}
++.word-glow {
++  animation: hush-word-glow 5.5s ease-in-out infinite;
++}
++
+ /* Theme swap: ease every colour for a moment, then return to fast transitions. */
+ .theme-fade *,
+ .theme-fade *::before,
