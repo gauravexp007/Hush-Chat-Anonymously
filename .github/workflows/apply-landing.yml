@@ -1,0 +1,30 @@
+name: apply-landing
+on:
+  push:
+    paths:
+      - .github/workflows/apply-landing.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join the patch parts
+        run: |
+          for f in .hush/part1.patch .hush/part2.patch .hush/part3.patch .hush/part4.patch; do
+            sed -e '$a\' "$f" >> /tmp/landing.patch
+          done
+          git apply --whitespace=nowarn --recount /tmp/landing.patch
+          git status --porcelain
+      - name: Commit and push
+        run: |
+          rm -rf .hush
+          rm -f .github/workflows/apply-landing.yml
+          git config user.name "hush bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add the hush landing page, the new logo and a lavender accent"
+          git push
