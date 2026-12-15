@@ -12,11 +12,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Join the patch parts
+      - name: Join the patch parts and apply them
         run: |
-          for f in .hush/part1.patch .hush/part2.patch .hush/part3.patch .hush/part4.patch; do
-            sed -e '$a\' "$f" >> /tmp/landing.patch
-          done
+          python3 - <<'PY'
+          from pathlib import Path
+
+          out = b""
+          for i in (1, 2, 3, 4):
+              part = Path(f".hush/part{i}.patch").read_bytes()
+              if not part.endswith(b"\n"):
+                  part += b"\n"
+              out += part
+
+          lines = out.decode().split("\n")
+          keep = []
+          for index, line in enumerate(lines):
+              if line == "" and index + 1 < len(lines) and lines[index + 1].startswith("diff --git"):
+                  continue
+              keep.append(line)
+          Path("/tmp/landing.patch").write_text("\n".join(keep))
+          PY
           git apply --whitespace=nowarn --recount /tmp/landing.patch
           git status --porcelain
       - name: Commit and push
