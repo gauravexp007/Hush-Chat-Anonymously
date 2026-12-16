@@ -26,37 +26,29 @@ export function BottomNav({
   return (
     <nav
       aria-label="Main"
-      className="shrink-0 border-t border-line bg-surface px-2 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden"
+      className="shrink-0 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-1 md:hidden"
     >
-      <ul className="flex items-stretch justify-around">
+      <ul className="elev-2 mx-auto flex w-fit items-center gap-1 rounded-full border border-line/70 bg-surface/90 p-1.5 backdrop-blur-md">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =
             item.id === 'settings' ? settingsOpen : item.id === 'chats' ? chatsActive : false;
           return (
-            <li key={item.id} className="flex-1">
+            <li key={item.id}>
               <button
                 type="button"
+                aria-label={item.label}
+                title={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={item.onPick}
-                className="group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-sm transition-colors duration-200 ease-[cubic-bezier(.16,1,.3,1)]"
+                className={cn(
+                  'grid size-10 place-items-center rounded-full transition-[background-color,color,transform,box-shadow] duration-300 ease-[cubic-bezier(.34,1.32,.64,1)] active:scale-90',
+                  isActive
+                    ? 'bg-accent text-accent-ink shadow-[0_8px_20px_-12px_rgb(var(--accent-glow)/0.85)]'
+                    : 'text-muted hover:bg-surface2 hover:text-text',
+                )}
               >
-                <span
-                  className={cn(
-                    'grid h-7 w-12 place-items-center rounded-full transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)] group-active:scale-90',
-                    isActive ? 'scale-100 bg-accent text-accent-ink' : 'scale-95 text-muted',
-                  )}
-                >
-                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
-                </span>
-                <span
-                  className={cn(
-                    'rounded-full px-2.5 py-0.5 text-[10px] font-medium leading-tight transition-colors duration-200',
-                    isActive ? 'bg-accent/15 text-accent' : 'text-muted',
-                  )}
-                >
-                  {item.label}
-                </span>
+                <Icon size={19} strokeWidth={isActive ? 2.3 : 1.8} />
               </button>
             </li>
           );

@@ -29,7 +29,7 @@ function dayLabel(ts: number) {
 
 function Skeletons() {
   return (
-    <div className="flex flex-col gap-4 px-3 pt-6 sm:px-5" aria-hidden>
+    <div className="flex flex-col gap-4 px-3 pt-2 sm:px-5" aria-hidden>
       {[
         [62, 78],
         [40, 54],
@@ -180,7 +180,7 @@ export function MessageList({
         }}
         className="scroll-thin relative h-full overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto w-full max-w-[880px] pb-4 pt-2">
+        <div className="mx-auto w-full max-w-[880px] pb-4 pt-[76px]">
           {status === 'loading' ? <Skeletons /> : null}
 
           {status === 'error' ? (

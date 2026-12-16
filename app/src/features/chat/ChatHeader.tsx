@@ -82,20 +82,28 @@ export function ChatHeader({
   const here = members.filter((person) => person.online).slice(0, 3);
 
   return (
-    <header className="relative shrink-0 border-b border-line bg-surface">
-      <div className="flex items-center gap-2 px-2 py-2 sm:px-3">
-        <IconButton label="Back to chats" onClick={onOpenList} className="md:hidden">
+    <header className="absolute inset-x-0 top-0 z-20">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg via-bg/80 to-transparent"
+      />
+      <div className="relative flex items-center gap-2 px-2 py-2 sm:px-3">
+        <IconButton
+          label="Back to chats"
+          onClick={onOpenList}
+          className="border-line/60 bg-surface/85 backdrop-blur-md md:hidden"
+        >
           <ArrowLeft size={20} strokeWidth={1.9} />
         </IconButton>
 
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line/70 bg-surface2/50 py-1 pl-1 pr-3">
+        <div className="flex w-fit min-w-0 max-w-[min(62%,420px)] items-center gap-2 rounded-full border border-line/60 bg-surface/85 py-1 pl-1 pr-3 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md">
           <span
             aria-hidden
             className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-base font-extrabold lowercase text-accent-ink"
           >
             {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
           </span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0">
             <h1 className="display truncate text-[15px] font-semibold leading-tight">
               {room?.name ?? 'Loading room'}
             </h1>
@@ -135,45 +143,58 @@ export function ChatHeader({
           </div>
         </div>
 
-        {here.length > 0 ? (
-          <div className="mr-1 hidden items-center lg:flex" aria-hidden>
-            <div className="flex -space-x-1.5">
-              {here.map((person) => (
-                <Avatar
-                  key={person.id}
-                  mask={person.mask}
-                  color={person.color}
-                  size={28}
-                  className="ring-2 ring-surface"
-                />
-              ))}
+        <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-line/60 bg-surface/85 p-1 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md">
+          {here.length > 0 ? (
+            <div className="hidden items-center pl-1.5 pr-0.5 lg:flex" aria-hidden>
+              <div className="flex -space-x-1.5">
+                {here.map((person) => (
+                  <Avatar
+                    key={person.id}
+                    mask={person.mask}
+                    color={person.color}
+                    size={26}
+                    className="ring-2 ring-surface"
+                  />
+                ))}
+              </div>
+              {members.length > here.length ? (
+                <span className="ml-1.5 text-[11px] tabular-nums text-muted">
+                  +{members.length - here.length}
+                </span>
+              ) : null}
             </div>
-            {members.length > here.length ? (
-              <span className="ml-1.5 text-[11px] tabular-nums text-muted">
-                +{members.length - here.length}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
 
-        <IconButton label="People in this room" onClick={onOpenPeople}>
-          <Users size={19} strokeWidth={1.8} />
-        </IconButton>
-        <IconButton label="Search this chat" onClick={() => setSearchOpen((v) => !v)}>
-          {searchOpen ? <X size={19} strokeWidth={1.9} /> : <Search size={19} strokeWidth={1.9} />}
-        </IconButton>
-
-        <div className="relative">
           <IconButton
-            label="Room menu"
-            aria-expanded={menuOpen}
-            onClick={(event) => {
-              event.stopPropagation();
-              setMenuOpen((v) => !v);
-            }}
+            label="People in this room"
+            variant="ghost"
+            onClick={onOpenPeople}
+            className="size-9"
           >
-            <Ellipsis size={19} strokeWidth={1.9} />
+            <Users size={19} strokeWidth={1.8} />
           </IconButton>
+          <IconButton
+            label="Search this chat"
+            variant="ghost"
+            onClick={() => setSearchOpen((v) => !v)}
+            className="size-9"
+          >
+            {searchOpen ? <X size={19} strokeWidth={1.9} /> : <Search size={19} strokeWidth={1.9} />}
+          </IconButton>
+
+          <div className="relative">
+            <IconButton
+              label="Room menu"
+              variant="ghost"
+              className="size-9"
+              aria-expanded={menuOpen}
+              onClick={(event) => {
+                event.stopPropagation();
+                setMenuOpen((v) => !v);
+              }}
+            >
+              <Ellipsis size={19} strokeWidth={1.9} />
+            </IconButton>
           <AnimatePresence>
             {menuOpen ? (
               <motion.div
@@ -222,6 +243,7 @@ export function ChatHeader({
               </motion.div>
             ) : null}
           </AnimatePresence>
+          </div>
         </div>
       </div>
 
@@ -242,9 +264,9 @@ export function ChatHeader({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-t border-line"
+            className="relative overflow-hidden"
           >
-            <div className="mx-3 my-2 flex items-center gap-2 rounded-full border border-line/60 bg-surface2/60 px-3.5">
+            <div className="mx-3 mb-2 flex items-center gap-2 rounded-full border border-line/60 bg-surface/90 px-3.5 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md">
               <Search size={16} strokeWidth={2} className="text-muted" aria-hidden />
               <input
                 ref={input}

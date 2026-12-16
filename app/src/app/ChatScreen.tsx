@@ -323,6 +323,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           />
         ) : activeRoom ? (
           <>
+            <div className="relative flex min-h-0 flex-1 flex-col">
             <ChatHeader
               room={activeRoom}
               members={peopleList}
@@ -373,6 +374,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                 await chat.remove(messageId);
               }}
             />
+            </div>
 
             <DrawPad
               open={drawOpen}
@@ -458,14 +460,16 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         )}
         </motion.div>
 
-        <BottomNav
-          chatsActive={!activeRoom}
-          settingsOpen={dialog === 'settings'}
-          onSettings={() => setDialog((current) => (current === 'settings' ? null : 'settings'))}
-          onClubs={() => setDialog('clubs')}
-          onNew={() => setDialog('new')}
-          onChats={() => setActiveRoomId('')}
-        />
+        {activeRoom && dialog !== 'settings' ? null : (
+          <BottomNav
+            chatsActive={!activeRoom}
+            settingsOpen={dialog === 'settings'}
+            onSettings={() => setDialog((current) => (current === 'settings' ? null : 'settings'))}
+            onClubs={() => setDialog('clubs')}
+            onNew={() => setDialog('new')}
+            onChats={() => setActiveRoomId('')}
+          />
+        )}
       </div>
 
       <NewRoomDialog

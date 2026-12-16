@@ -122,7 +122,7 @@ export function Composer({
   }
 
   return (
-    <div className="shrink-0 border-t border-line bg-surface">
+    <div className="shrink-0 px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-1 sm:px-3">
       <AnimatePresence initial={false}>
         {replyTo ? (
           <motion.div
@@ -132,7 +132,7 @@ export function Composer({
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mx-auto flex w-full max-w-[880px] items-start gap-2 border-b border-line px-3 py-2 sm:px-4">
+            <div className="mx-auto mb-2 flex w-full max-w-[880px] items-start gap-2 rounded-[22px] border border-line/60 bg-surface/85 px-3 py-2 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md sm:px-4">
               <div className="min-w-0 flex-1 border-l-2 border-accent pl-2.5">
                 <p className="text-xs font-medium text-text">
                   Replying to {replyToMask ?? 'someone'}
@@ -156,9 +156,9 @@ export function Composer({
             animate={{ opacity: 1, height: 'auto' }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-b border-line"
+            className="overflow-hidden"
           >
-            <div className="mx-auto w-full max-w-[880px]">
+            <div className="mx-auto mb-2 w-full max-w-[880px] overflow-hidden rounded-[24px] border border-line/60 bg-surface/90 backdrop-blur-md">
               <EmojiPicker
                 onPick={insert}
                 onClose={() => setEmojiOpen(false)}
@@ -175,7 +175,7 @@ export function Composer({
         onClose={() => setStickersOpen(false)}
       />
 
-      <div className="mx-auto flex w-full max-w-[880px] items-center gap-1.5 overflow-x-auto px-2 pt-2 sm:px-3">
+      <div className="mx-auto flex w-full max-w-[880px] items-center gap-1.5 overflow-x-auto px-1 pb-1.5 pt-1">
         <span className="luxe-label mr-1 hidden shrink-0 rounded-full border border-line/60 bg-surface2/50 px-2.5 py-1 sm:inline">
           One tap
         </span>
@@ -193,7 +193,7 @@ export function Composer({
       </div>
 
       <form
-        className="mx-auto flex w-full max-w-[880px] items-end gap-1 px-2 py-2 sm:px-3"
+        className="mx-auto flex w-full max-w-[880px] items-end gap-1 rounded-[28px] border border-line/60 bg-surface/85 p-1.5 shadow-[0_14px_34px_-24px_rgb(var(--shadow-ink)/0.9)] backdrop-blur-md"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
