@@ -100,7 +100,7 @@ export function EmojiPicker({ onPick, onClose, className }: PickerProps) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search emojis"
           autoComplete="off"
-          className="h-9 w-full min-w-0 bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+          className="h-9 w-full min-w-0 bg-transparent text-[16px] text-text placeholder:text-muted focus:outline-none"
         />
         {query ? (
           <button
@@ -188,13 +188,13 @@ export function EmojiPicker({ onPick, onClose, className }: PickerProps) {
         ) : null}
 
         {groups && shown.length === 0 && !query ? (
-          <p className="px-2 py-8 text-center text-sm text-muted">
+          <p className="px-2 py-8 text-center text-[16px] text-muted">
             No emoji used yet. Pick one and it lands here.
           </p>
         ) : null}
 
         {groups && shown.length === 0 && query ? (
-          <p className="px-2 py-8 text-center text-sm text-muted">
+          <p className="px-2 py-8 text-center text-[16px] text-muted">
             Nothing matches “{query}”.
           </p>
         ) : null}
@@ -221,7 +221,7 @@ export function EmojiPicker({ onPick, onClose, className }: PickerProps) {
                   duration: 0.16,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="grid size-10 shrink-0 place-items-center rounded-sm text-[22px] leading-none transition-colors duration-100 hover:bg-surface2 focus-visible:bg-surface2 active:scale-90"
+                className="grid size-10 shrink-0 place-items-center rounded-sm text-[26px] leading-none transition-colors duration-100 hover:bg-surface2 focus-visible:bg-surface2 active:scale-90"
               >
                 {entry.emoji}
               </motion.button>
@@ -230,7 +230,7 @@ export function EmojiPicker({ onPick, onClose, className }: PickerProps) {
         ) : null}
       </div>
 
-      <div className="flex shrink-0 items-center justify-between border-t border-line px-3 py-1.5 text-[11px] text-muted">
+      <div className="flex shrink-0 items-center justify-between border-t border-line px-3 py-1.5 text-[13px] text-muted">
         <span>{query ? `${results.length} found` : `${shown.length} shown`}</span>
         <span>1,914 emojis</span>
       </div>

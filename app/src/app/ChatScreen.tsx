@@ -289,7 +289,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
 
       <div className="flex min-w-0 flex-1 flex-col">
         {!online ? (
-          <div className="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-2 text-xs text-muted">
+          <div className="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-2 text-[14px] text-muted">
             <AlertTriangle size={14} strokeWidth={2} className="text-alert" />
             You are offline. Sending is paused until the connection returns.
           </div>
@@ -418,8 +418,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               >
                 <MessageSquarePlus size={24} strokeWidth={1.6} />
               </div>
-              <h1 className="display mt-4 text-xl font-semibold">Pick a chat</h1>
-              <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted">
+              <h1 className="display mt-4 text-2xl font-semibold">Pick a chat</h1>
+              <p className="mt-1.5 max-w-[34ch] text-[16px] leading-relaxed text-muted">
                 Choose a room or club on the left to open it. Chats with new messages are at the
                 top.
               </p>
@@ -441,8 +441,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                 >
                   <MessageSquarePlus size={24} strokeWidth={1.6} />
                 </div>
-                <h1 className="display mt-4 text-xl font-semibold">No rooms yet</h1>
-                <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted">
+                <h1 className="display mt-4 text-2xl font-semibold">No rooms yet</h1>
+                <p className="mt-1.5 max-w-[34ch] text-[16px] leading-relaxed text-muted">
                   Start a private room and share its code, or join a club and see who is around.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2">

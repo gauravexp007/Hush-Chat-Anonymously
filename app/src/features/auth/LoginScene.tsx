@@ -213,7 +213,7 @@ export function LoginScene() {
       </div>
       {/* shelf */}
       <div className="mx-auto mt-1 h-px w-4/5 bg-line" />
-      <p className="mt-4 text-center text-[11px] uppercase tracking-[0.18em] text-muted">
+      <p className="mt-4 text-center text-[13px] uppercase tracking-[0.18em] text-muted">
         three quiet friends
       </p>
     </div>

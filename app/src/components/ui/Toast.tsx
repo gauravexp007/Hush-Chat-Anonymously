@@ -21,7 +21,7 @@ export function Toast({ toast }: { toast: ToastData | null }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-            className="flex max-w-[92vw] items-center gap-2.5 rounded-md border border-line bg-surface px-4 py-3 text-sm text-text shadow-[0_18px_40px_-24px_rgba(0,0,0,0.8)]"
+            className="flex max-w-[92vw] items-center gap-2.5 rounded-md border border-line bg-surface px-4 py-3 text-[16px] text-text shadow-[0_18px_40px_-24px_rgba(0,0,0,0.8)]"
           >
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
               <Check size={12} strokeWidth={3} />

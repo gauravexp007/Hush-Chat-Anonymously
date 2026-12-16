@@ -120,7 +120,7 @@ export function QrScanner({
         />
         {starting && !error ? (
           <div className="absolute inset-0 grid place-items-center bg-[#0e1113]/60">
-            <span className="flex items-center gap-2 text-xs text-white/80">
+            <span className="flex items-center gap-2 text-[14px] text-white/80">
               <Loader2 size={15} className="animate-spin" />
               Opening the camera
             </span>
@@ -129,11 +129,11 @@ export function QrScanner({
       </div>
 
       {error ? (
-        <p role="alert" className="mt-3 text-xs leading-snug text-alert">
+        <p role="alert" className="mt-3 text-[14px] leading-snug text-alert">
           {error}
         </p>
       ) : (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
+        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted">
           <Camera size={13} strokeWidth={2} aria-hidden />
           The code is read on this device. Nothing is uploaded.
         </p>

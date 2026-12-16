@@ -85,7 +85,7 @@ export function ChatHeader({
     <header className="absolute inset-x-0 top-0 z-20">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg via-bg/80 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-bg via-bg/80 to-transparent"
       />
       <div className="relative flex items-center gap-2 px-2 py-2 sm:px-3">
         <IconButton
@@ -99,15 +99,15 @@ export function ChatHeader({
         <div className="flex w-fit min-w-0 max-w-[min(62%,420px)] items-center gap-2 rounded-full border border-line/60 bg-surface/85 py-1 pl-1 pr-3 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md">
           <span
             aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-base font-extrabold lowercase text-accent-ink"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
           >
             {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
           </span>
           <div className="min-w-0">
-            <h1 className="display truncate text-[15px] font-semibold leading-tight">
+            <h1 className="display truncate text-[17px] font-semibold leading-tight">
               {room?.name ?? 'Loading room'}
             </h1>
-          <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] leading-tight text-muted">
+          <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13px] leading-tight text-muted">
             {room?.code ? (
               <button
                 type="button"
@@ -158,7 +158,7 @@ export function ChatHeader({
                 ))}
               </div>
               {members.length > here.length ? (
-                <span className="ml-1.5 text-[11px] tabular-nums text-muted">
+                <span className="ml-1.5 text-[13px] tabular-nums text-muted">
                   +{members.length - here.length}
                 </span>
               ) : null}
@@ -211,7 +211,7 @@ export function ChatHeader({
                     void copyCode();
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                 >
                   <Copy size={15} strokeWidth={1.9} className="text-muted" />
                   Copy invite code
@@ -223,7 +223,7 @@ export function ChatHeader({
                       setMenuOpen(false);
                       setInviteOpen(true);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                   >
                     <QrCode size={15} strokeWidth={1.9} className="text-muted" />
                     Show invite QR
@@ -235,7 +235,7 @@ export function ChatHeader({
                     setMenuOpen(false);
                     onLeave();
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-alert transition-colors duration-150 hover:bg-surface2"
                 >
                   <LogOut size={15} strokeWidth={1.9} />
                   Leave this room
@@ -274,10 +274,10 @@ export function ChatHeader({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Find in this chat"
                 aria-label="Find in this chat"
-                className="h-9 w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+                className="h-9 w-full bg-transparent text-[16px] text-text placeholder:text-muted focus:outline-none"
               />
               {searchQuery ? (
-                <p className="shrink-0 text-xs text-muted" aria-live="polite">
+                <p className="shrink-0 text-[14px] text-muted" aria-live="polite">
                   {matchCount} {matchCount === 1 ? 'match' : 'matches'}
                 </p>
               ) : null}

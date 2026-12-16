@@ -130,7 +130,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                 </div>
 
                 <motion.p
-                  className="mt-7 max-w-[38ch] text-[16px] leading-relaxed text-muted sm:text-[18.5px]"
+                  className="mt-7 max-w-[38ch] text-[18px] leading-relaxed text-muted sm:text-[18.5px]"
                   initial={{ opacity: 0, y: 16 }}
                   animate={stage >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                   transition={{ duration: 1.1, ease: FLOW }}
@@ -171,7 +171,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                     {bursts.map((burst) => (
                       <span
                         key={burst.id}
-                        className="emoji-burst absolute bottom-2 left-1/2 text-3xl"
+                        className="emoji-burst absolute bottom-2 left-1/2 text-4xl"
                         style={
                           {
                             marginLeft: `${(burst.drift - 20) * 1.1}px`,
@@ -189,7 +189,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                       type="button"
                       onClick={() => sendEmoji(item.emoji, item.drift)}
                       aria-label={`Send ${item.emoji}`}
-                      className="emoji-chip grid size-11 place-items-center rounded-full border border-line bg-surface/70 text-xl backdrop-blur-sm sm:size-12 sm:text-[22px]"
+                      className="emoji-chip grid size-11 place-items-center rounded-full border border-line bg-surface/70 text-2xl backdrop-blur-sm sm:size-12 sm:text-[26px]"
                     >
                       {item.emoji}
                     </button>
@@ -201,7 +201,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
             <motion.button
               type="button"
               onClick={finish}
-              className="absolute bottom-7 right-7 rounded-full border border-line px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 hover:text-text"
+              className="absolute bottom-7 right-7 rounded-full border border-line px-4 py-2 text-[13px] uppercase tracking-[0.16em] text-muted transition-colors duration-500 hover:text-text"
               initial={{ opacity: 0 }}
               animate={{ opacity: stage >= 1 ? 1 : 0 }}
               transition={{ duration: 0.8, ease: FLOW }}

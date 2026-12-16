@@ -29,7 +29,7 @@ export function TypingDots({ mask }: { mask: string }) {
         initial={reduced ? undefined : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.36, ease: 'easeOut', delay: 0.06 }}
-        className="text-xs text-muted"
+        className="text-[14px] text-muted"
       >
         {mask} is typing
       </motion.span>

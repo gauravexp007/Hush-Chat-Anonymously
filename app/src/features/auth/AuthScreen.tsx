@@ -52,9 +52,9 @@ function GoogleMark() {
 }
 
 const inputClass =
-  'h-11 w-full rounded-full border border-line bg-bg/40 px-4 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-11 w-full rounded-full border border-line bg-bg/40 px-4 text-[17px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
-const labelClass = 'text-xs font-medium text-text';
+const labelClass = 'text-[14px] font-medium text-text';
 
 function Field({
   label,
@@ -76,11 +76,11 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-[11px] leading-snug text-alert">
+        <p role="alert" className="text-[13px] leading-snug text-alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[11px] leading-snug text-muted">{hint}</p>
+        <p className="text-[13px] leading-snug text-muted">{hint}</p>
       ) : null}
     </div>
   );
@@ -348,7 +348,7 @@ export function AuthScreen({
         />
         <div className="relative flex items-center gap-2.5">
           <HushMark className="size-9" />
-          <span className="luxe-word luxe-letter text-[28px] leading-none">hush</span>
+          <span className="luxe-word luxe-letter text-[32px] leading-none">hush</span>
         </div>
 
         <div className="relative flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -380,8 +380,8 @@ export function AuthScreen({
                 <card.icon size={17} strokeWidth={1.9} />
               </span>
               <div>
-                <p className="text-[13px] font-semibold text-text">{card.title}</p>
-                <p className="text-[11px] leading-snug text-muted">{card.body}</p>
+                <p className="text-[15px] font-semibold text-text">{card.title}</p>
+                <p className="text-[13px] leading-snug text-muted">{card.body}</p>
               </div>
             </div>
           ))}
@@ -399,7 +399,7 @@ export function AuthScreen({
         <div className="mx-auto w-full max-w-[392px]">
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
             <HushMark className="size-9" />
-            <span className="luxe-word luxe-letter text-[26px] leading-none">hush</span>
+            <span className="luxe-word luxe-letter text-[30px] leading-none">hush</span>
           </div>
 
           <motion.div
@@ -408,19 +408,19 @@ export function AuthScreen({
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
           >
-            <h2 className="display text-[26px] font-semibold leading-tight">{heading}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{sub}</p>
+            <h2 className="display text-[30px] font-semibold leading-tight">{heading}</h2>
+            <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{sub}</p>
 
             {done ? (
               <div className="mt-7 flex items-start gap-3 rounded-md border border-line bg-surface p-4">
                 <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
                   <Check size={13} strokeWidth={3} />
                 </span>
-                <p className="text-sm leading-relaxed text-text">{done}</p>
+                <p className="text-[16px] leading-relaxed text-text">{done}</p>
               </div>
             ) : mode === 'forgot' && mail ? (
               <div className="mt-7 rounded-md border border-line bg-surface p-4">
-                <p className="text-sm text-text">
+                <p className="text-[16px] text-text">
                   {mail.mailSent
                     ? 'The link is on its way. It expires in 30 minutes and works once.'
                     : 'No mail server is set up on this install, so here is the link.'}
@@ -428,7 +428,7 @@ export function AuthScreen({
                 {mail.devLink ? (
                   <a
                     href={mail.devLink}
-                    className="accent-grad mt-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-accent-ink"
+                    className="accent-grad mt-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-accent-ink"
                   >
                     <KeyRound size={14} strokeWidth={2.2} />
                     Open the reset link
@@ -443,12 +443,12 @@ export function AuthScreen({
                       type="button"
                       onClick={useGoogle}
                       disabled={busy}
-                      className="press flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-text transition-colors duration-150 hover:border-accent/60 disabled:opacity-50"
+                      className="press flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-4 text-[16px] font-semibold text-text transition-colors duration-150 hover:border-accent/60 disabled:opacity-50"
                     >
                       <GoogleMark />
                       Continue with Google
                     </button>
-                    <div className="mt-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-muted">
+                    <div className="mt-4 flex items-center gap-3 text-[13px] uppercase tracking-[0.14em] text-muted">
                       <span className="h-px flex-1 bg-line" />
                       or
                       <span className="h-px flex-1 bg-line" />
@@ -542,7 +542,7 @@ export function AuthScreen({
                         />
                       </div>
                     </Field>
-                    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-accent">
+                    <p className="flex items-start gap-1.5 text-[13px] leading-snug text-accent">
                       <ShieldCheck size={13} strokeWidth={2} className="mt-px shrink-0" />
                       We will keep your mail hidden from others.
                     </p>
@@ -552,7 +552,7 @@ export function AuthScreen({
                 {mode === 'signupcode' ? (
                   <>
                     <div className="rounded-md border border-line bg-surface p-4">
-                      <p className="text-sm leading-relaxed text-text">
+                      <p className="text-[16px] leading-relaxed text-text">
                         {ticket?.sent
                           ? `The code is on its way to ${ticket.contact}.`
                           : ticket?.kind === 'phone'
@@ -560,7 +560,7 @@ export function AuthScreen({
                             : 'Mail is not set up on this server, so your code shows here.'}
                       </p>
                       {ticket?.devCode ? (
-                        <p className="display mt-2 text-2xl font-semibold tracking-[0.3em] text-accent">
+                        <p className="display mt-2 text-3xl font-semibold tracking-[0.3em] text-accent">
                           {ticket.devCode}
                         </p>
                       ) : null}
@@ -654,7 +654,7 @@ export function AuthScreen({
                 ) : null}
 
                 {error ? (
-                  <p role="alert" className="text-xs leading-snug text-alert">
+                  <p role="alert" className="text-[14px] leading-snug text-alert">
                     {error}
                   </p>
                 ) : null}
@@ -662,7 +662,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full accent-grad px-4 text-sm font-semibold text-accent-ink active:scale-[0.98] disabled:opacity-50"
+                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full accent-grad px-4 text-[16px] font-semibold text-accent-ink active:scale-[0.98] disabled:opacity-50"
                 >
                   {busy ? (
                     <Loader2 size={17} strokeWidth={2.2} className="animate-spin" />
@@ -686,7 +686,7 @@ export function AuthScreen({
             )}
 
             {mode === 'signin' ? (
-              <div className="mt-5 flex items-center justify-between text-xs">
+              <div className="mt-5 flex items-center justify-between text-[14px]">
                 <button
                   type="button"
                   onClick={() => switchMode('forgot')}
@@ -705,7 +705,7 @@ export function AuthScreen({
             ) : null}
 
             {mode === 'signup' ? (
-              <p className="mt-5 text-xs text-muted">
+              <p className="mt-5 text-[14px] text-muted">
                 Already have one?{' '}
                 <button
                   type="button"
@@ -718,7 +718,7 @@ export function AuthScreen({
             ) : null}
 
             {mode === 'signupcode' ? (
-              <p className="mt-5 text-xs text-muted">
+              <p className="mt-5 text-[14px] text-muted">
                 Wrong details or no code?{' '}
                 <button
                   type="button"
@@ -731,7 +731,7 @@ export function AuthScreen({
             ) : null}
 
             {mode === 'googlename' ? (
-              <p className="mt-5 text-xs text-muted">
+              <p className="mt-5 text-[14px] text-muted">
                 Not you?{' '}
                 <button
                   type="button"
@@ -744,7 +744,7 @@ export function AuthScreen({
             ) : null}
 
             {mode === 'forgot' ? (
-              <p className="mt-5 text-xs text-muted">
+              <p className="mt-5 text-[14px] text-muted">
                 Remembered it?{' '}
                 <button
                   type="button"
@@ -758,7 +758,7 @@ export function AuthScreen({
 
             {mode === 'signin' ? (
               <div className="mt-9 border-t border-line pt-5">
-                <p className="text-[11px] text-muted">
+                <p className="text-[13px] text-muted">
                   Demo accounts use <span className="font-mono text-text">host</span> and{' '}
                   <span className="font-mono text-text">{DEMO_LOGIN.password}</span>.
                 </p>
@@ -766,7 +766,7 @@ export function AuthScreen({
                   type="button"
                   onClick={useDemo}
                   disabled={busy}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-text underline-offset-4 hover:underline disabled:opacity-50"
+                  className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium text-text underline-offset-4 hover:underline disabled:opacity-50"
                 >
                   <Mail size={13} strokeWidth={2} />
                   Open the demo club

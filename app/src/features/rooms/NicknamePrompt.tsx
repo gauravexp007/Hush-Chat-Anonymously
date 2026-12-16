@@ -4,7 +4,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 
 const field =
-  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[16px] text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 /** Ask for the name a person shows inside one room, before they enter it. */
 export function NicknamePrompt({
@@ -53,7 +53,7 @@ export function NicknamePrompt({
         }}
       >
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="nickname" className="text-xs font-medium text-text">
+          <label htmlFor="nickname" className="text-[14px] font-medium text-text">
             Nickname
           </label>
           <div className="relative">
@@ -75,12 +75,12 @@ export function NicknamePrompt({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] text-muted">2 to 24 characters.</p>
+            <p className="text-[13px] text-muted">2 to 24 characters.</p>
             {clean !== saved ? (
               <button
                 type="button"
                 onClick={() => setValue(saved)}
-                className="text-[11px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
+                className="text-[13px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
               >
                 Use my saved name
               </button>
@@ -89,7 +89,7 @@ export function NicknamePrompt({
         </div>
 
         {error ? (
-          <p role="alert" className="text-xs leading-snug text-alert">
+          <p role="alert" className="text-[14px] leading-snug text-alert">
             {error}
           </p>
         ) : null}

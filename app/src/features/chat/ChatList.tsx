@@ -211,7 +211,7 @@ export function ChatList({
           <div className="shrink-0 px-4 pb-2 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="display truncate rounded-full border border-line/70 bg-surface2/50 px-2.5 py-1 text-[14px] font-semibold leading-none tracking-tight">
+                <span className="display truncate rounded-full border border-line/70 bg-surface2/50 px-2.5 py-1 text-[16px] font-semibold leading-none tracking-tight">
                   hush
                 </span>
               </div>
@@ -228,7 +228,7 @@ export function ChatList({
               <TabIcon size={16} strokeWidth={2} className="text-muted" aria-hidden />
               <h2
                 key={tab}
-                className="display anim-bounce-soft truncate rounded-full border border-line/70 bg-surface2/50 px-3 py-1 text-base font-semibold leading-tight"
+                className="display anim-bounce-soft truncate rounded-full border border-line/70 bg-surface2/50 px-3 py-1 text-lg font-semibold leading-tight"
               >
                 {tab === 'chats' ? title : activeTab.label}
               </h2>
@@ -244,7 +244,7 @@ export function ChatList({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter chats"
-                className="w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+                className="w-full bg-transparent text-[16px] text-text placeholder:text-muted focus:outline-none"
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ export function ChatList({
                   <div className="flex items-center justify-between gap-2 px-2 pb-1">
                     <h3
                       className={cn(
-                        'text-[11px] font-medium',
+                        'text-[13px] font-medium',
                         group.label === 'Unread' ? 'text-accent' : 'text-muted',
                       )}
                     >
@@ -269,7 +269,7 @@ export function ChatList({
                       <button
                         type="button"
                         onClick={onExploreClubs}
-                        className="text-[11px] font-medium text-muted transition-colors duration-150 hover:text-text"
+                        className="text-[13px] font-medium text-muted transition-colors duration-150 hover:text-text"
                       >
                         Explore
                       </button>
@@ -308,20 +308,20 @@ export function ChatList({
                           <span className="flex items-baseline gap-2">
                             <span
                               className={cn(
-                                'truncate text-sm text-text',
+                                'truncate text-[16px] text-text',
                                 room.unread > 0 ? 'font-semibold' : 'font-medium',
                               )}
                             >
                               {room.name}
                             </span>
-                            <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted">
+                            <span className="ml-auto shrink-0 text-[13px] tabular-nums text-muted">
                               {room.lastAt ? timeOf(room.lastAt) : ''}
                             </span>
                           </span>
                           <span className="mt-0.5 flex items-center gap-2">
                             <span
                               className={cn(
-                                'truncate text-xs',
+                                'truncate text-[14px]',
                                 room.unread > 0 ? 'text-text/80' : 'text-muted',
                               )}
                             >
@@ -332,7 +332,7 @@ export function ChatList({
                                   : 'Preview off'}
                             </span>
                             {room.unread > 0 ? (
-                              <span className="ml-auto grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[10px] font-semibold tabular-nums text-accent-ink">
+                              <span className="ml-auto grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-semibold tabular-nums text-accent-ink">
                                 {room.unread}
                               </span>
                             ) : null}
@@ -346,7 +346,7 @@ export function ChatList({
             )}
 
             {groups.every((group) => group.items.length === 0) ? (
-              <p className="px-3 py-10 text-center text-sm text-muted">
+              <p className="px-3 py-10 text-center text-[16px] text-muted">
                 {rooms.length === 0
                   ? 'No rooms yet.'
                   : query

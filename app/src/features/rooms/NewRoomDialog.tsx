@@ -13,7 +13,7 @@ type Tab = 'create' | 'join';
 type Step = 'form' | 'invite' | 'nickname';
 
 const field =
-  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[16px] text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 const spring = { type: 'spring', stiffness: 340, damping: 34 } as const;
 
@@ -225,7 +225,7 @@ export function NewRoomDialog({
               {step === 'nickname' ? (
                 <form className="mt-4 flex flex-col gap-3" onSubmit={enterWithNickname}>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="join-nickname" className="text-xs font-medium text-text">
+                    <label htmlFor="join-nickname" className="text-[14px] font-medium text-text">
                       Nickname
                     </label>
                     <input
@@ -239,12 +239,12 @@ export function NewRoomDialog({
                       autoFocus
                     />
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-muted">2 to 24 characters.</p>
+                      <p className="text-[13px] text-muted">2 to 24 characters.</p>
                       {nickname.trim() !== savedName ? (
                         <button
                           type="button"
                           onClick={() => setNickname(savedName)}
-                          className="text-[11px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
+                          className="text-[13px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
                         >
                           Use my saved name
                         </button>
@@ -253,7 +253,7 @@ export function NewRoomDialog({
                   </div>
 
                   {error ? (
-                    <p role="alert" className="text-xs leading-snug text-alert">
+                    <p role="alert" className="text-[14px] leading-snug text-alert">
                       {error}
                     </p>
                   ) : null}
@@ -290,7 +290,7 @@ export function NewRoomDialog({
                           setError('');
                         }}
                         className={cn(
-                          'relative h-9 flex-1 rounded-xs text-xs font-medium transition-colors duration-200',
+                          'relative h-9 flex-1 rounded-xs text-[14px] font-medium transition-colors duration-200',
                           tab === item ? 'text-text' : 'text-muted hover:text-text',
                         )}
                       >
@@ -311,7 +311,7 @@ export function NewRoomDialog({
                   {tab === 'create' ? (
                     <form className="mt-4 flex flex-col gap-4" onSubmit={create}>
                       <div className="flex flex-col gap-1.5">
-                        <label htmlFor="room-name" className="text-xs font-medium text-text">
+                        <label htmlFor="room-name" className="text-[14px] font-medium text-text">
                           Name
                         </label>
                         <input
@@ -323,11 +323,11 @@ export function NewRoomDialog({
                           className={field}
                           autoFocus
                         />
-                        <p className="text-[11px] text-muted">Anyone in the room sees this name.</p>
+                        <p className="text-[13px] text-muted">Anyone in the room sees this name.</p>
                       </div>
 
                       <fieldset className="flex flex-col gap-1.5">
-                        <legend className="mb-1.5 text-xs font-medium text-text">Kind</legend>
+                        <legend className="mb-1.5 text-[14px] font-medium text-text">Kind</legend>
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
@@ -348,8 +348,8 @@ export function NewRoomDialog({
                               )}
                             >
                               <Icon size={16} strokeWidth={2} className="text-muted" aria-hidden />
-                              <span className="text-xs font-medium text-text">{label}</span>
-                              <span className="text-[11px] leading-snug text-muted">{copy}</span>
+                              <span className="text-[14px] font-medium text-text">{label}</span>
+                              <span className="text-[13px] leading-snug text-muted">{copy}</span>
                             </button>
                           ))}
                         </div>
@@ -366,8 +366,8 @@ export function NewRoomDialog({
                             className="mt-0.5 size-4 accent-[var(--accent)]"
                           />
                           <span>
-                            <span className="block text-xs font-medium text-text">Temporary room</span>
-                            <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                            <span className="block text-[14px] font-medium text-text">Temporary room</span>
+                            <span className="mt-0.5 block text-[13px] leading-snug text-muted">
                               Nothing is copied to the cloud database. The room lives on this server
                               only.
                             </span>
@@ -378,7 +378,7 @@ export function NewRoomDialog({
                       {kind === 'club' ? (
                         <>
                           <div className="flex flex-col gap-1.5">
-                            <label htmlFor="room-topic" className="text-xs font-medium text-text">
+                            <label htmlFor="room-topic" className="text-[14px] font-medium text-text">
                               Topic <span className="font-normal text-muted">(optional)</span>
                             </label>
                             <input
@@ -398,10 +398,10 @@ export function NewRoomDialog({
                               className="mt-0.5 size-4 accent-[var(--accent)]"
                             />
                             <span>
-                              <span className="block text-xs font-medium text-text">
+                              <span className="block text-[14px] font-medium text-text">
                                 Ask before joining
                               </span>
-                              <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                              <span className="mt-0.5 block text-[13px] leading-snug text-muted">
                                 People wait until you or a mod approve them.
                               </span>
                             </span>
@@ -410,7 +410,7 @@ export function NewRoomDialog({
                       ) : null}
 
                       {error ? (
-                        <p role="alert" className="text-xs leading-snug text-alert">
+                        <p role="alert" className="text-[14px] leading-snug text-alert">
                           {error}
                         </p>
                       ) : null}
@@ -427,7 +427,7 @@ export function NewRoomDialog({
                   ) : (
                     <form className="mt-4 flex flex-col gap-4" onSubmit={prepareJoin}>
                       <div className="flex flex-col gap-1.5">
-                        <label htmlFor="room-code" className="text-xs font-medium text-text">
+                        <label htmlFor="room-code" className="text-[14px] font-medium text-text">
                           Room code
                         </label>
                         <div className="relative">
@@ -449,7 +449,7 @@ export function NewRoomDialog({
                             autoFocus
                           />
                         </div>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-[13px] text-muted">
                           Ask the host for the eight characters. Case does not matter.
                         </p>
                       </div>
@@ -457,14 +457,14 @@ export function NewRoomDialog({
                       <button
                         type="button"
                         onClick={() => setScanning(true)}
-                        className="press flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line py-3 text-xs font-medium text-muted transition-colors duration-200 hover:border-muted/60 hover:text-text"
+                        className="press flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line py-3 text-[14px] font-medium text-muted transition-colors duration-200 hover:border-muted/60 hover:text-text"
                       >
                         <QrCode size={16} strokeWidth={2} />
                         Scan a QR code
                       </button>
 
                       {error ? (
-                        <p role="alert" className="text-xs leading-snug text-alert">
+                        <p role="alert" className="text-[14px] leading-snug text-alert">
                           {error}
                         </p>
                       ) : null}

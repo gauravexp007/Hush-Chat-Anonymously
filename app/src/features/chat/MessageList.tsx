@@ -180,13 +180,13 @@ export function MessageList({
         }}
         className="scroll-thin relative h-full overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto w-full max-w-[880px] pb-4 pt-[76px]">
+        <div className="mx-auto w-full max-w-[880px] pb-4 pt-[86px]">
           {status === 'loading' ? <Skeletons /> : null}
 
           {status === 'error' ? (
             <div className="mx-auto mt-16 max-w-sm px-6 text-center">
-              <h2 className="display text-lg font-semibold">This room did not load</h2>
-              <p className="mt-1 text-sm text-muted">
+              <h2 className="display text-xl font-semibold">This room did not load</h2>
+              <p className="mt-1 text-[16px] text-muted">
                 The connection dropped. Your draft is still here. Try again.
               </p>
               <Button variant="quiet" className="mt-4" onClick={onRetry}>
@@ -204,21 +204,21 @@ export function MessageList({
               >
                 <MessagesSquare size={22} strokeWidth={1.6} />
               </div>
-              <h2 className="display text-lg font-semibold leading-tight">Quiet in here</h2>
-              <p className="mt-1 text-sm text-muted">
+              <h2 className="display text-xl font-semibold leading-tight">Quiet in here</h2>
+              <p className="mt-1 text-[16px] text-muted">
                 Nobody has said anything yet. The first message sets the tone.
               </p>
             </div>
           ) : null}
 
           {status === 'ready' && searching ? (
-            <p className="mx-auto max-w-[40rem] px-4 pt-4 text-center text-[11px] text-muted">
+            <p className="mx-auto max-w-[40rem] px-4 pt-4 text-center text-[13px] text-muted">
               Showing matches only. Clear the search to see the room again.
             </p>
           ) : null}
 
           {status === 'ready' && searching && shown.length === 0 ? (
-            <p className="mx-auto mt-12 max-w-xs px-6 text-center text-sm text-muted">
+            <p className="mx-auto mt-12 max-w-xs px-6 text-center text-[16px] text-muted">
               Nothing matches that word in this room.
             </p>
           ) : null}
@@ -235,8 +235,8 @@ export function MessageList({
                   <span
                     className={
                       tinted
-                        ? 'shrink-0 rounded-full bg-bg/60 px-2 py-0.5 text-[11px] font-medium text-muted'
-                        : 'shrink-0 text-[11px] font-medium text-muted'
+                        ? 'shrink-0 rounded-full bg-bg/60 px-2 py-0.5 text-[13px] font-medium text-muted'
+                        : 'shrink-0 text-[13px] font-medium text-muted'
                     }
                   >
                     {dayLabel(row.message.sentAt)}
@@ -305,7 +305,7 @@ export function MessageList({
         <button
           type="button"
           onClick={() => end.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
-          className="elev-2 absolute bottom-4 right-4 flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-xs font-medium text-text transition-transform duration-150 active:scale-95"
+          className="elev-2 absolute bottom-4 right-4 flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[14px] font-medium text-text transition-transform duration-150 active:scale-95"
         >
           <ArrowDown size={15} strokeWidth={2.2} />
           Latest

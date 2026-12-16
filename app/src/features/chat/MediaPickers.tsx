@@ -33,11 +33,11 @@ export function StickerSheet({
         >
           <div className="mx-auto w-full max-w-[880px] px-3 py-2">
             <div className="flex items-center justify-between gap-2 pb-1">
-              <p className="text-[11px] text-muted">Stickers send as one big glyph.</p>
+              <p className="text-[13px] text-muted">Stickers send as one big glyph.</p>
               <button
                 type="button"
                 onClick={onClose}
-                className="text-[11px] text-muted underline-offset-4 hover:text-text hover:underline"
+                className="text-[13px] text-muted underline-offset-4 hover:text-text hover:underline"
               >
                 Close
               </button>
@@ -49,7 +49,7 @@ export function StickerSheet({
                   type="button"
                   onClick={() => onPick(sticker)}
                   aria-label={`Send sticker ${sticker}`}
-                  className="grid h-11 place-items-center rounded-sm text-[24px] leading-none transition-colors duration-100 hover:bg-surface2 active:scale-90"
+                  className="grid h-11 place-items-center rounded-sm text-[28px] leading-none transition-colors duration-100 hover:bg-surface2 active:scale-90"
                 >
                   {sticker}
                 </button>
@@ -179,8 +179,8 @@ export function DrawingBoard({
           >
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <div>
-                <h2 className="display text-base font-semibold">Draw a picture</h2>
-                <p className="text-[11px] text-muted">It sends as an image in this room.</p>
+                <h2 className="display text-lg font-semibold">Draw a picture</h2>
+                <p className="text-[13px] text-muted">It sends as an image in this room.</p>
               </div>
               <IconButton label="Close drawing board" onClick={onClose}>
                 <X size={18} strokeWidth={2} />
@@ -240,7 +240,7 @@ export function DrawingBoard({
                 <button
                   type="button"
                   onClick={clear}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                  className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                 >
                   <Eraser size={13} strokeWidth={2} />
                   Clear

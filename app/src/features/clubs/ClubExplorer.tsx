@@ -31,7 +31,7 @@ type Club = {
 type Request = { id: string; mask: string; color: string; at: number };
 
 const field =
-  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[16px] text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 export function ClubExplorer({
   open,
@@ -184,7 +184,7 @@ export function ClubExplorer({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search clubs"
-          className="w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+          className="w-full bg-transparent text-[16px] text-text placeholder:text-muted focus:outline-none"
         />
         {loading ? <Loader2 size={15} className="animate-spin text-muted" aria-hidden /> : null}
       </div>
@@ -207,12 +207,12 @@ export function ClubExplorer({
                   className="mt-0.5"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-text">{club.name}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted">
+                  <p className="truncate text-[16px] font-medium text-text">{club.name}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">
                     {club.topic || 'No topic yet.'}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className="flex items-center gap-1 text-[11px] text-muted">
+                    <span className="flex items-center gap-1 text-[13px] text-muted">
                       <Users size={12} strokeWidth={2} aria-hidden />
                       {club.memberCount} inside
                     </span>
@@ -237,13 +237,13 @@ export function ClubExplorer({
                     <button
                       type="button"
                       onClick={() => onJoined(club.id)}
-                      className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-surface2"
+                      className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[14px] font-medium text-text transition-colors duration-150 hover:bg-surface2"
                     >
                       Open
                       <ArrowRight size={13} strokeWidth={2.2} />
                     </button>
                   ) : club.pending ? (
-                    <span className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs text-muted">
+                    <span className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[14px] text-muted">
                       <Check size={13} strokeWidth={2.2} />
                       Asked
                     </span>
@@ -252,7 +252,7 @@ export function ClubExplorer({
                       type="button"
                       onClick={() => void join(club)}
                       disabled={busyId === club.id}
-                      className="flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-ink transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                      className="flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-[14px] font-semibold text-accent-ink transition-transform duration-150 active:scale-95 disabled:opacity-50"
                     >
                       {busyId === club.id ? (
                         <Loader2 size={13} className="animate-spin" />
@@ -268,16 +268,16 @@ export function ClubExplorer({
                   <button
                     type="button"
                     onClick={() => void openRequests(club)}
-                    className="inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                    className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                   >
                     <UserCheck size={12} strokeWidth={2} />
                     {showRequests === club.id ? 'Hide requests' : 'Join requests'}
                   </button>
                   {showRequests === club.id ? (
                     shownRequests === undefined ? (
-                      <p className="mt-2 text-[11px] text-muted">Loading…</p>
+                      <p className="mt-2 text-[13px] text-muted">Loading…</p>
                     ) : shownRequests.length === 0 ? (
-                      <p className="mt-2 text-[11px] text-muted">Nobody is waiting.</p>
+                      <p className="mt-2 text-[13px] text-muted">Nobody is waiting.</p>
                     ) : (
                       <ul className="mt-2 flex flex-col gap-1.5">
                         {shownRequests.map((request) => (
@@ -286,7 +286,7 @@ export function ClubExplorer({
                             className="flex items-center gap-2 rounded-sm border border-line px-2 py-1.5"
                           >
                             <Avatar mask={request.mask} color={request.color} size={22} />
-                            <span className="min-w-0 flex-1 truncate text-[11px] text-text">
+                            <span className="min-w-0 flex-1 truncate text-[13px] text-text">
                               {request.mask}
                             </span>
                             <button
@@ -317,7 +317,7 @@ export function ClubExplorer({
         })}
 
         {!loading && clubs.length === 0 ? (
-          <li className="py-10 text-center text-sm text-muted">
+          <li className="py-10 text-center text-[16px] text-muted">
             {query ? `No club matches “${query}”.` : 'No clubs yet. Start the first one.'}
           </li>
         ) : null}
@@ -327,7 +327,7 @@ export function ClubExplorer({
         {creating ? (
           <form className="flex flex-col gap-3" onSubmit={create}>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="club-name" className="text-xs font-medium text-text">
+              <label htmlFor="club-name" className="text-[14px] font-medium text-text">
                 Club name
               </label>
               <input
@@ -341,7 +341,7 @@ export function ClubExplorer({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="club-topic" className="text-xs font-medium text-text">
+              <label htmlFor="club-topic" className="text-[14px] font-medium text-text">
                 Topic <span className="font-normal text-muted">(optional)</span>
               </label>
               <input
@@ -353,7 +353,7 @@ export function ClubExplorer({
                 className={field}
               />
             </div>
-            <label className="flex items-center gap-2.5 text-xs text-text">
+            <label className="flex items-center gap-2.5 text-[14px] text-text">
               <input
                 type="checkbox"
                 checked={approval}
@@ -363,7 +363,7 @@ export function ClubExplorer({
               Ask me before someone joins
             </label>
             {error ? (
-              <p role="alert" className="text-xs text-alert">
+              <p role="alert" className="text-[14px] text-alert">
                 {error}
               </p>
             ) : null}
@@ -382,7 +382,7 @@ export function ClubExplorer({
             type="button"
             onClick={() => setCreating(true)}
             className={cn(
-              'flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-line py-3 text-xs font-medium text-muted',
+              'flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-line py-3 text-[14px] font-medium text-muted',
               'transition-colors duration-150 hover:border-muted/60 hover:text-text',
             )}
           >

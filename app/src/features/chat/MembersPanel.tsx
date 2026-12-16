@@ -71,20 +71,20 @@ export function MembersPanel({
             >
               <Avatar mask={person.mask} color={person.color} size={34} online={person.online} />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate text-sm text-text">
+                <p className="flex items-center gap-1.5 truncate text-[16px] text-text">
                   {person.mask}
-                  {mine ? <span className="text-[11px] text-muted">you</span> : null}
+                  {mine ? <span className="text-[13px] text-muted">you</span> : null}
                   {person.role !== 'member' ? (
                     <span
                       className={cn(
-                        'rounded-xs border border-line px-1 py-px text-[10px] capitalize text-muted',
+                        'rounded-xs border border-line px-1 py-px text-[12px] capitalize text-muted',
                       )}
                     >
                       {person.role === 'creator' ? 'host' : 'mod'}
                     </span>
                   ) : null}
                 </p>
-                <p className="text-[11px] text-muted">
+                <p className="text-[13px] text-muted">
                   {person.online ? 'here now' : 'away'}
                 </p>
               </div>

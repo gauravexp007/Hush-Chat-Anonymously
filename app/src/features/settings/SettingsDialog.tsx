@@ -28,7 +28,7 @@ import type { ThemeName } from '../../lib/types';
 const GROUPS: Array<Wallpaper['group']> = ['Plain', 'Gradients', 'Patterns', 'Textures'];
 
 const field =
-  'h-10 w-full rounded-full border border-line bg-bg/40 px-4 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-10 w-full rounded-full border border-line bg-bg/40 px-4 text-[16px] text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 const card = 'rounded-lg border border-line bg-surface/85 p-4 backdrop-blur-sm';
 
@@ -80,7 +80,7 @@ function WallpaperTile({
       <span className="relative block h-[54px] overflow-hidden rounded-[14px]">
         <WallpaperSwatch item={item} />
         {item.group === 'Plain' ? (
-          <span className="absolute inset-0 flex items-center justify-center text-[11px] text-muted">
+          <span className="absolute inset-0 flex items-center justify-center text-[13px] text-muted">
             No background
           </span>
         ) : (
@@ -96,7 +96,7 @@ function WallpaperTile({
           </span>
         ) : null}
       </span>
-      <span className="mt-1 block truncate px-0.5 text-[11px] text-muted">{item.label}</span>
+      <span className="mt-1 block truncate px-0.5 text-[13px] text-muted">{item.label}</span>
     </button>
   );
 }
@@ -115,8 +115,8 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-3 py-2.5">
       <div className="min-w-0">
-        <p className="text-xs font-medium text-text">{label}</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-muted">{hint}</p>
+        <p className="text-[14px] font-medium text-text">{label}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-muted">{hint}</p>
       </div>
       <button
         type="button"
@@ -305,8 +305,8 @@ export function SettingsDialog({
           <ArrowLeft size={19} strokeWidth={1.9} />
         </IconButton>
         <div className="min-w-0 flex-1">
-          <h2 className="display truncate text-lg font-semibold leading-tight">Settings</h2>
-          <p className="truncate text-[11px] leading-tight text-muted">
+          <h2 className="display truncate text-xl font-semibold leading-tight">Settings</h2>
+          <p className="truncate text-[13px] leading-tight text-muted">
             Names, look, media and privacy. Saved as you change them.
           </p>
         </div>
@@ -323,13 +323,13 @@ export function SettingsDialog({
               <div className="flex items-start gap-3">
                 <Avatar mask={user.mask} color={user.color} size={40} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-text">@{user.username}</p>
-                  <p className="truncate text-[11px] text-muted">{user.email ?? user.phone}</p>
+                  <p className="truncate text-[16px] font-medium text-text">@{user.username}</p>
+                  <p className="truncate text-[13px] text-muted">{user.email ?? user.phone}</p>
                 </div>
                 <button
                   type="button"
                   onClick={copyMask}
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                 >
                   <Copy size={12} strokeWidth={2} aria-hidden />
                   Mask
@@ -337,14 +337,14 @@ export function SettingsDialog({
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
                 <div className="min-w-0">
-                  <p className="text-[11px] text-muted">Rooms see you as</p>
-                  <p className="mt-0.5 truncate font-display text-sm font-semibold">{user.mask}</p>
+                  <p className="text-[13px] text-muted">Rooms see you as</p>
+                  <p className="mt-0.5 truncate font-display text-[16px] font-semibold">{user.mask}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPasswordOpen((v) => !v)}
                   aria-expanded={passwordOpen}
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                 >
                   <KeyRound size={12} strokeWidth={2} aria-hidden />
                   Password
@@ -368,13 +368,13 @@ export function SettingsDialog({
                   >
                     <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
                       {user.hasPassword === false ? (
-                        <p className="text-[11px] leading-snug text-muted">
+                        <p className="text-[13px] leading-snug text-muted">
                           This account has no password yet. Type the one you want. After that you
                           can sign in with your username and password.
                         </p>
                       ) : (
                         <>
-                          <label htmlFor="current-pass" className="text-[11px] text-muted">
+                          <label htmlFor="current-pass" className="text-[13px] text-muted">
                             Current password
                           </label>
                           <input
@@ -388,7 +388,7 @@ export function SettingsDialog({
                           />
                         </>
                       )}
-                      <label htmlFor="next-pass" className="text-[11px] text-muted">
+                      <label htmlFor="next-pass" className="text-[13px] text-muted">
                         New password
                       </label>
                       <input
@@ -402,7 +402,7 @@ export function SettingsDialog({
                         required
                       />
                       {pwError ? (
-                        <p role="alert" className="text-[11px] text-alert">
+                        <p role="alert" className="text-[13px] text-alert">
                           {pwError}
                         </p>
                       ) : null}
@@ -410,7 +410,7 @@ export function SettingsDialog({
                         <button
                           type="submit"
                           disabled={pwBusy}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[11px] font-semibold text-accent-ink disabled:opacity-50"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-accent-ink disabled:opacity-50"
                         >
                           {pwBusy ? <Loader2 size={12} className="animate-spin" /> : null}
                           Save password
@@ -428,11 +428,11 @@ export function SettingsDialog({
                 <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line/70 bg-surface2/60 text-muted">
                   <UserRound size={14} strokeWidth={2} aria-hidden />
                 </span>
-                <h3 className="text-xs font-semibold text-text">Your names</h3>
+                <h3 className="text-[14px] font-semibold text-text">Your names</h3>
               </div>
 
               <form className="mt-3" onSubmit={saveUsername}>
-                <label htmlFor="settings-username" className="text-[11px] text-muted">
+                <label htmlFor="settings-username" className="text-[13px] text-muted">
                   Username
                 </label>
                 <div className="mt-1 flex gap-2">
@@ -448,24 +448,24 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nameBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nameBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
                   </button>
                 </div>
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-[13px] text-muted">
                   You sign in with this name. Other people never see it.
                 </p>
                 {nameError ? (
-                  <p role="alert" className="mt-1 text-[11px] text-alert">
+                  <p role="alert" className="mt-1 text-[13px] text-alert">
                     {nameError}
                   </p>
                 ) : null}
               </form>
 
               <form className="mt-4 border-t border-line pt-3" onSubmit={saveNickname}>
-                <label htmlFor="settings-nickname" className="text-[11px] text-muted">
+                <label htmlFor="settings-nickname" className="text-[13px] text-muted">
                   Default nickname
                 </label>
                 <div className="mt-1 flex gap-2">
@@ -481,18 +481,18 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nickBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nickBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
                   </button>
                 </div>
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-[13px] text-muted">
                   People in a room see this name. Leave it empty to use your username.
                 </p>
 
                 <div className="mt-3">
-                  <p className="text-[11px] text-muted">When I enter a room</p>
+                  <p className="text-[13px] text-muted">When I enter a room</p>
                   <div
                     className="mt-1.5 grid grid-cols-2 gap-1 rounded-sm bg-surface2 p-1"
                     role="radiogroup"
@@ -511,7 +511,7 @@ export function SettingsDialog({
                         aria-checked={nickMode === id}
                         onClick={() => setNickMode(id)}
                         className={cn(
-                          'h-8 rounded-xs px-2 text-[11px] font-medium transition-colors duration-200',
+                          'h-8 rounded-xs px-2 text-[13px] font-medium transition-colors duration-200',
                           nickMode === id
                             ? 'bg-accent text-accent-ink'
                             : 'text-muted hover:text-text',
@@ -521,14 +521,14 @@ export function SettingsDialog({
                       </button>
                     ))}
                   </div>
-                  <p className="mt-1 text-[11px] text-muted">
+                  <p className="mt-1 text-[13px] text-muted">
                     {nickMode === 'ask'
                       ? 'A small window asks for your name each time you enter a room.'
                       : 'Your default nickname is used without a question.'}
                   </p>
                 </div>
                 {nickError ? (
-                  <p role="alert" className="mt-1 text-[11px] text-alert">
+                  <p role="alert" className="mt-1 text-[13px] text-alert">
                     {nickError}
                   </p>
                 ) : null}
@@ -541,9 +541,9 @@ export function SettingsDialog({
                 <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line/70 bg-surface2/60 text-muted">
                   <Palette size={14} strokeWidth={2} aria-hidden />
                 </span>
-                <h3 className="text-xs font-semibold text-text">Theme</h3>
+                <h3 className="text-[14px] font-semibold text-text">Theme</h3>
               </div>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <p className="mt-0.5 text-[13px] text-muted">
                 Colours for every screen. This is the only place to change the theme.
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
@@ -565,7 +565,7 @@ export function SettingsDialog({
                         <span key={color} className="flex-1" style={{ backgroundColor: color }} />
                       ))}
                     </span>
-                    <span className="mt-1 block truncate px-0.5 text-left text-[11px] text-muted">
+                    <span className="mt-1 block truncate px-0.5 text-left text-[13px] text-muted">
                       {item.label}
                     </span>
                   </button>
@@ -575,13 +575,13 @@ export function SettingsDialog({
 
             {/* ── Chat background with textures ───────────────────── */}
             <section className={card}>
-              <h3 className="text-xs font-semibold text-text">Chat background</h3>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <h3 className="text-[14px] font-semibold text-text">Chat background</h3>
+              <p className="mt-0.5 text-[13px] text-muted">
                 Shown behind messages in every room. Plain, gradients, patterns and textures.
               </p>
               {GROUPS.map((group) => (
                 <div key={group} className="mt-3">
-                  <h4 className="text-[11px] text-muted">{group}</h4>
+                  <h4 className="text-[13px] text-muted">{group}</h4>
                   <div className="mt-1.5 grid grid-cols-3 gap-2">
                     {WALLPAPERS.filter((item) => item.group === group).map((item) => (
                       <WallpaperTile
@@ -598,8 +598,8 @@ export function SettingsDialog({
 
             {/* ── Device preferences ──────────────────────────────── */}
             <section className={card}>
-              <h3 className="text-xs font-semibold text-text">Chats and media</h3>
-              <p className="mt-0.5 text-[11px] text-muted">These settings apply on this device.</p>
+              <h3 className="text-[14px] font-semibold text-text">Chats and media</h3>
+              <p className="mt-0.5 text-[13px] text-muted">These settings apply on this device.</p>
               <div className="mt-2 divide-y divide-line/70">
                 <Toggle
                   label="Auto-download media"
@@ -624,20 +624,20 @@ export function SettingsDialog({
 
             {/* ── Blocked masks ───────────────────────────────────── */}
             <section className={card}>
-              <h3 className="text-xs font-semibold text-text">Blocked masks</h3>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <h3 className="text-[14px] font-semibold text-text">Blocked masks</h3>
+              <p className="mt-0.5 text-[13px] text-muted">
                 Their messages stay out of your view until you unblock them.
               </p>
               <div className="mt-2 divide-y divide-line/70">
                 {blocked.length === 0 ? (
-                  <p className="py-3 text-[11px] text-muted">
+                  <p className="py-3 text-[13px] text-muted">
                     Nobody is blocked. Use the message menu to block a mask.
                   </p>
                 ) : (
                   blocked.map((person) => (
                     <div key={person.id} className="flex items-center gap-2.5 py-2.5">
                       <Avatar mask={person.mask} color={person.color} size={26} />
-                      <span className="min-w-0 flex-1 truncate text-xs text-text">
+                      <span className="min-w-0 flex-1 truncate text-[14px] text-text">
                         {person.mask}
                       </span>
                       <button
@@ -647,7 +647,7 @@ export function SettingsDialog({
                           setBlocked((current) => current.filter((item) => item.id !== person.id));
                           notify('Unblocked.');
                         }}
-                        className="flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                        className="flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                       >
                         <Ban size={11} strokeWidth={2} aria-hidden />
                         Unblock
@@ -659,8 +659,8 @@ export function SettingsDialog({
             </section>
 
             <section className={card}>
-              <h3 className="text-xs font-semibold text-text">What we keep</h3>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              <h3 className="text-[14px] font-semibold text-text">What we keep</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">
                 Your username, email and a password hash. Your mask, your messages, and which rooms
                 you joined. Messages stay for 30 days. A screenshot is always possible, so share
                 only what you are happy to lose.
@@ -668,12 +668,12 @@ export function SettingsDialog({
             </section>
 
             <section className={card}>
-              <h3 className="text-xs font-semibold text-text">Leaving</h3>
+              <h3 className="text-[14px] font-semibold text-text">Leaving</h3>
               <div className="mt-2 flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-sm text-text transition-colors duration-150 hover:border-accent/40 hover:bg-surface2"
+                  className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-text transition-colors duration-150 hover:border-accent/40 hover:bg-surface2"
                 >
                   <LogOut size={15} strokeWidth={2} className="text-muted" aria-hidden />
                   Sign out on this device
@@ -681,7 +681,7 @@ export function SettingsDialog({
 
                 {wipeOpen ? (
                   <div className="rounded-[20px] border border-alert/40 p-3.5">
-                    <p className="text-[11px] leading-relaxed text-text">
+                    <p className="text-[13px] leading-relaxed text-text">
                       This deletes your account, your messages and your memberships. It cannot be
                       undone. Type <span className="font-mono">{user.username}</span> to confirm.
                     </p>
@@ -696,7 +696,7 @@ export function SettingsDialog({
                         type="button"
                         disabled={wipeBusy || wipeWord.trim().toLowerCase() !== user.username}
                         onClick={() => void wipe()}
-                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-alert px-4 text-xs font-semibold text-[#0e1113] disabled:opacity-40"
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-alert px-4 text-[14px] font-semibold text-[#0e1113] disabled:opacity-40"
                       >
                         {wipeBusy ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -711,7 +711,7 @@ export function SettingsDialog({
                   <button
                     type="button"
                     onClick={() => setWipeOpen(true)}
-                    className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-sm text-alert transition-colors duration-150 hover:border-alert/40 hover:bg-surface2"
+                    className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-alert transition-colors duration-150 hover:border-alert/40 hover:bg-surface2"
                   >
                     <ShieldOff size={15} strokeWidth={2} aria-hidden />
                     Wipe me and leave everything
@@ -720,7 +720,7 @@ export function SettingsDialog({
               </div>
             </section>
 
-            <p className="text-center text-[11px] text-muted">hush 1.1</p>
+            <p className="text-center text-[13px] text-muted">hush 1.1</p>
           </div>
         </div>
       </div>

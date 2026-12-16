@@ -121,7 +121,7 @@ export function MessageBubble({
 
   if (message.kind === 'system') {
     return (
-      <p className="mx-auto max-w-[34rem] px-6 py-3 text-center text-xs leading-relaxed text-muted">
+      <p className="mx-auto max-w-[34rem] px-6 py-3 text-center text-[14px] leading-relaxed text-muted">
         {message.body}
       </p>
     );
@@ -164,14 +164,14 @@ export function MessageBubble({
       <div className={cn('flex min-w-0 max-w-[86%] flex-col sm:max-w-[70%]', mine ? 'items-end' : 'items-start')}>
         {!grouped ? (
           <div className="mb-1 flex items-center gap-1.5 px-1">
-            <span className="text-xs font-medium text-text">{mine ? 'you' : author?.mask}</span>
+            <span className="text-[14px] font-medium text-text">{mine ? 'you' : author?.mask}</span>
             {author?.role === 'moderator' ? (
-              <span className="rounded-xs border border-line px-1 py-px text-[10px] leading-tight text-muted">
+              <span className="rounded-xs border border-line px-1 py-px text-[12px] leading-tight text-muted">
                 mod
               </span>
             ) : null}
             {author?.role === 'creator' && !mine ? (
-              <span className="rounded-xs border border-line px-1 py-px text-[10px] leading-tight text-muted">
+              <span className="rounded-xs border border-line px-1 py-px text-[12px] leading-tight text-muted">
                 host
               </span>
             ) : null}
@@ -205,7 +205,7 @@ export function MessageBubble({
             {replyTo ? (
               <div
                 className={cn(
-                  'mb-1.5 border-l-2 pl-2 text-xs opacity-75',
+                  'mb-1.5 border-l-2 pl-2 text-[14px] opacity-75',
                   isImage && 'mx-3 mt-2 rounded-xs bg-surface2 px-2 py-1',
                 )}
                 style={{ borderColor: 'currentColor' }}
@@ -216,13 +216,13 @@ export function MessageBubble({
             ) : null}
 
             {isSticker ? (
-              <span className="block select-none text-[52px] leading-none">{message.body}</span>
+              <span className="block select-none text-[60px] leading-none">{message.body}</span>
             ) : isImage ? (
               !prefs.autoMedia && !mediaShown ? (
                 <button
                   type="button"
                   onClick={() => setMediaShown(true)}
-                  className="flex items-center gap-2 rounded-lg border border-dashed border-line bg-surface2/70 px-4 py-3 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                  className="flex items-center gap-2 rounded-lg border border-dashed border-line bg-surface2/70 px-4 py-3 text-[13px] text-muted transition-colors duration-150 hover:text-text"
                 >
                   <ImageIcon size={15} strokeWidth={1.9} aria-hidden />
                   Tap to load picture
@@ -238,7 +238,7 @@ export function MessageBubble({
             ) : isBigEmoji(message.body) ? (
               <p className="emoji-big select-none">{message.body.trim()}</p>
             ) : (
-              <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{message.body}</p>
+              <p className="whitespace-pre-wrap break-words text-[17px] leading-snug">{message.body}</p>
             )}
           </div>
 
@@ -251,7 +251,7 @@ export function MessageBubble({
                 animate={{ opacity: [0, 1, 1, 0], y: -42, scale: [0.6, 1.1, 1] }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.7, ease: 'easeOut' }}
-                className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-2xl"
+                className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-3xl"
               >
                 {burst.emoji}
               </motion.span>
@@ -276,7 +276,7 @@ export function MessageBubble({
                     type="button"
                     aria-label={`React ${emoji}`}
                     onClick={() => react(emoji)}
-                    className="grid size-9 place-items-center rounded-xs text-lg transition-transform duration-150 hover:scale-110 hover:bg-surface2 active:scale-95"
+                    className="grid size-9 place-items-center rounded-xs text-xl transition-transform duration-150 hover:scale-110 hover:bg-surface2 active:scale-95"
                   >
                     {emoji}
                   </button>
@@ -316,7 +316,7 @@ export function MessageBubble({
                     onReply(message);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                 >
                   <Reply size={15} strokeWidth={1.9} className="text-muted" />
                   Reply
@@ -327,7 +327,7 @@ export function MessageBubble({
                     onDraw();
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                 >
                   <Pencil size={15} strokeWidth={1.9} className="text-muted" />
                   Draw
@@ -336,7 +336,7 @@ export function MessageBubble({
                   <button
                     type="button"
                     onClick={copyText}
-                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                   >
                     <Copy size={15} strokeWidth={1.9} className="text-muted" />
                     Copy text
@@ -349,7 +349,7 @@ export function MessageBubble({
                       onDelete(message.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-alert transition-colors duration-150 hover:bg-surface2"
                   >
                     <Trash2 size={15} strokeWidth={1.9} />
                     Delete
@@ -363,7 +363,7 @@ export function MessageBubble({
                         onReport(author, message.id);
                         setMenuOpen(false);
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                     >
                       <Flag size={15} strokeWidth={1.9} className="text-muted" />
                       Report
@@ -374,7 +374,7 @@ export function MessageBubble({
                         onBlock(author);
                         setMenuOpen(false);
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                      className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                     >
                       <Ban size={15} strokeWidth={1.9} className="text-muted" />
                       Block this mask
@@ -426,13 +426,13 @@ export function MessageBubble({
                 aria-label={`${reaction.emoji} ${reaction.count}, ${reaction.mine ? 'remove yours' : 'add yours'}`}
                 aria-pressed={reaction.mine}
                 className={cn(
-                  'flex h-7 items-center gap-1 rounded-full border px-2 text-xs transition-transform duration-150 active:scale-95',
+                  'flex h-7 items-center gap-1 rounded-full border px-2 text-[14px] transition-transform duration-150 active:scale-95',
                   reaction.mine
                     ? 'border-accent bg-surface2 text-text'
                     : 'border-line bg-surface text-muted hover:text-text',
                 )}
               >
-                <span className="text-sm leading-none">{reaction.emoji}</span>
+                <span className="text-[16px] leading-none">{reaction.emoji}</span>
                 <motion.span
                   key={reaction.count}
                   initial={reduced ? false : { scale: 0.7, opacity: 0 }}
@@ -451,7 +451,7 @@ export function MessageBubble({
           {showTime ? (
             <time
               dateTime={new Date(message.sentAt).toISOString()}
-              className="flex items-center gap-1 text-[11px] text-muted"
+              className="flex items-center gap-1 text-[13px] text-muted"
             >
               {message.pending ? (
                 <>

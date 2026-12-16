@@ -152,8 +152,8 @@ export function DrawPad({
           <div className="mx-auto w-full max-w-[880px] px-3 py-2.5">
             <div className="flex items-center justify-between gap-2 pb-2">
               <div>
-                <h2 className="text-sm font-medium text-text">Draw</h2>
-                <p className="text-[11px] text-muted">It sends as a picture in this room.</p>
+                <h2 className="text-[16px] font-medium text-text">Draw</h2>
+                <p className="text-[13px] text-muted">It sends as a picture in this room.</p>
               </div>
               <IconButton label="Close the drawing pad" onClick={onClose} className="size-8">
                 <X size={16} strokeWidth={2} />
@@ -212,7 +212,7 @@ export function DrawPad({
               <button
                 type="button"
                 onClick={undo}
-                className="inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
               >
                 <Undo2 size={13} strokeWidth={2} />
                 Undo
@@ -220,7 +220,7 @@ export function DrawPad({
               <button
                 type="button"
                 onClick={clear}
-                className="inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
               >
                 <Eraser size={13} strokeWidth={2} />
                 Clear

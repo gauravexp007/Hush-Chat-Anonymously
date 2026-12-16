@@ -59,9 +59,9 @@ export function Modal({
           >
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4 py-3">
               <div className="min-w-0">
-                <h2 className="display text-lg font-semibold leading-tight">{title}</h2>
+                <h2 className="display text-xl font-semibold leading-tight">{title}</h2>
                 {subtitle ? (
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted">{subtitle}</p>
+                  <p className="mt-0.5 text-[13px] leading-snug text-muted">{subtitle}</p>
                 ) : null}
               </div>
               <IconButton label={`Close ${label}`} onClick={onClose}>

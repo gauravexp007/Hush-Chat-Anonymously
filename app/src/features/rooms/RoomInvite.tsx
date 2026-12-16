@@ -39,7 +39,7 @@ export function RoomInvite({
   if (!room.code) {
     return (
       <div className="mt-4">
-        <p className="text-sm text-muted">This place has no code to share.</p>
+        <p className="text-[16px] text-muted">This place has no code to share.</p>
         <Button className="mt-3 w-full" onClick={onEnter}>
           Enter room
           <ArrowRight size={16} strokeWidth={2.2} />
@@ -51,15 +51,15 @@ export function RoomInvite({
   return (
     <div className="anim-rise mt-4 flex flex-col gap-4">
       <div className="rounded-md border border-line bg-surface2/60 p-3">
-        <p className="text-[11px] text-muted">Invite code</p>
-        <p className="mt-0.5 select-all font-mono text-[26px] font-semibold leading-tight tracking-[0.18em] text-text">
+        <p className="text-[13px] text-muted">Invite code</p>
+        <p className="mt-0.5 select-all font-mono text-[30px] font-semibold leading-tight tracking-[0.18em] text-text">
           {room.code}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => void copy('code')}
-            className="press flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] font-medium text-text transition-colors duration-150 hover:bg-surface"
+            className="press flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-medium text-text transition-colors duration-150 hover:bg-surface"
           >
             {copied === 'code' ? (
               <Check size={13} strokeWidth={2.6} className="text-accent" />
@@ -71,7 +71,7 @@ export function RoomInvite({
           <button
             type="button"
             onClick={() => void copy('link')}
-            className="press flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] font-medium text-text transition-colors duration-150 hover:bg-surface"
+            className="press flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-medium text-text transition-colors duration-150 hover:bg-surface"
           >
             {copied === 'link' ? (
               <Check size={13} strokeWidth={2.6} className="text-accent" />
@@ -95,7 +95,7 @@ export function RoomInvite({
             title={`QR code for ${room.name}`}
           />
         </div>
-        <p className="max-w-[36ch] text-center text-[11px] leading-snug text-muted">
+        <p className="max-w-[36ch] text-center text-[13px] leading-snug text-muted">
           Anyone with this code can join. A picture from a phone camera opens the room.
         </p>
       </div>
@@ -106,7 +106,7 @@ export function RoomInvite({
           <ArrowRight size={16} strokeWidth={2.2} />
         </Button>
       ) : null}
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-[13px] text-muted">
         You choose a nickname for yourself before you go in.
       </p>
     </div>

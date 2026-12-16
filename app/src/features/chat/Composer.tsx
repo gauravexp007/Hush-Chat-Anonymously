@@ -8,9 +8,6 @@ import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import type { Message } from '../../lib/types';
 
-/** One tap sends one of these. They land as their own animated message. */
-const QUICK_EMOJI = ['😂', '🔥', '🫶', '👀', '✨'];
-
 interface Props {  onSend: (body: string, kind?: 'text' | 'sticker' | 'image') => Promise<boolean>;
   onTyping: () => void;
   replyTo: Message | null;
@@ -88,17 +85,6 @@ export function Composer({
     else setStickersOpen(false);
   }
 
-  async function quickSend(emoji: string) {
-    if (disabled) {
-      notify(muted ? 'You are muted in this room.' : 'Offline. Sending is paused.');
-      return;
-    }
-    setEmojiOpen(false);
-    setStickersOpen(false);
-    const ok = await onSend(emoji);
-    if (!ok) notify('That emoji did not send. Check the connection.');
-  }
-
   async function pickFile(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -134,10 +120,10 @@ export function Composer({
           >
             <div className="mx-auto mb-2 flex w-full max-w-[880px] items-start gap-2 rounded-[22px] border border-line/60 bg-surface/85 px-3 py-2 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md sm:px-4">
               <div className="min-w-0 flex-1 border-l-2 border-accent pl-2.5">
-                <p className="text-xs font-medium text-text">
+                <p className="text-[14px] font-medium text-text">
                   Replying to {replyToMask ?? 'someone'}
                 </p>
-                <p className="line-clamp-1 text-xs text-muted">
+                <p className="line-clamp-1 text-[14px] text-muted">
                   {replyTo.kind === 'image' ? 'a picture' : replyTo.body}
                 </p>
               </div>
@@ -174,23 +160,6 @@ export function Composer({
         onPick={(sticker) => void sendWith('sticker', sticker)}
         onClose={() => setStickersOpen(false)}
       />
-
-      <div className="mx-auto flex w-full max-w-[880px] items-center gap-1.5 overflow-x-auto px-1 pb-1.5 pt-1">
-        <span className="luxe-label mr-1 hidden shrink-0 rounded-full border border-line/60 bg-surface2/50 px-2.5 py-1 sm:inline">
-          One tap
-        </span>
-        {QUICK_EMOJI.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            onClick={() => void quickSend(emoji)}
-            aria-label={`Send ${emoji}`}
-            className="emoji-chip grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface2/70 text-lg leading-none"
-          >
-            {emoji}
-          </button>
-        ))}
-      </div>
 
       <form
         className="mx-auto flex w-full max-w-[880px] items-end gap-1 rounded-[28px] border border-line/60 bg-surface/85 p-1.5 shadow-[0_14px_34px_-24px_rgb(var(--shadow-ink)/0.9)] backdrop-blur-md"
@@ -271,7 +240,7 @@ export function Composer({
               void submit();
             }
           }}
-          className="scroll-thin max-h-[120px] min-h-10 flex-1 resize-none rounded-[22px] border border-line/60 bg-surface2 px-4 py-2 text-[15px] leading-[22px] text-text transition-[box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:border-accent/60 focus-visible:outline-offset-0 disabled:cursor-not-allowed"
+          className="scroll-thin max-h-[120px] min-h-10 flex-1 resize-none rounded-[22px] border border-line/60 bg-surface2 px-4 py-2 text-[17px] leading-[22px] text-text transition-[box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:border-accent/60 focus-visible:outline-offset-0 disabled:cursor-not-allowed"
         />
 
         <button
