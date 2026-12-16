@@ -103,7 +103,7 @@ export function ChatList({
       <nav
         aria-label="Chat sections"
         className={cn(
-          'my-2.5 ml-2.5 flex w-[48px] shrink-0 flex-col items-center gap-1.5 rounded-full border bg-bg/50 py-2 transition-[border-color,background-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
+          'my-2.5 ml-2.5 mr-2.5 flex w-[48px] shrink-0 flex-col items-center gap-1.5 rounded-full border bg-bg/50 py-2 transition-[border-color,background-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
           collapsed ? 'border-line/40' : 'border-line/60',
         )}
       >
