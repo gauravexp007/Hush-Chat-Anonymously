@@ -125,15 +125,15 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors duration-200',
+          'mt-0.5 inline-flex h-6 w-11 shrink-0 items-center overflow-hidden rounded-full border p-[3px] transition-colors duration-200',
           checked ? 'border-accent bg-accent' : 'border-line bg-surface2',
         )}
       >
         <span
           aria-hidden
           className={cn(
-            'absolute top-1/2 size-4 -translate-y-1/2 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-[cubic-bezier(.16,1,.3,1)]',
-            checked ? 'translate-x-[22px]' : 'translate-x-[3px]',
+            'block size-[18px] shrink-0 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-[cubic-bezier(.16,1,.3,1)]',
+            checked ? 'translate-x-[18px]' : 'translate-x-0',
           )}
         />
       </button>
@@ -169,6 +169,22 @@ export function SettingsDialog({
   const [nameError, setNameError] = useState('');
   const [nickBusy, setNickBusy] = useState(false);
   const [nickError, setNickError] = useState('');
+  const [draftTheme, setDraftTheme] = useState<ThemeName>(theme);
+  const [draftWallpaper, setDraftWallpaper] = useState<WallpaperId>(wallpaper);
+
+  useEffect(() => {
+    if (!open) return;
+    setDraftTheme(theme);
+    setDraftWallpaper(wallpaper);
+  }, [open, theme, wallpaper]);
+
+  const lookDirty = draftTheme !== theme || draftWallpaper !== wallpaper;
+
+  function saveLook() {
+    onTheme(draftTheme);
+    onWallpaper(draftWallpaper);
+    notify('Theme and background saved.');
+  }
 
   useEffect(() => {
     if (!open || !user) return;
@@ -307,7 +323,7 @@ export function SettingsDialog({
         <div className="min-w-0 flex-1">
           <h2 className="display truncate text-xl font-semibold leading-tight">Settings</h2>
           <p className="truncate text-[13px] leading-tight text-muted">
-            Names, look, media and privacy. Saved as you change them.
+            Names, look, media and privacy.
           </p>
         </div>
         <IconButton label="Close settings" onClick={onClose}>
@@ -544,18 +560,18 @@ export function SettingsDialog({
                 <h3 className="text-[14px] font-semibold text-text">Theme</h3>
               </div>
               <p className="mt-0.5 text-[13px] text-muted">
-                Colours for every screen. This is the only place to change the theme.
+                Colours for every screen. Pick one, then tap Save below the background.
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {THEMES.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    aria-pressed={theme === item.id}
-                    onClick={() => onTheme(item.id)}
+                    aria-pressed={draftTheme === item.id}
+                    onClick={() => setDraftTheme(item.id)}
                     className={cn(
                       'rounded-[18px] p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
-                      theme === item.id
+                      draftTheme === item.id
                         ? 'ring-2 ring-accent'
                         : 'ring-1 ring-line hover:ring-muted/60',
                     )}
@@ -577,7 +593,8 @@ export function SettingsDialog({
             <section className={card}>
               <h3 className="text-[14px] font-semibold text-text">Chat background</h3>
               <p className="mt-0.5 text-[13px] text-muted">
-                Shown behind messages in every room. Plain, gradients, patterns and textures.
+                Shown behind messages in every room. Plain, gradients, patterns and textures. Pick
+                one, then tap Save below.
               </p>
               {GROUPS.map((group) => (
                 <div key={group} className="mt-3">
@@ -587,13 +604,36 @@ export function SettingsDialog({
                       <WallpaperTile
                         key={item.id}
                         item={item}
-                        active={wallpaper === item.id}
-                        onPick={() => onWallpaper(item.id)}
+                        active={draftWallpaper === item.id}
+                        onPick={() => setDraftWallpaper(item.id)}
                       />
                     ))}
                   </div>
                 </div>
               ))}
+            </section>
+
+            {/* ── Save theme and background ───────────────────────── */}
+            <section className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-semibold text-text">Save theme and background</h3>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    {lookDirty
+                      ? 'You picked a new look. Tap Save to use it.'
+                      : 'Your theme and background are saved.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={saveLook}
+                  disabled={!lookDirty}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-ink transition-transform duration-200 ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-[1.03] active:scale-95 disabled:opacity-50"
+                >
+                  <Check size={15} strokeWidth={2.8} />
+                  Save
+                </button>
+              </div>
             </section>
 
             {/* ── Device preferences ──────────────────────────────── */}

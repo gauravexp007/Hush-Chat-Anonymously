@@ -29,6 +29,8 @@ interface Props {
   onSelect: (roomId: string) => void;
   onNew?: () => void;
   onSettings: () => void;
+  /** Called when a rail section (Chats, Groups, Channels) is tapped. */
+  onSectionChange?: () => void;
   onExploreClubs?: () => void;
   className?: string;
   title?: string;
@@ -52,6 +54,7 @@ export function ChatList({
   onSelect,
   onNew,
   onSettings,
+  onSectionChange,
   onExploreClubs,
   className,
   title = 'Chats',
@@ -72,6 +75,7 @@ export function ChatList({
   function pickTab(next: Tab) {
     setTab(next);
     setPulse((count) => count + 1);
+    onSectionChange?.();
     if (collapsed) onExpand?.();
   }
 

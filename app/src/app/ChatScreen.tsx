@@ -279,8 +279,12 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           activeId={activeRoomId}
           onNew={() => setDialog('new')}
           onSettings={() => setDialog('settings')}
+          onSectionChange={() => setDialog(null)}
           onExploreClubs={() => setDialog('clubs')}
-          onSelect={openChat}
+          onSelect={(roomId) => {
+            setDialog(null);
+            openChat(roomId);
+          }}
           collapsed={listCollapsed}
           onToggleCollapse={toggleList}
           onExpand={() => setCollapsed(false)}
@@ -406,8 +410,12 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                   activeId={activeRoomId}
                   onNew={() => setDialog('new')}
                   onSettings={() => setDialog('settings')}
+                  onSectionChange={() => setDialog(null)}
                   onExploreClubs={() => setDialog('clubs')}
-                  onSelect={openChat}
+                  onSelect={(roomId) => {
+                    setDialog(null);
+                    openChat(roomId);
+                  }}
                 />
               </div>
             </div>
@@ -467,7 +475,10 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
             onSettings={() => setDialog((current) => (current === 'settings' ? null : 'settings'))}
             onClubs={() => setDialog('clubs')}
             onNew={() => setDialog('new')}
-            onChats={() => setActiveRoomId('')}
+            onChats={() => {
+              setDialog(null);
+              setActiveRoomId('');
+            }}
           />
         )}
       </div>
