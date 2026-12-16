@@ -137,7 +137,13 @@ export const api = {
   login: (body: { username: string; password: string }) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request<{ user: SessionUser }>('/api/auth/me'),
-  saveStyle: (body: { theme?: ThemeName; wallpaper?: string }) =>
+  saveStyle: (body: {
+    theme?: ThemeName;
+    wallpaper?: string;
+    username?: string;
+    nickname?: string;
+    nicknameMode?: 'default' | 'ask';
+  }) =>
     request<{ user: SessionUser }>('/api/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
   changePassword: (body: { current: string; next: string }) =>
     request<{ token: string }>('/api/auth/password', {

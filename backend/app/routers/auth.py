@@ -91,6 +91,8 @@ def user_out(user: User) -> dict:
         "color": user.color,
         "theme": user.theme,
         "wallpaper": user.wallpaper,
+        "nickname": user.nickname,
+        "nicknameMode": user.nickname_mode,
         # False when the account was made with Google and has no password yet.
         "hasPassword": user.password_hash != GOOGLE_ONLY,
     }
@@ -111,6 +113,8 @@ def mirror_user(user: User) -> None:
             "color": user.color,
             "theme": user.theme,
             "wallpaper": user.wallpaper,
+            "nickname": user.nickname,
+            "nicknameMode": user.nickname_mode,
             "createdAt": user.created_at,
         },
     )
@@ -155,6 +159,9 @@ class ResetIn(BaseModel):
 class StyleIn(BaseModel):
     theme: str | None = None
     wallpaper: str | None = None
+    username: str | None = None
+    nickname: str | None = None
+    nicknameMode: str | None = None
 
 
 def clean_username(raw: str) -> str:
@@ -401,6 +408,25 @@ async def update_style(
         user.theme = body.theme[:20]
     if body.wallpaper:
         user.wallpaper = body.wallpaper[:20]
+    if body.username is not None:
+        name = clean_username(body.username)
+        if len(name) < 3:
+            raise HTTPException(status_code=422, detail="Use at least 3 characters.")
+        if len(name) > 24:
+            raise HTTPException(status_code=422, detail="Use at most 24 characters.")
+        taken = (
+            await db.execute(select(User.id).where(User.username == name, User.id != user.id))
+        ).scalar_one_or_none()
+        if taken:
+            raise HTTPException(status_code=409, detail="That username is taken.")
+        user.username = name
+    if body.nickname is not None:
+        nick = body.nickname.strip()
+        if nick and (len(nick) < 2 or len(nick) > 24):
+            raise HTTPException(status_code=422, detail="Use 2 to 24 characters for the nickname.")
+        user.nickname = nick
+    if body.nicknameMode is not None:
+        user.nickname_mode = "ask" if body.nicknameMode == "ask" else "default"
     await db.commit()
     mirror_user(user)
     return {"user": user_out(user)}

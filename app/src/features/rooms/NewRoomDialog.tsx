@@ -23,6 +23,8 @@ export function NewRoomDialog({
   notify,
   onJoined,
   username,
+  defaultNickname = '',
+  askNickname = true,
   initialCode = '',
 }: {
   open: boolean;
@@ -30,9 +32,12 @@ export function NewRoomDialog({
   notify: (text: string) => void;
   onJoined: (roomId: string) => void;
   username: string;
+  defaultNickname?: string;
+  askNickname?: boolean;
   initialCode?: string;
 }) {
   const reduced = useReducedMotion();
+  const savedName = defaultNickname || username;
   const [tab, setTab] = useState<Tab>('create');
   const [step, setStep] = useState<Step>('form');
   const [name, setName] = useState('');
@@ -61,7 +66,7 @@ export function NewRoomDialog({
     setStep('form');
     setCreated(null);
     setJoincode('');
-    setNickname(username);
+    setNickname(savedName);
     setScanning(false);
   }
 
@@ -95,7 +100,7 @@ export function NewRoomDialog({
         lifetime: kind === 'room' ? lifetime : 'permanent',
       });
       setCreated(res.room);
-      setNickname(username);
+      setNickname(savedName);
       setStep('invite');
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'The room did not open. Try again.');
@@ -104,7 +109,7 @@ export function NewRoomDialog({
     }
   }
 
-  function prepareJoin(event: React.FormEvent) {
+  async function prepareJoin(event: React.FormEvent) {
     event.preventDefault();
     setError('');
     const clean = code.trim().toUpperCase();
@@ -113,7 +118,27 @@ export function NewRoomDialog({
       return;
     }
     setJoincode(clean);
-    setNickname(username);
+    setNickname(savedName);
+    if (!askNickname) {
+      // Use the saved nickname without a question.
+      setBusy(true);
+      try {
+        const res = await api.joinRoom(clean, savedName);
+        if (res.status === 'pending') {
+          notify('Request sent. A host will look at it.');
+          reset();
+          onClose();
+        } else {
+          reset();
+          onJoined(res.roomId);
+        }
+      } catch (caught) {
+        setError(caught instanceof ApiError ? caught.message : 'That code did not work.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     setError('');
     setStep('nickname');
   }
@@ -175,7 +200,22 @@ export function NewRoomDialog({
                 <RoomInvite
                   room={created}
                   onEnter={() => {
-                    setNickname(username);
+                    if (!askNickname) {
+                      const id = created.id;
+                      void api
+                        .setNickname(id, savedName)
+                        .then(() => {
+                          reset();
+                          onJoined(id);
+                        })
+                        .catch(() => {
+                          setNickname(savedName);
+                          setError('');
+                          setStep('nickname');
+                        });
+                      return;
+                    }
+                    setNickname(savedName);
                     setError('');
                     setStep('nickname');
                   }}
@@ -200,13 +240,13 @@ export function NewRoomDialog({
                     />
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[11px] text-muted">2 to 24 characters.</p>
-                      {nickname.trim() !== username ? (
+                      {nickname.trim() !== savedName ? (
                         <button
                           type="button"
-                          onClick={() => setNickname(username)}
+                          onClick={() => setNickname(savedName)}
                           className="text-[11px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
                         >
-                          Use my username
+                          Use my saved name
                         </button>
                       ) : null}
                     </div>
@@ -452,7 +492,7 @@ export function NewRoomDialog({
           setCode(found);
           setJoincode(found);
           setTab('join');
-          setNickname(username);
+          setNickname(savedName);
           setError('');
           setStep('nickname');
         }}

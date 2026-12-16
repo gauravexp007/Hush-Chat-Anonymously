@@ -33,6 +33,10 @@ class User(Base):
     color: Mapped[str] = mapped_column(String(9))
     theme: Mapped[str] = mapped_column(String(20), default="midnight")
     wallpaper: Mapped[str] = mapped_column(String(20), default="plain")
+    # Default name shown in rooms. Empty means use the username.
+    nickname: Mapped[str] = mapped_column(String(24), default="")
+    # "default" uses the nickname above; "ask" asks on every room entry.
+    nickname_mode: Mapped[str] = mapped_column(String(8), default="default")
     created_at: Mapped[int] = mapped_column(Integer, default=now_ms)
     token_version: Mapped[int] = mapped_column(Integer, default=0)
 

@@ -12,9 +12,17 @@ export type WallpaperId =
   | 'paper'
   | 'dots'
   | 'grid'
-  | 'rays';
+  | 'rays'
+  | 'linen'
+  | 'mesh'
+  | 'carbon'
+  | 'scale'
+  | 'checks'
+  | 'stars'
+  | 'waves'
+  | 'cross';
 
-export type WallpaperGroup = 'Plain' | 'Gradients' | 'Patterns';
+export type WallpaperGroup = 'Plain' | 'Gradients' | 'Patterns' | 'Textures';
 
 export interface Wallpaper {
   id: WallpaperId;
@@ -93,6 +101,85 @@ export const WALLPAPERS: Wallpaper[] = [
     group: 'Patterns',
     base: 'var(--bg)',
     css: 'repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 16px)',
+  },
+  {
+    id: 'linen',
+    label: 'Linen',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'repeating-linear-gradient(0deg, color-mix(in srgb, var(--line) 55%, transparent) 0 1px, transparent 1px 4px), ' +
+      'repeating-linear-gradient(90deg, color-mix(in srgb, var(--line) 40%, transparent) 0 1px, transparent 1px 4px)',
+    size: '8px 8px',
+  },
+  {
+    id: 'mesh',
+    label: 'Mesh',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'repeating-linear-gradient(60deg, color-mix(in srgb, var(--line) 50%, transparent) 0 1px, transparent 1px 18px), ' +
+      'repeating-linear-gradient(-60deg, color-mix(in srgb, var(--line) 50%, transparent) 0 1px, transparent 1px 18px)',
+  },
+  {
+    id: 'carbon',
+    label: 'Carbon',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 65%, transparent) 0 2px, transparent 2px 7px), ' +
+      'repeating-linear-gradient(-45deg, color-mix(in srgb, var(--line) 45%, transparent) 0 2px, transparent 2px 7px)',
+    size: '14px 14px',
+  },
+  {
+    id: 'scale',
+    label: 'Scales',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'radial-gradient(circle at 50% 100%, transparent 58%, color-mix(in srgb, var(--line) 70%, transparent) 60% 64%, transparent 66%)',
+    size: '26px 14px',
+  },
+  {
+    id: 'checks',
+    label: 'Checks',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'conic-gradient(color-mix(in srgb, var(--line) 45%, transparent) 25%, transparent 0 50%, ' +
+      'color-mix(in srgb, var(--line) 45%, transparent) 0 75%, transparent 0)',
+    size: '22px 22px',
+  },
+  {
+    id: 'stars',
+    label: 'Stars',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'radial-gradient(circle, color-mix(in srgb, var(--line) 75%, transparent) 1.2px, transparent 1.6px), ' +
+      'radial-gradient(circle, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1.4px)',
+    size: '34px 34px, 46px 46px',
+  },
+  {
+    id: 'waves',
+    label: 'Waves',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'repeating-radial-gradient(circle at 50% 120%, transparent 0 13px, ' +
+      'color-mix(in srgb, var(--line) 60%, transparent) 13px 14px, transparent 14px 22px)',
+    size: '56px 26px',
+  },
+  {
+    id: 'cross',
+    label: 'Cross',
+    group: 'Textures',
+    base: 'var(--bg)',
+    css:
+      'radial-gradient(circle, color-mix(in srgb, var(--line) 80%, transparent) 1.3px, transparent 1.6px), ' +
+      'repeating-linear-gradient(0deg, color-mix(in srgb, var(--line) 34%, transparent) 0 1px, transparent 1px 26px), ' +
+      'repeating-linear-gradient(90deg, color-mix(in srgb, var(--line) 34%, transparent) 0 1px, transparent 1px 26px)',
+    size: '26px 26px, 26px 26px, 26px 26px',
   },
 ];
 

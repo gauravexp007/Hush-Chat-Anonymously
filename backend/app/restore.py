@@ -65,6 +65,8 @@ async def restore_from_cloud() -> int:
                     color=str(raw.get("color") or "#C6F24E")[:9],
                     theme=str(raw.get("theme") or "midnight")[:20],
                     wallpaper=str(raw.get("wallpaper") or "plain")[:20],
+                    nickname=str(raw.get("nickname") or "")[:24],
+                    nickname_mode="ask" if raw.get("nicknameMode") == "ask" else "default",
                     created_at=int(raw.get("createdAt") or now_ms()),
                 )
             )

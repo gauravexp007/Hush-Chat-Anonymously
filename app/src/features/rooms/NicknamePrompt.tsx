@@ -11,6 +11,7 @@ export function NicknamePrompt({
   open,
   roomName,
   username,
+  initialName,
   busy,
   error,
   onSubmit,
@@ -19,16 +20,18 @@ export function NicknamePrompt({
   open: boolean;
   roomName: string;
   username: string;
+  initialName?: string;
   busy?: boolean;
   error?: string;
   onSubmit: (nickname: string) => void;
   onClose: () => void;
 }) {
-  const [value, setValue] = useState(username);
+  const [value, setValue] = useState(initialName || username);
+  const saved = initialName || username;
 
   useEffect(() => {
-    if (open) setValue(username);
-  }, [open, username]);
+    if (open) setValue(initialName || username);
+  }, [open, username, initialName]);
 
   const clean = value.trim();
   const ready = clean.length >= 2 && clean.length <= 24;
@@ -73,13 +76,13 @@ export function NicknamePrompt({
           </div>
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] text-muted">2 to 24 characters.</p>
-            {clean !== username ? (
+            {clean !== saved ? (
               <button
                 type="button"
-                onClick={() => setValue(username)}
+                onClick={() => setValue(saved)}
                 className="text-[11px] font-medium text-accent transition-opacity duration-150 hover:opacity-80"
               >
-                Use my username
+                Use my saved name
               </button>
             ) : null}
           </div>

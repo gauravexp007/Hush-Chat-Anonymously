@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { useChat, useOnline } from '../lib/useChat';
 import { useSession } from '../lib/session';
 import { api } from '../lib/api';
+import { loadPrefs, playPing } from '../lib/prefs';
 import { cn } from '../lib/cn';
 import type { Person, Room, ThemeName } from '../lib/types';
 import type { WallpaperId } from '../lib/wallpaper';
@@ -51,17 +52,16 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     }
   });
 
-  const toggleList = useCallback(() => {
-    setListCollapsed((current) => {
-      const next = !current;
-      try {
-        localStorage.setItem('hush-list-collapsed', next ? '1' : '0');
-      } catch {
-        /* private mode: keep the choice for this visit only */
-      }
-      return next;
-    });
+  const setCollapsed = useCallback((next: boolean) => {
+    setListCollapsed(next);
+    try {
+      localStorage.setItem('hush-list-collapsed', next ? '1' : '0');
+    } catch {
+      /* private mode: keep the choice for this visit only */
+    }
   }, []);
+
+  const toggleList = useCallback(() => setCollapsed(!listCollapsed), [setCollapsed, listCollapsed]);
   const online = useOnline();
   const reduced = useReducedMotion();
   const refreshTimer = useRef<number | null>(null);
@@ -133,18 +133,47 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     setSearchIds([]);
   }, []);
 
+  const defaultNickname = (user?.nickname ?? '').trim() || user?.username || '';
+  const askNickname = user?.nicknameMode === 'ask';
+
+  /** Enter with the saved nickname when the person does not want to be asked. */
+  const enterWithDefault = useCallback(
+    async (room: Room) => {
+      const name = defaultNickname;
+      if (name.length >= 2) {
+        try {
+          await api.setNickname(room.id, name);
+          setRooms((current) =>
+            current.map((item) => (item.id === room.id ? { ...item, nickname: name } : item)),
+          );
+          enterRoom(room.id);
+          return;
+        } catch {
+          /* fall back to asking */
+        }
+      }
+      setNickError('');
+      setAsking(room);
+    },
+    [defaultNickname, enterRoom],
+  );
+
   /** Enter a room only after the person has a nickname for it. */
   const openChat = useCallback(
     (roomId: string) => {
       const room = roomsRef.current.find((item) => item.id === roomId);
       if (room && !(room.nickname ?? '').trim()) {
-        setNickError('');
-        setAsking(room);
+        if (askNickname) {
+          setNickError('');
+          setAsking(room);
+        } else {
+          void enterWithDefault(room);
+        }
         return;
       }
       enterRoom(roomId);
     },
-    [enterRoom],
+    [enterRoom, askNickname, enterWithDefault],
   );
 
   const joined = useCallback(
@@ -153,15 +182,43 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
       const list = await loadRooms();
       const room = list.find((item) => item.id === roomId);
       if (room && !(room.nickname ?? '').trim()) {
-        setNickError('');
-        setAsking(room);
+        if (askNickname) {
+          setNickError('');
+          setAsking(room);
+        } else {
+          await enterWithDefault(room);
+        }
         return;
       }
       enterRoom(roomId);
       notify('You are in.');
     },
-    [loadRooms, enterRoom, notify],
+    [loadRooms, enterRoom, notify, askNickname, enterWithDefault],
   );
+
+  // Soft tone for new messages in the open room, when sounds are on.
+  const seenRoom = useRef('');
+  const seenCount = useRef(0);
+  useEffect(() => {
+    const msgs = chat.messages;
+    if (seenRoom.current !== activeRoomId) {
+      seenRoom.current = activeRoomId;
+      seenCount.current = msgs.length;
+      return;
+    }
+    if (msgs.length > seenCount.current && seenCount.current >= 0) {
+      const last = msgs[msgs.length - 1];
+      if (
+        last?.fresh &&
+        last.authorId &&
+        last.authorId !== user?.id &&
+        loadPrefs().sounds
+      ) {
+        playPing();
+      }
+    }
+    seenCount.current = msgs.length;
+  }, [chat.messages, activeRoomId, user?.id]);
 
   async function saveNickname(name: string) {
     if (!asking) return;
@@ -220,14 +277,13 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         <ChatList
           rooms={rooms}
           activeId={activeRoomId}
-          username={user?.username ?? ''}
-          mask={user?.mask ?? ''}
           onNew={() => setDialog('new')}
           onSettings={() => setDialog('settings')}
           onExploreClubs={() => setDialog('clubs')}
           onSelect={openChat}
           collapsed={listCollapsed}
           onToggleCollapse={toggleList}
+          onExpand={() => setCollapsed(false)}
         />
       </div>
 
@@ -240,13 +296,28 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         ) : null}
 
         <motion.div
-          key={activeRoom?.id ?? (hasRooms ? 'list' : 'empty')}
+          key={
+            dialog === 'settings'
+              ? 'settings'
+              : activeRoom?.id ?? (hasRooms ? 'list' : 'empty')
+          }
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           className="flex min-h-0 flex-1 flex-col"
         >
-        {activeRoom ? (
+        {dialog === 'settings' ? (
+          <SettingsDialog
+            open
+            onClose={() => setDialog(null)}
+            theme={theme}
+            onTheme={onTheme}
+            wallpaper={wallpaper}
+            onWallpaper={onWallpaper}
+            notify={notify}
+            onRoomsChanged={loadRooms}
+          />
+        ) : activeRoom ? (
           <>
             <ChatHeader
               room={activeRoom}
@@ -327,8 +398,6 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                 <ChatList
                   rooms={rooms}
                   activeId={activeRoomId}
-                  username={user?.username ?? ''}
-                  mask={user?.mask ?? ''}
                   onNew={() => setDialog('new')}
                   onSettings={() => setDialog('settings')}
                   onExploreClubs={() => setDialog('clubs')}
@@ -404,6 +473,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         notify={notify}
         onJoined={joined}
         username={user?.username ?? ''}
+        defaultNickname={defaultNickname}
+        askNickname={askNickname}
         initialCode={joinCode}
       />
 
@@ -411,6 +482,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         open={asking !== null}
         roomName={asking?.name ?? ''}
         username={user?.username ?? ''}
+        initialName={defaultNickname}
         busy={nickBusy}
         error={nickError}
         onSubmit={(name) => void saveNickname(name)}
@@ -441,17 +513,6 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         onClose={() => setDialog(null)}
         notify={notify}
         onJoined={joined}
-      />
-
-      <SettingsDialog
-        open={dialog === 'settings'}
-        onClose={() => setDialog(null)}
-        theme={theme}
-        onTheme={onTheme}
-        wallpaper={wallpaper}
-        onWallpaper={onWallpaper}
-        notify={notify}
-        onRoomsChanged={loadRooms}
       />
 
     </div>

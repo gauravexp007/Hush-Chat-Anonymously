@@ -120,6 +120,14 @@ async def _add_missing_columns(conn) -> None:
         names = await _columns(conn, "users")
         if "phone" not in names:
             await conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
+        if "nickname" not in names:
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN nickname VARCHAR(24) NOT NULL DEFAULT ''")
+            )
+        if "nickname_mode" not in names:
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN nickname_mode VARCHAR(8) NOT NULL DEFAULT 'default'")
+            )
     if await _columns(conn, "memberships"):
         names = await _columns(conn, "memberships")
         if "nickname" not in names:

@@ -25,6 +25,10 @@ export interface SessionUser {
   color: string;
   theme: ThemeName;
   wallpaper: string;
+  /** Default nickname for rooms. Empty means use the username. */
+  nickname?: string;
+  /** "default" uses the nickname above; "ask" asks on every room entry. */
+  nicknameMode?: 'default' | 'ask';
   /** False when the account was made with Google and has no password yet. */
   hasPassword?: boolean;
 }

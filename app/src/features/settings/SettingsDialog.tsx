@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowLeft,
   Ban,
   Check,
   ChevronDown,
@@ -8,23 +9,28 @@ import {
   KeyRound,
   Loader2,
   LogOut,
+  Palette,
   ShieldOff,
   Trash2,
+  UserRound,
   X,
 } from 'lucide-react';
 import { IconButton } from '../../components/ui/IconButton';
 import { Avatar } from '../../components/ui/Avatar';
 import { api, ApiError } from '../../lib/api';
 import { useSession } from '../../lib/session';
+import { usePrefs } from '../../lib/prefs';
 import { THEMES } from '../../lib/themes';
 import { WALLPAPERS, type Wallpaper, type WallpaperId } from '../../lib/wallpaper';
 import { cn } from '../../lib/cn';
 import type { ThemeName } from '../../lib/types';
 
-const GROUPS: Array<Wallpaper['group']> = ['Plain', 'Gradients', 'Patterns'];
+const GROUPS: Array<Wallpaper['group']> = ['Plain', 'Gradients', 'Patterns', 'Textures'];
 
 const field =
   'h-10 w-full rounded-sm border border-line bg-bg/40 px-3 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+
+const card = 'rounded-lg border border-line bg-surface/85 p-4 backdrop-blur-sm';
 
 interface Props {
   open: boolean;
@@ -95,6 +101,46 @@ function WallpaperTile({
   );
 }
 
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 py-2.5">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-text">{label}</p>
+        <p className="mt-0.5 text-[11px] leading-snug text-muted">{hint}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={cn(
+          'relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors duration-200',
+          checked ? 'border-accent bg-accent' : 'border-line bg-surface2',
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'absolute top-1/2 size-4 -translate-y-1/2 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-[cubic-bezier(.16,1,.3,1)]',
+            checked ? 'translate-x-[22px]' : 'translate-x-[3px]',
+          )}
+        />
+      </button>
+    </div>
+  );
+}
+
 export function SettingsDialog({
   open,
   onClose,
@@ -105,8 +151,8 @@ export function SettingsDialog({
   notify,
   onRoomsChanged,
 }: Props) {
-  const reduced = useReducedMotion();
   const { user, signOut, updateUser } = useSession();
+  const [prefs, setPrefs] = usePrefs();
   const [blocked, setBlocked] = useState<Array<{ id: string; mask: string; color: string }>>([]);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [current, setCurrent] = useState('');
@@ -116,6 +162,22 @@ export function SettingsDialog({
   const [wipeOpen, setWipeOpen] = useState(false);
   const [wipeWord, setWipeWord] = useState('');
   const [wipeBusy, setWipeBusy] = useState(false);
+  const [usernameValue, setUsernameValue] = useState('');
+  const [nickValue, setNickValue] = useState('');
+  const [nickMode, setNickMode] = useState<'default' | 'ask'>('default');
+  const [nameBusy, setNameBusy] = useState(false);
+  const [nameError, setNameError] = useState('');
+  const [nickBusy, setNickBusy] = useState(false);
+  const [nickError, setNickError] = useState('');
+
+  useEffect(() => {
+    if (!open || !user) return;
+    setUsernameValue(user.username);
+    setNickValue(user.nickname ?? '');
+    setNickMode(user.nicknameMode === 'ask' ? 'ask' : 'default');
+    setNameError('');
+    setNickError('');
+  }, [open, user]);
 
   useEffect(() => {
     if (!open) return;
@@ -141,6 +203,55 @@ export function SettingsDialog({
       notify('Mask copied.');
     } catch {
       notify('Could not copy. Select the mask by hand.');
+    }
+  }
+
+  async function saveUsername(event: React.FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    const clean = usernameValue.trim().toLowerCase();
+    setNameError('');
+    if (clean === user.username) {
+      notify('That is already your username.');
+      return;
+    }
+    if (clean.length < 3 || clean.length > 24) {
+      setNameError('Use 3 to 24 characters.');
+      return;
+    }
+    setNameBusy(true);
+    try {
+      const res = await api.saveStyle({ username: clean });
+      updateUser(res.user);
+      setUsernameValue(res.user.username);
+      notify('Username saved.');
+    } catch (caught) {
+      setNameError(caught instanceof ApiError ? caught.message : 'That did not work.');
+    } finally {
+      setNameBusy(false);
+    }
+  }
+
+  async function saveNickname(event: React.FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    const clean = nickValue.trim();
+    setNickError('');
+    if (clean && (clean.length < 2 || clean.length > 24)) {
+      setNickError('Use 2 to 24 characters, or leave it empty.');
+      return;
+    }
+    setNickBusy(true);
+    try {
+      const res = await api.saveStyle({ nickname: clean, nicknameMode: nickMode });
+      updateUser(res.user);
+      setNickValue(res.user.nickname ?? '');
+      setNickMode(res.user.nicknameMode === 'ask' ? 'ask' : 'default');
+      notify('Nickname saved.');
+    } catch (caught) {
+      setNickError(caught instanceof ApiError ? caught.message : 'That did not work.');
+    } finally {
+      setNickBusy(false);
     }
   }
 
@@ -185,292 +296,430 @@ export function SettingsDialog({
     }
   }
 
+  if (!open || !user) return null;
+
   return (
-    <AnimatePresence>
-      {open && user ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-          <motion.div
-            className="absolute inset-0 bg-[#0e1113]/70"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Settings"
-            className="elev-3 relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-xl border border-line bg-surface sm:max-w-[440px] sm:rounded-lg"
-            initial={reduced ? { opacity: 0 } : { y: 48, opacity: 0 }}
-            animate={reduced ? { opacity: 1 } : { y: 0, opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { y: 32, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 34 }}
-          >
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <h2 className="display text-lg font-semibold">Settings</h2>
-              <IconButton label="Close settings" onClick={onClose}>
-                <X size={19} strokeWidth={1.9} />
-              </IconButton>
-            </div>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-bg">
+      <header className="flex shrink-0 items-center gap-2 border-b border-line bg-surface/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
+        <IconButton label="Back to chat" onClick={onClose}>
+          <ArrowLeft size={19} strokeWidth={1.9} />
+        </IconButton>
+        <div className="min-w-0 flex-1">
+          <h2 className="display truncate text-lg font-semibold leading-tight">Settings</h2>
+          <p className="truncate text-[11px] leading-tight text-muted">
+            Names, look, media and privacy. Saved as you change them.
+          </p>
+        </div>
+        <IconButton label="Close settings" onClick={onClose}>
+          <X size={19} strokeWidth={1.9} />
+        </IconButton>
+      </header>
 
-            <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-              <div className="rounded-md border border-line bg-bg/50 p-3">
-                <div className="flex items-start gap-3">
-                  <Avatar mask={user.mask} color={user.color} size={38} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text">@{user.username}</p>
-                    <p className="truncate text-[11px] text-muted">{user.email}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={copyMask}
-                    className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
-                  >
-                    <Copy size={12} strokeWidth={2} aria-hidden />
-                    Mask
-                  </button>
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="settings-texture min-h-full px-3 py-4 sm:px-6 sm:py-6">
+          <div className="mx-auto flex max-w-[680px] flex-col gap-4 pb-8">
+            {/* ── Account and mask ─────────────────────────────────── */}
+            <section className={card}>
+              <div className="flex items-start gap-3">
+                <Avatar mask={user.mask} color={user.color} size={40} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-text">@{user.username}</p>
+                  <p className="truncate text-[11px] text-muted">{user.email ?? user.phone}</p>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
-                  <div className="min-w-0">
-                    <p className="text-[11px] text-muted">Rooms see you as</p>
-                    <p className="mt-0.5 truncate font-display text-sm font-semibold">{user.mask}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateUser({ mask: user.mask });
-                      setPasswordOpen((v) => !v);
-                    }}
-                    aria-expanded={passwordOpen}
-                    className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
-                  >
-                    <KeyRound size={12} strokeWidth={2} aria-hidden />
-                    Password
-                    <ChevronDown
-                      size={12}
-                      strokeWidth={2}
-                      className={cn('transition-transform duration-150', passwordOpen && 'rotate-180')}
-                    />
-                  </button>
+                <button
+                  type="button"
+                  onClick={copyMask}
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                >
+                  <Copy size={12} strokeWidth={2} aria-hidden />
+                  Mask
+                </button>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted">Rooms see you as</p>
+                  <p className="mt-0.5 truncate font-display text-sm font-semibold">{user.mask}</p>
                 </div>
-
-                <AnimatePresence initial={false}>
-                  {passwordOpen ? (
-                    <motion.form
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="overflow-hidden"
-                      onSubmit={changePassword}
-                    >
-                      <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-                        {user.hasPassword === false ? (
-                          <p className="text-[11px] leading-snug text-muted">
-                            This account has no password yet. Type the one you want. After that you
-                            can sign in with your username and password.
-                          </p>
-                        ) : (
-                          <>
-                            <label htmlFor="current-pass" className="text-[11px] text-muted">
-                              Current password
-                            </label>
-                            <input
-                              id="current-pass"
-                              type="password"
-                              value={current}
-                              onChange={(event) => setCurrent(event.target.value)}
-                              autoComplete="current-password"
-                              className={field}
-                              required
-                            />
-                          </>
-                        )}
-                        <label htmlFor="next-pass" className="text-[11px] text-muted">
-                          New password
-                        </label>
-                        <input
-                          id="next-pass"
-                          type="password"
-                          value={next}
-                          onChange={(event) => setNext(event.target.value)}
-                          autoComplete="new-password"
-                          minLength={8}
-                          className={field}
-                          required
-                        />
-                        {pwError ? (
-                          <p role="alert" className="text-[11px] text-alert">
-                            {pwError}
-                          </p>
-                        ) : null}
-                        <div className="flex justify-end">
-                          <button
-                            type="submit"
-                            disabled={pwBusy}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[11px] font-semibold text-accent-ink disabled:opacity-50"
-                          >
-                            {pwBusy ? <Loader2 size={12} className="animate-spin" /> : null}
-                            Save password
-                          </button>
-                        </div>
-                      </div>
-                    </motion.form>
-                  ) : null}
-                </AnimatePresence>
+                <button
+                  type="button"
+                  onClick={() => setPasswordOpen((v) => !v)}
+                  aria-expanded={passwordOpen}
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                >
+                  <KeyRound size={12} strokeWidth={2} aria-hidden />
+                  Password
+                  <ChevronDown
+                    size={12}
+                    strokeWidth={2}
+                    className={cn('transition-transform duration-150', passwordOpen && 'rotate-180')}
+                  />
+                </button>
               </div>
 
-              <section className="mt-5">
-                <h3 className="text-xs font-semibold text-text">Theme</h3>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  Colours for every screen. Saved to your account.
-                </p>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {THEMES.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={theme === item.id}
-                      onClick={() => onTheme(item.id)}
-                      className={cn(
-                        'rounded-sm p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
-                        theme === item.id
-                          ? 'ring-2 ring-accent'
-                          : 'ring-1 ring-line hover:ring-muted/60',
+              <AnimatePresence initial={false}>
+                {passwordOpen ? (
+                  <motion.form
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                    onSubmit={changePassword}
+                  >
+                    <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+                      {user.hasPassword === false ? (
+                        <p className="text-[11px] leading-snug text-muted">
+                          This account has no password yet. Type the one you want. After that you
+                          can sign in with your username and password.
+                        </p>
+                      ) : (
+                        <>
+                          <label htmlFor="current-pass" className="text-[11px] text-muted">
+                            Current password
+                          </label>
+                          <input
+                            id="current-pass"
+                            type="password"
+                            value={current}
+                            onChange={(event) => setCurrent(event.target.value)}
+                            autoComplete="current-password"
+                            className={field}
+                            required
+                          />
+                        </>
                       )}
-                    >
-                      <span className="flex h-9 overflow-hidden rounded-xs" aria-hidden>
-                        {item.swatch.map((color) => (
-                          <span key={color} className="flex-1" style={{ backgroundColor: color }} />
-                        ))}
-                      </span>
-                      <span className="mt-1 block truncate px-0.5 text-left text-[11px] text-muted">
-                        {item.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
+                      <label htmlFor="next-pass" className="text-[11px] text-muted">
+                        New password
+                      </label>
+                      <input
+                        id="next-pass"
+                        type="password"
+                        value={next}
+                        onChange={(event) => setNext(event.target.value)}
+                        autoComplete="new-password"
+                        minLength={8}
+                        className={field}
+                        required
+                      />
+                      {pwError ? (
+                        <p role="alert" className="text-[11px] text-alert">
+                          {pwError}
+                        </p>
+                      ) : null}
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={pwBusy}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[11px] font-semibold text-accent-ink disabled:opacity-50"
+                        >
+                          {pwBusy ? <Loader2 size={12} className="animate-spin" /> : null}
+                          Save password
+                        </button>
+                      </div>
+                    </div>
+                  </motion.form>
+                ) : null}
+              </AnimatePresence>
+            </section>
 
-              <section className="mt-5">
-                <h3 className="text-xs font-semibold text-text">Chat background</h3>
-                <p className="mt-0.5 text-[11px] text-muted">Shown behind messages in every room.</p>
-                {GROUPS.map((group) => (
-                  <div key={group} className="mt-3">
-                    <h4 className="text-[11px] text-muted">{group}</h4>
-                    <div className="mt-1.5 grid grid-cols-3 gap-2">
-                      {WALLPAPERS.filter((item) => item.group === group).map((item) => (
-                        <WallpaperTile
-                          key={item.id}
-                          item={item}
-                          active={wallpaper === item.id}
-                          onPick={() => onWallpaper(item.id)}
-                        />
+            {/* ── Username and nickname ───────────────────────────── */}
+            <section className={card}>
+              <div className="flex items-center gap-2">
+                <UserRound size={15} strokeWidth={2} className="text-muted" aria-hidden />
+                <h3 className="text-xs font-semibold text-text">Your names</h3>
+              </div>
+
+              <form className="mt-3" onSubmit={saveUsername}>
+                <label htmlFor="settings-username" className="text-[11px] text-muted">
+                  Username
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    id="settings-username"
+                    value={usernameValue}
+                    onChange={(event) => setUsernameValue(event.target.value)}
+                    autoComplete="username"
+                    maxLength={24}
+                    spellCheck={false}
+                    className={field}
+                  />
+                  <button
+                    type="submit"
+                    disabled={nameBusy}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                  >
+                    {nameBusy ? <Loader2 size={13} className="animate-spin" /> : null}
+                    Save
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-muted">
+                  You sign in with this name. Other people never see it.
+                </p>
+                {nameError ? (
+                  <p role="alert" className="mt-1 text-[11px] text-alert">
+                    {nameError}
+                  </p>
+                ) : null}
+              </form>
+
+              <form className="mt-4 border-t border-line pt-3" onSubmit={saveNickname}>
+                <label htmlFor="settings-nickname" className="text-[11px] text-muted">
+                  Default nickname
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    id="settings-nickname"
+                    value={nickValue}
+                    onChange={(event) => setNickValue(event.target.value)}
+                    placeholder={user.username}
+                    autoComplete="nickname"
+                    maxLength={24}
+                    className={field}
+                  />
+                  <button
+                    type="submit"
+                    disabled={nickBusy}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                  >
+                    {nickBusy ? <Loader2 size={13} className="animate-spin" /> : null}
+                    Save
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-muted">
+                  People in a room see this name. Leave it empty to use your username.
+                </p>
+
+                <div className="mt-3">
+                  <p className="text-[11px] text-muted">When I enter a room</p>
+                  <div
+                    className="mt-1.5 grid grid-cols-2 gap-1 rounded-sm bg-surface2 p-1"
+                    role="radiogroup"
+                    aria-label="Nickname behavior"
+                  >
+                    {(
+                      [
+                        ['default', 'Use by default'],
+                        ['ask', 'Ask every time'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={nickMode === id}
+                        onClick={() => setNickMode(id)}
+                        className={cn(
+                          'h-8 rounded-xs px-2 text-[11px] font-medium transition-colors duration-200',
+                          nickMode === id
+                            ? 'bg-accent text-accent-ink'
+                            : 'text-muted hover:text-text',
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted">
+                    {nickMode === 'ask'
+                      ? 'A small window asks for your name each time you enter a room.'
+                      : 'Your default nickname is used without a question.'}
+                  </p>
+                </div>
+                {nickError ? (
+                  <p role="alert" className="mt-1 text-[11px] text-alert">
+                    {nickError}
+                  </p>
+                ) : null}
+              </form>
+            </section>
+
+            {/* ── Theme ───────────────────────────────────────────── */}
+            <section className={card}>
+              <div className="flex items-center gap-2">
+                <Palette size={15} strokeWidth={2} className="text-muted" aria-hidden />
+                <h3 className="text-xs font-semibold text-text">Theme</h3>
+              </div>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Colours for every screen. This is the only place to change the theme.
+              </p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {THEMES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={theme === item.id}
+                    onClick={() => onTheme(item.id)}
+                    className={cn(
+                      'rounded-sm p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
+                      theme === item.id
+                        ? 'ring-2 ring-accent'
+                        : 'ring-1 ring-line hover:ring-muted/60',
+                    )}
+                  >
+                    <span className="flex h-9 overflow-hidden rounded-xs" aria-hidden>
+                      {item.swatch.map((color) => (
+                        <span key={color} className="flex-1" style={{ backgroundColor: color }} />
                       ))}
+                    </span>
+                    <span className="mt-1 block truncate px-0.5 text-left text-[11px] text-muted">
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* ── Chat background with textures ───────────────────── */}
+            <section className={card}>
+              <h3 className="text-xs font-semibold text-text">Chat background</h3>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Shown behind messages in every room. Plain, gradients, patterns and textures.
+              </p>
+              {GROUPS.map((group) => (
+                <div key={group} className="mt-3">
+                  <h4 className="text-[11px] text-muted">{group}</h4>
+                  <div className="mt-1.5 grid grid-cols-3 gap-2">
+                    {WALLPAPERS.filter((item) => item.group === group).map((item) => (
+                      <WallpaperTile
+                        key={item.id}
+                        item={item}
+                        active={wallpaper === item.id}
+                        onPick={() => onWallpaper(item.id)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+
+            {/* ── Device preferences ──────────────────────────────── */}
+            <section className={card}>
+              <h3 className="text-xs font-semibold text-text">Chats and media</h3>
+              <p className="mt-0.5 text-[11px] text-muted">These settings apply on this device.</p>
+              <div className="mt-2 divide-y divide-line/70">
+                <Toggle
+                  label="Auto-download media"
+                  hint="Show pictures in chat as soon as they appear. Turn off to load them with a tap and save data."
+                  checked={prefs.autoMedia}
+                  onChange={(next) => setPrefs({ autoMedia: next })}
+                />
+                <Toggle
+                  label="Notification sounds"
+                  hint="Play a soft tone when a new message arrives in the open room."
+                  checked={prefs.sounds}
+                  onChange={(next) => setPrefs({ sounds: next })}
+                />
+                <Toggle
+                  label="Message previews"
+                  hint="Show the last message line on each chat in the list."
+                  checked={prefs.previews}
+                  onChange={(next) => setPrefs({ previews: next })}
+                />
+              </div>
+            </section>
+
+            {/* ── Blocked masks ───────────────────────────────────── */}
+            <section className={card}>
+              <h3 className="text-xs font-semibold text-text">Blocked masks</h3>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Their messages stay out of your view until you unblock them.
+              </p>
+              <div className="mt-2 divide-y divide-line/70">
+                {blocked.length === 0 ? (
+                  <p className="py-3 text-[11px] text-muted">
+                    Nobody is blocked. Use the message menu to block a mask.
+                  </p>
+                ) : (
+                  blocked.map((person) => (
+                    <div key={person.id} className="flex items-center gap-2.5 py-2.5">
+                      <Avatar mask={person.mask} color={person.color} size={26} />
+                      <span className="min-w-0 flex-1 truncate text-xs text-text">
+                        {person.mask}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.unblock(person.id).catch(() => undefined);
+                          setBlocked((current) => current.filter((item) => item.id !== person.id));
+                          notify('Unblocked.');
+                        }}
+                        className="flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                      >
+                        <Ban size={11} strokeWidth={2} aria-hidden />
+                        Unblock
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            <section className={card}>
+              <h3 className="text-xs font-semibold text-text">What we keep</h3>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                Your username, email and a password hash. Your mask, your messages, and which rooms
+                you joined. Messages stay for 30 days. A screenshot is always possible, so share
+                only what you are happy to lose.
+              </p>
+            </section>
+
+            <section className={card}>
+              <h3 className="text-xs font-semibold text-text">Leaving</h3>
+              <div className="mt-2 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                >
+                  <LogOut size={15} strokeWidth={2} className="text-muted" aria-hidden />
+                  Sign out on this device
+                </button>
+
+                {wipeOpen ? (
+                  <div className="rounded-sm border border-alert/40 p-3">
+                    <p className="text-[11px] leading-relaxed text-text">
+                      This deletes your account, your messages and your memberships. It cannot be
+                      undone. Type <span className="font-mono">{user.username}</span> to confirm.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        value={wipeWord}
+                        onChange={(event) => setWipeWord(event.target.value)}
+                        aria-label="Type your username to confirm"
+                        className={field}
+                      />
+                      <button
+                        type="button"
+                        disabled={wipeBusy || wipeWord.trim().toLowerCase() !== user.username}
+                        onClick={() => void wipe()}
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-alert px-3 text-xs font-semibold text-[#0e1113] disabled:opacity-40"
+                      >
+                        {wipeBusy ? (
+                          <Loader2 size={13} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={13} strokeWidth={2.2} />
+                        )}
+                        Wipe
+                      </button>
                     </div>
                   </div>
-                ))}
-              </section>
-
-              <section className="mt-5">
-                <h3 className="text-xs font-semibold text-text">Blocked masks</h3>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  Their messages stay out of your view until you unblock them.
-                </p>
-                <div className="mt-2 divide-y divide-line/70">
-                  {blocked.length === 0 ? (
-                    <p className="py-3 text-[11px] text-muted">
-                      Nobody is blocked. Use the message menu to block a mask.
-                    </p>
-                  ) : (
-                    blocked.map((person) => (
-                      <div key={person.id} className="flex items-center gap-2.5 py-2.5">
-                        <Avatar mask={person.mask} color={person.color} size={26} />
-                        <span className="min-w-0 flex-1 truncate text-xs text-text">
-                          {person.mask}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await api.unblock(person.id).catch(() => undefined);
-                            setBlocked((current) => current.filter((item) => item.id !== person.id));
-                            notify('Unblocked.');
-                          }}
-                          className="flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors duration-150 hover:text-text"
-                        >
-                          <Ban size={11} strokeWidth={2} aria-hidden />
-                          Unblock
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
-
-              <section className="mt-5 rounded-md border border-line p-3">
-                <h3 className="text-xs font-semibold text-text">What we keep</h3>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                  Your username, email and a password hash. Your mask, your messages, and which rooms
-                  you joined. Messages stay for 30 days. A screenshot is always possible, so share
-                  only what you are happy to lose.
-                </p>
-              </section>
-
-              <section className="mt-5">
-                <h3 className="text-xs font-semibold text-text">Leaving</h3>
-                <div className="mt-2 flex flex-col gap-2">
+                ) : (
                   <button
                     type="button"
-                    onClick={signOut}
-                    className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                    onClick={() => setWipeOpen(true)}
+                    className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
                   >
-                    <LogOut size={15} strokeWidth={2} className="text-muted" aria-hidden />
-                    Sign out on this device
+                    <ShieldOff size={15} strokeWidth={2} aria-hidden />
+                    Wipe me and leave everything
                   </button>
+                )}
+              </div>
+            </section>
 
-                  {wipeOpen ? (
-                    <div className="rounded-sm border border-alert/40 p-3">
-                      <p className="text-[11px] leading-relaxed text-text">
-                        This deletes your account, your messages and your memberships. It cannot be
-                        undone. Type <span className="font-mono">{user.username}</span> to confirm.
-                      </p>
-                      <div className="mt-2 flex gap-2">
-                        <input
-                          value={wipeWord}
-                          onChange={(event) => setWipeWord(event.target.value)}
-                          aria-label="Type your username to confirm"
-                          className={field}
-                        />
-                        <button
-                          type="button"
-                          disabled={wipeBusy || wipeWord.trim().toLowerCase() !== user.username}
-                          onClick={() => void wipe()}
-                          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-alert px-3 text-xs font-semibold text-[#0e1113] disabled:opacity-40"
-                        >
-                          {wipeBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} strokeWidth={2.2} />}
-                          Wipe
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setWipeOpen(true)}
-                      className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
-                    >
-                      <ShieldOff size={15} strokeWidth={2} aria-hidden />
-                      Wipe me and leave everything
-                    </button>
-                  )}
-                </div>
-              </section>
-
-              <p className="mt-4 text-center text-[11px] text-muted">hush 1.0</p>
-            </div>
-          </motion.div>
+            <p className="text-center text-[11px] text-muted">hush 1.1</p>
+          </div>
         </div>
-      ) : null}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Ban, Clock, Copy, Ellipsis, Flag, Pencil, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
+import { Ban, Clock, Copy, Ellipsis, Flag, Image as ImageIcon, Pencil, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { EmojiPopover } from './EmojiPicker';
 import { cn } from '../../lib/cn';
+import { usePrefs } from '../../lib/prefs';
 import type { Message, Person } from '../../lib/types';
 
 const QUICK = ['😂', '🔥', '🫶', '👀'];
@@ -62,6 +63,8 @@ export function MessageBubble({
 }: Props) {
   const reduced = useReducedMotion();
   const coarse = useCoarsePointer();
+  const [prefs] = usePrefs();
+  const [mediaShown, setMediaShown] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -215,12 +218,23 @@ export function MessageBubble({
             {isSticker ? (
               <span className="block select-none text-[52px] leading-none">{message.body}</span>
             ) : isImage ? (
-              <img
-                src={message.body}
-                alt={`Picture from ${mine ? 'you' : (author?.mask ?? 'someone')}`}
-                loading="lazy"
-                className="max-h-72 w-auto max-w-full rounded-lg border border-line object-contain transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-[1.015]"
-              />
+              !prefs.autoMedia && !mediaShown ? (
+                <button
+                  type="button"
+                  onClick={() => setMediaShown(true)}
+                  className="flex items-center gap-2 rounded-lg border border-dashed border-line bg-surface2/70 px-4 py-3 text-[11px] text-muted transition-colors duration-150 hover:text-text"
+                >
+                  <ImageIcon size={15} strokeWidth={1.9} aria-hidden />
+                  Tap to load picture
+                </button>
+              ) : (
+                <img
+                  src={message.body}
+                  alt={`Picture from ${mine ? 'you' : (author?.mask ?? 'someone')}`}
+                  loading="lazy"
+                  className="max-h-72 w-auto max-w-full rounded-lg border border-line object-contain transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-[1.015]"
+                />
+              )
             ) : isBigEmoji(message.body) ? (
               <p className="emoji-big select-none">{message.body.trim()}</p>
             ) : (
