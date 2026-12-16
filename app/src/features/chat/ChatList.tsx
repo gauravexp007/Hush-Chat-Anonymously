@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { Plus, Search, Settings } from 'lucide-react';
+import { PanelLeftClose, Plus, Search, Settings } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { HushMark } from '../../components/Brand';
 import { IconButton } from '../../components/ui/IconButton';
@@ -17,6 +17,9 @@ interface Props {
   onExploreClubs?: () => void;
   className?: string;
   title?: string;
+  /** Shrink the list to a rail that shows only logos. */
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 function timeOf(ts: number) {
@@ -37,6 +40,8 @@ export function ChatList({
   onExploreClubs,
   className,
   title = 'Chats',
+  collapsed = false,
+  onToggleCollapse,
 }: Props) {
   const [query, setQuery] = useState('');
   const filterId = useId();
@@ -54,8 +59,68 @@ export function ChatList({
     ];
   }, [rooms, query]);
 
+  if (collapsed) {
+    const ordered = [...rooms].sort((a, b) => b.lastAt - a.lastAt);
+    return (
+      <div className={cn('flex h-full w-full flex-col items-center', className)}>
+        <div className="flex shrink-0 flex-col items-center pt-3">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Show chats"
+            title="Show chats"
+            className="grid size-11 place-items-center rounded-full transition-colors duration-200 hover:bg-surface2"
+          >
+            <HushMark className="size-8" />
+          </button>
+        </div>
+
+        <div className="scroll-thin mt-2 flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain px-2 py-2">
+          {ordered.map((room) => {
+            const active = room.id === activeId;
+            return (
+              <button
+                key={room.id}
+                type="button"
+                onClick={() => onSelect(room.id)}
+                aria-label={room.name}
+                title={room.name}
+                aria-current={active ? 'true' : undefined}
+                className={cn(
+                  'relative grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:bg-surface2 active:scale-95',
+                  active && 'bg-surface2 ring-2 ring-accent ring-offset-2 ring-offset-surface',
+                )}
+              >
+                <Avatar
+                  mask={room.name.replace(/\s+/g, '-')}
+                  color={room.kind === 'club' ? '#FFC46B' : '#7FC8F8'}
+                  size={36}
+                />
+                {room.unread > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-0.5 top-0.5 size-2.5 rounded-full border-2 border-surface bg-accent"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+          {ordered.length === 0 ? (
+            <span aria-hidden className="mt-2 size-2 rounded-full bg-line" />
+          ) : null}
+        </div>
+
+        <div className="shrink-0 border-t border-line/70 p-2">
+          <IconButton label="Settings" onClick={onSettings} className="size-10">
+            <Settings size={19} strokeWidth={1.8} />
+          </IconButton>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={cn('flex h-full flex-col', className)}>
+    <div className={cn('flex h-full w-full flex-col', className)}>
       <div className="shrink-0 px-4 pb-2 pt-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -63,6 +128,11 @@ export function ChatList({
             <span className="display truncate text-[15px] font-semibold tracking-tight">hush</span>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
+            {onToggleCollapse ? (
+              <IconButton label="Hide chat list" onClick={onToggleCollapse} className="size-10">
+                <PanelLeftClose size={19} strokeWidth={1.8} />
+              </IconButton>
+            ) : null}
             <IconButton label="Settings" onClick={onSettings} className="size-10">
               <Settings size={19} strokeWidth={1.8} />
             </IconButton>

@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { useChat, useOnline } from '../lib/useChat';
 import { useSession } from '../lib/session';
 import { api } from '../lib/api';
+import { cn } from '../lib/cn';
 import type { Person, Room, ThemeName } from '../lib/types';
 import type { WallpaperId } from '../lib/wallpaper';
 
@@ -42,6 +43,25 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   const [asking, setAsking] = useState<Room | null>(null);
   const [nickBusy, setNickBusy] = useState(false);
   const [nickError, setNickError] = useState('');
+  const [listCollapsed, setListCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('hush-list-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleList = useCallback(() => {
+    setListCollapsed((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem('hush-list-collapsed', next ? '1' : '0');
+      } catch {
+        /* private mode: keep the choice for this visit only */
+      }
+      return next;
+    });
+  }, []);
   const online = useOnline();
   const reduced = useReducedMotion();
   const refreshTimer = useRef<number | null>(null);
@@ -191,7 +211,12 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
 
   return (
     <div className="flex h-dvh overflow-hidden bg-bg text-text">
-      <div className="hidden w-[344px] shrink-0 border-r border-line bg-surface md:block">
+      <div
+        className={cn(
+          'elev-2 my-3 ml-3 hidden shrink-0 overflow-hidden rounded-[26px] border border-line bg-surface transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)] md:block',
+          listCollapsed ? 'w-[76px]' : 'w-[344px]',
+        )}
+      >
         <ChatList
           rooms={rooms}
           activeId={activeRoomId}
@@ -201,6 +226,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           onSettings={() => setDialog('settings')}
           onExploreClubs={() => setDialog('clubs')}
           onSelect={openChat}
+          collapsed={listCollapsed}
+          onToggleCollapse={toggleList}
         />
       </div>
 
@@ -295,17 +322,19 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           </>
         ) : hasRooms ? (
           <>
-            <div className="min-h-0 flex-1 md:hidden">
-              <ChatList
-                rooms={rooms}
-                activeId={activeRoomId}
-                username={user?.username ?? ''}
-                mask={user?.mask ?? ''}
-                onNew={() => setDialog('new')}
-                onSettings={() => setDialog('settings')}
-                onExploreClubs={() => setDialog('clubs')}
-                onSelect={openChat}
-              />
+            <div className="min-h-0 flex-1 p-3 md:hidden">
+              <div className="h-full overflow-hidden rounded-[26px] border border-line bg-surface elev-2">
+                <ChatList
+                  rooms={rooms}
+                  activeId={activeRoomId}
+                  username={user?.username ?? ''}
+                  mask={user?.mask ?? ''}
+                  onNew={() => setDialog('new')}
+                  onSettings={() => setDialog('settings')}
+                  onExploreClubs={() => setDialog('clubs')}
+                  onSelect={openChat}
+                />
+              </div>
             </div>
             <div className="hidden min-h-0 flex-1 flex-col items-center justify-center px-6 text-center md:flex">
               <div

@@ -2,9 +2,9 @@
 
 /* ── Scale tokens: one radius scale, one spacing base (4px) ─────────────── */
 @theme {
-  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-luxe: "Cormorant Garamond Variable", "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-display: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-luxe: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
 
   --radius-xs: 6px;
   --radius-sm: 10px;
