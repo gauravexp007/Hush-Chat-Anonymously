@@ -2,8 +2,9 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
 const variants = {
-  plain: 'text-muted hover:bg-surface2 hover:text-text',
-  solid: 'bg-accent text-accent-ink hover:brightness-105',
+  plain:
+    'border border-line/70 bg-surface2/50 text-muted hover:border-accent/50 hover:bg-surface2 hover:text-text',
+  solid: 'border border-transparent bg-accent text-accent-ink hover:brightness-105',
 } as const;
 
 export function IconButton({
@@ -23,7 +24,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-105 active:scale-90',
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color,border-color] duration-300 ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
         variants[variant],
         className,
       )}

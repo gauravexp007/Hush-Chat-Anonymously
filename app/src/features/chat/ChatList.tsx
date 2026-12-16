@@ -116,8 +116,10 @@ export function ChatList({
           aria-label={collapsed ? 'Show chats' : 'Hide chat list'}
           title={collapsed ? 'Show chats' : 'Hide chat list'}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
-            onToggleCollapse ? 'hover:bg-surface2' : 'cursor-default',
+            'grid size-11 shrink-0 place-items-center rounded-full border border-transparent transition-[background-color,border-color,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
+            onToggleCollapse
+              ? 'hover:border-line/70 hover:bg-surface2/70'
+              : 'cursor-default',
           )}
         >
           <span
@@ -141,10 +143,10 @@ export function ChatList({
                 title={item.label}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'grid size-10 place-items-center rounded-full transition-[background-color,color,box-shadow,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
+                  'grid size-10 place-items-center rounded-full border transition-[background-color,color,border-color,box-shadow,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
                   active
-                    ? 'bg-surface2 text-text ring-1 ring-accent/60'
-                    : 'text-muted hover:bg-surface2/60 hover:text-text',
+                    ? 'border-accent/70 bg-accent/20 text-accent shadow-[0_8px_20px_-12px_rgb(var(--accent-glow)/0.85)]'
+                    : 'border-line/60 bg-surface2/40 text-muted hover:border-accent/40 hover:bg-surface2 hover:text-text',
                 )}
               >
                 <span
@@ -166,7 +168,7 @@ export function ChatList({
               }}
               aria-label="New room or club"
               title="New room or club"
-              className="grid size-10 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90"
+              className="grid size-10 place-items-center rounded-full border border-transparent bg-accent text-accent-ink transition-transform duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90"
             >
               <span
                 key={newPulse}
@@ -209,7 +211,7 @@ export function ChatList({
           <div className="shrink-0 px-4 pb-2 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="display truncate text-[15px] font-semibold tracking-tight">
+                <span className="display truncate rounded-full border border-line/70 bg-surface2/50 px-2.5 py-1 text-[14px] font-semibold leading-none tracking-tight">
                   hush
                 </span>
               </div>
@@ -224,12 +226,15 @@ export function ChatList({
 
             <div className="mt-2 flex items-center gap-2">
               <TabIcon size={16} strokeWidth={2} className="text-muted" aria-hidden />
-              <h2 key={tab} className="display text-xl font-semibold anim-bounce-soft">
+              <h2
+                key={tab}
+                className="display anim-bounce-soft truncate rounded-full border border-line/70 bg-surface2/50 px-3 py-1 text-base font-semibold leading-tight"
+              >
                 {tab === 'chats' ? title : activeTab.label}
               </h2>
             </div>
 
-            <div className="mt-3 flex h-10 items-center gap-2 rounded-sm bg-surface2 px-3 focus-within:ring-1 focus-within:ring-accent/50">
+            <div className="mt-3 flex h-10 items-center gap-2 rounded-full border border-line/60 bg-surface2/70 px-3.5 focus-within:border-accent/60 focus-within:ring-1 focus-within:ring-accent/40">
               <Search size={16} strokeWidth={2} className="text-muted" aria-hidden />
               <label className="sr-only" htmlFor={filterId}>
                 Filter chats
@@ -280,8 +285,10 @@ export function ChatList({
                         aria-current={active ? 'true' : undefined}
                         style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
                         className={cn(
-                          'anim-fade relative flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:translate-x-0.5 active:scale-[0.995]',
-                          active ? 'bg-surface2' : 'hover:bg-surface2/60',
+                          'anim-fade relative flex w-full items-center gap-2.5 rounded-[22px] border px-2 py-1.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:translate-x-0.5 active:scale-[0.98]',
+                          active
+                            ? 'border-accent/55 bg-surface2 shadow-[0_10px_24px_-18px_rgb(var(--accent-glow)/0.75)]'
+                            : 'border-line/55 bg-surface/60 hover:border-accent/35 hover:bg-surface2/70',
                         )}
                       >
                         <span
@@ -293,8 +300,8 @@ export function ChatList({
                         />
                         <Avatar
                           mask={room.name.replace(/\s+/g, '-')}
-                          color={room.kind === 'club' ? '#FFC46B' : '#7FC8F8'}
-                          size={36}
+                          color={room.kind === 'club' ? 'var(--tone-2)' : 'var(--tone-1)'}
+                          size={34}
                           online={room.unread === 0 && room.kind === 'room'}
                         />
                         <span className="min-w-0 flex-1">

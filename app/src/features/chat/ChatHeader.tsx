@@ -88,17 +88,17 @@ export function ChatHeader({
           <ArrowLeft size={20} strokeWidth={1.9} />
         </IconButton>
 
-        <div
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
-        >
-          {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <h1 className="display truncate text-[17px] font-semibold leading-tight">
-            {room?.name ?? 'Loading room'}
-          </h1>
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line/70 bg-surface2/50 py-1 pl-1 pr-3">
+          <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-base font-extrabold lowercase text-accent-ink"
+          >
+            {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="display truncate text-[15px] font-semibold leading-tight">
+              {room?.name ?? 'Loading room'}
+            </h1>
           <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] leading-tight text-muted">
             {room?.code ? (
               <button
@@ -131,6 +131,7 @@ export function ChatHeader({
                 <span className="capitalize">{room?.role}</span>
               </span>
             ) : null}
+          </div>
           </div>
         </div>
 
@@ -243,7 +244,7 @@ export function ChatHeader({
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden border-t border-line"
           >
-            <div className="flex items-center gap-2 px-3 py-2">
+            <div className="mx-3 my-2 flex items-center gap-2 rounded-full border border-line/60 bg-surface2/60 px-3.5">
               <Search size={16} strokeWidth={2} className="text-muted" aria-hidden />
               <input
                 ref={input}
@@ -251,7 +252,7 @@ export function ChatHeader({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Find in this chat"
                 aria-label="Find in this chat"
-                className="h-10 w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
+                className="h-9 w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none"
               />
               {searchQuery ? (
                 <p className="shrink-0 text-xs text-muted" aria-live="polite">

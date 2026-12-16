@@ -202,7 +202,7 @@ export function ClubExplorer({
               <div className="flex items-start gap-3">
                 <Avatar
                   mask={club.name.replace(/\s+/g, '-')}
-                  color="#FFC46B"
+                  color="var(--tone-2)"
                   size={38}
                   className="mt-0.5"
                 />

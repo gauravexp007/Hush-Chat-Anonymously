@@ -176,7 +176,9 @@ export function Composer({
       />
 
       <div className="mx-auto flex w-full max-w-[880px] items-center gap-1.5 overflow-x-auto px-2 pt-2 sm:px-3">
-        <span className="luxe-label mr-1 hidden shrink-0 sm:inline">One tap</span>
+        <span className="luxe-label mr-1 hidden shrink-0 rounded-full border border-line/60 bg-surface2/50 px-2.5 py-1 sm:inline">
+          One tap
+        </span>
         {QUICK_EMOJI.map((emoji) => (
           <button
             key={emoji}
@@ -269,7 +271,7 @@ export function Composer({
               void submit();
             }
           }}
-          className="scroll-thin max-h-[120px] min-h-11 flex-1 resize-none rounded-lg bg-surface2 px-3.5 py-2.5 text-[15px] leading-[22px] text-text transition-[box-shadow,background-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:outline-offset-0 disabled:cursor-not-allowed"
+          className="scroll-thin max-h-[120px] min-h-10 flex-1 resize-none rounded-[22px] border border-line/60 bg-surface2 px-4 py-2 text-[15px] leading-[22px] text-text transition-[box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:border-accent/60 focus-visible:outline-offset-0 disabled:cursor-not-allowed"
         />
 
         <button

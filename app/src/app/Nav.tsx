@@ -51,8 +51,8 @@ export function BottomNav({
                 </span>
                 <span
                   className={cn(
-                    'text-[11px] transition-colors duration-200',
-                    isActive ? 'text-text' : 'text-muted',
+                    'rounded-full px-2.5 py-0.5 text-[10px] font-medium leading-tight transition-colors duration-200',
+                    isActive ? 'bg-accent/15 text-accent' : 'text-muted',
                   )}
                 >
                   {item.label}

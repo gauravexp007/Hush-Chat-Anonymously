@@ -52,7 +52,7 @@ function GoogleMark() {
 }
 
 const inputClass =
-  'h-11 w-full rounded-sm border border-line bg-bg/40 px-3 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-11 w-full rounded-full border border-line bg-bg/40 px-4 text-[15px] text-text placeholder:text-muted/80 transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 const labelClass = 'text-xs font-medium text-text';
 
@@ -428,7 +428,7 @@ export function AuthScreen({
                 {mail.devLink ? (
                   <a
                     href={mail.devLink}
-                    className="accent-grad mt-3 inline-flex h-10 items-center gap-1.5 rounded-sm px-3 text-xs font-semibold text-accent-ink"
+                    className="accent-grad mt-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-accent-ink"
                   >
                     <KeyRound size={14} strokeWidth={2.2} />
                     Open the reset link
@@ -443,7 +443,7 @@ export function AuthScreen({
                       type="button"
                       onClick={useGoogle}
                       disabled={busy}
-                      className="press flex h-11 w-full items-center justify-center gap-2.5 rounded-sm border border-line bg-surface px-4 text-sm font-semibold text-text transition-colors duration-150 hover:border-accent/60 disabled:opacity-50"
+                      className="press flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-text transition-colors duration-150 hover:border-accent/60 disabled:opacity-50"
                     >
                       <GoogleMark />
                       Continue with Google
@@ -662,7 +662,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-sm accent-grad px-4 text-sm font-semibold text-accent-ink active:scale-[0.98] disabled:opacity-50"
+                  className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full accent-grad px-4 text-sm font-semibold text-accent-ink active:scale-[0.98] disabled:opacity-50"
                 >
                   {busy ? (
                     <Loader2 size={17} strokeWidth={2.2} className="animate-spin" />

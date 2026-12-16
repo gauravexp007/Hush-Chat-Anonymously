@@ -265,7 +265,7 @@ export function EmojiPopover({
       {open ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center p-3 sm:items-center">
           <motion.div
-            className="absolute inset-0 bg-[#0e1113]/55"
+            className="absolute inset-0 bg-black/55"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

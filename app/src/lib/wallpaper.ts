@@ -43,14 +43,18 @@ export const WALLPAPERS: Wallpaper[] = [
     id: 'dusk',
     label: 'Dusk',
     group: 'Gradients',
-    css: 'linear-gradient(160deg, #123a34 0%, #0d2026 48%, #0a1418 100%)',
+    css:
+      'linear-gradient(160deg, color-mix(in srgb, var(--accent-2) 48%, #04121a) 0%, ' +
+      'color-mix(in srgb, var(--accent) 16%, #071018) 50%, #05090f 100%)',
     wash: true,
   },
   {
     id: 'ember',
     label: 'Ember',
     group: 'Gradients',
-    css: 'linear-gradient(160deg, #4a221a 0%, #2a1614 52%, #140f0f 100%)',
+    css:
+      'linear-gradient(160deg, color-mix(in srgb, var(--accent-2) 52%, #3a120c) 0%, ' +
+      'color-mix(in srgb, var(--accent) 20%, #1c0d0b) 54%, #120b0a 100%)',
     wash: true,
   },
   {
@@ -58,23 +62,28 @@ export const WALLPAPERS: Wallpaper[] = [
     label: 'Aurora',
     group: 'Gradients',
     css:
-      'radial-gradient(120% 90% at 12% 0%, #2bf5d1 0%, transparent 56%), ' +
-      'radial-gradient(110% 90% at 88% 100%, #c6f24e 0%, transparent 58%), ' +
-      'linear-gradient(#0a1413, #0a1413)',
+      'radial-gradient(120% 90% at 12% 0%, var(--accent) 0%, transparent 56%), ' +
+      'radial-gradient(110% 90% at 88% 100%, var(--accent-2) 0%, transparent 58%), ' +
+      'linear-gradient(var(--bg), var(--bg))',
     wash: true,
   },
   {
     id: 'sunrise',
     label: 'Sunrise',
     group: 'Gradients',
-    css: 'linear-gradient(160deg, #ffe0b0 0%, #ffb192 55%, #e07a68 100%)',
+    css:
+      'linear-gradient(160deg, color-mix(in srgb, var(--accent-1) 75%, #ffe0b0) 0%, ' +
+      'color-mix(in srgb, var(--accent-3) 72%, #ffb192) 55%, ' +
+      'color-mix(in srgb, var(--accent-2) 76%, #e07a68) 100%)',
     wash: true,
   },
   {
     id: 'paper',
     label: 'Paper',
     group: 'Gradients',
-    css: 'linear-gradient(160deg, #f7efe2 0%, #ecdfc9 100%)',
+    css:
+      'linear-gradient(160deg, color-mix(in srgb, var(--accent-1) 30%, #f7efe2) 0%, ' +
+      'color-mix(in srgb, var(--accent-3) 28%, #ecdfc9) 100%)',
     wash: true,
   },
   {

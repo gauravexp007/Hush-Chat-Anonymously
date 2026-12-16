@@ -28,7 +28,7 @@ import type { ThemeName } from '../../lib/types';
 const GROUPS: Array<Wallpaper['group']> = ['Plain', 'Gradients', 'Patterns', 'Textures'];
 
 const field =
-  'h-10 w-full rounded-sm border border-line bg-bg/40 px-3 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
+  'h-10 w-full rounded-full border border-line bg-bg/40 px-4 text-sm text-text placeholder:text-muted transition-colors duration-150 focus:border-accent/70 focus:outline-none focus-visible:outline-none';
 
 const card = 'rounded-lg border border-line bg-surface/85 p-4 backdrop-blur-sm';
 
@@ -72,12 +72,12 @@ function WallpaperTile({
       aria-pressed={active}
       onClick={onPick}
       className={cn(
-        'group/tile rounded-sm p-0.5 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
+        'group/tile rounded-[18px] p-0.5 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
         item.group === 'Plain' ? 'col-span-3' : '',
         active ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-muted/60',
       )}
     >
-      <span className="relative block h-[54px] overflow-hidden rounded-xs">
+      <span className="relative block h-[54px] overflow-hidden rounded-[14px]">
         <WallpaperSwatch item={item} />
         {item.group === 'Plain' ? (
           <span className="absolute inset-0 flex items-center justify-center text-[11px] text-muted">
@@ -425,7 +425,9 @@ export function SettingsDialog({
             {/* ── Username and nickname ───────────────────────────── */}
             <section className={card}>
               <div className="flex items-center gap-2">
-                <UserRound size={15} strokeWidth={2} className="text-muted" aria-hidden />
+                <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line/70 bg-surface2/60 text-muted">
+                  <UserRound size={14} strokeWidth={2} aria-hidden />
+                </span>
                 <h3 className="text-xs font-semibold text-text">Your names</h3>
               </div>
 
@@ -446,7 +448,7 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nameBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nameBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
@@ -479,7 +481,7 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nickBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-accent-ink disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nickBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
@@ -536,7 +538,9 @@ export function SettingsDialog({
             {/* ── Theme ───────────────────────────────────────────── */}
             <section className={card}>
               <div className="flex items-center gap-2">
-                <Palette size={15} strokeWidth={2} className="text-muted" aria-hidden />
+                <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line/70 bg-surface2/60 text-muted">
+                  <Palette size={14} strokeWidth={2} aria-hidden />
+                </span>
                 <h3 className="text-xs font-semibold text-text">Theme</h3>
               </div>
               <p className="mt-0.5 text-[11px] text-muted">
@@ -550,13 +554,13 @@ export function SettingsDialog({
                     aria-pressed={theme === item.id}
                     onClick={() => onTheme(item.id)}
                     className={cn(
-                      'rounded-sm p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
+                      'rounded-[18px] p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
                       theme === item.id
                         ? 'ring-2 ring-accent'
                         : 'ring-1 ring-line hover:ring-muted/60',
                     )}
                   >
-                    <span className="flex h-9 overflow-hidden rounded-xs" aria-hidden>
+                    <span className="flex h-9 overflow-hidden rounded-[14px]" aria-hidden>
                       {item.swatch.map((color) => (
                         <span key={color} className="flex-1" style={{ backgroundColor: color }} />
                       ))}
@@ -669,14 +673,14 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-text transition-colors duration-150 hover:bg-surface2"
+                  className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-sm text-text transition-colors duration-150 hover:border-accent/40 hover:bg-surface2"
                 >
                   <LogOut size={15} strokeWidth={2} className="text-muted" aria-hidden />
                   Sign out on this device
                 </button>
 
                 {wipeOpen ? (
-                  <div className="rounded-sm border border-alert/40 p-3">
+                  <div className="rounded-[20px] border border-alert/40 p-3.5">
                     <p className="text-[11px] leading-relaxed text-text">
                       This deletes your account, your messages and your memberships. It cannot be
                       undone. Type <span className="font-mono">{user.username}</span> to confirm.
@@ -692,7 +696,7 @@ export function SettingsDialog({
                         type="button"
                         disabled={wipeBusy || wipeWord.trim().toLowerCase() !== user.username}
                         onClick={() => void wipe()}
-                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-alert px-3 text-xs font-semibold text-[#0e1113] disabled:opacity-40"
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-alert px-4 text-xs font-semibold text-[#0e1113] disabled:opacity-40"
                       >
                         {wipeBusy ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -707,7 +711,7 @@ export function SettingsDialog({
                   <button
                     type="button"
                     onClick={() => setWipeOpen(true)}
-                    className="flex w-full items-center gap-3 rounded-sm border border-line px-3 py-2.5 text-left text-sm text-alert transition-colors duration-150 hover:bg-surface2"
+                    className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-sm text-alert transition-colors duration-150 hover:border-alert/40 hover:bg-surface2"
                   >
                     <ShieldOff size={15} strokeWidth={2} aria-hidden />
                     Wipe me and leave everything
