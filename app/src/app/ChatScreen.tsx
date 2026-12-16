@@ -267,10 +267,10 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   const hasRooms = rooms.length > 0;
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-bg text-text">
+    <div className="flex h-dvh gap-3 overflow-hidden bg-bg p-3 text-text">
       <div
         className={cn(
-          'elev-2 my-3 ml-3 hidden shrink-0 overflow-hidden rounded-[26px] border border-line bg-surface transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
+          'elev-2 hidden shrink-0 overflow-hidden rounded-[26px] border border-line bg-surface transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
           listCollapsed ? 'w-[60px]' : 'w-[344px]',
         )}
       >
@@ -287,7 +287,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="elev-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[26px] border border-line bg-bg">
         {!online ? (
           <div className="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-2 text-[14px] text-muted">
             <AlertTriangle size={14} strokeWidth={2} className="text-alert" />

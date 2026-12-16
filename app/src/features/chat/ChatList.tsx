@@ -103,8 +103,8 @@ export function ChatList({
       <nav
         aria-label="Chat sections"
         className={cn(
-          'flex w-[60px] shrink-0 flex-col items-center gap-1.5 border-r bg-bg/25 py-2.5 transition-[border-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
-          collapsed ? 'border-transparent' : 'border-line/60',
+          'my-2.5 ml-2.5 flex w-[48px] shrink-0 flex-col items-center gap-1.5 rounded-full border bg-bg/50 py-2 transition-[border-color,background-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
+          collapsed ? 'border-line/40' : 'border-line/60',
         )}
       >
         <button
@@ -202,7 +202,7 @@ export function ChatList({
       <div
         aria-hidden={collapsed || undefined}
         className={cn(
-          'flex min-w-0 flex-1 flex-col overflow-hidden transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] md:w-[284px] md:flex-none md:shrink-0',
+          'flex min-w-0 flex-1 flex-col overflow-hidden transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] md:w-[276px] md:flex-none md:shrink-0',
           collapsed
             ? 'pointer-events-none -translate-x-5 scale-[0.96] opacity-0'
             : 'translate-x-0 scale-100 opacity-100',
