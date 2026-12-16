@@ -1,5 +1,8 @@
 name: Apply UI patch
-on: workflow_dispatch:
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-ui-patch.yml'
 permissions:
   contents: write
 jobs:
