@@ -310,6 +310,48 @@ body {
   animation: hush-glide var(--dur-3) var(--ease-snap) both;
 }
 
+/* ── Springy moves: a soft overshoot for the sidebar and its logos ──── */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+@keyframes hush-bounce {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  76% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-bounce {
+  animation: hush-bounce 520ms var(--ease-spring) both;
+}
+@keyframes hush-bounce-soft {
+  0% {
+    opacity: 0;
+    transform: translateY(7px) scale(0.97);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-bounce-soft {
+  animation: hush-bounce-soft 440ms var(--ease-spring) both;
+}
+
 /* One smooth feel for every small control. Utilities still win when needed. */
 @layer base {
   button,

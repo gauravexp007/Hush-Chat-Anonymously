@@ -270,8 +270,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     <div className="flex h-dvh overflow-hidden bg-bg text-text">
       <div
         className={cn(
-          'elev-2 my-3 ml-3 hidden shrink-0 overflow-hidden rounded-[26px] border border-line bg-surface transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)] md:block',
-          listCollapsed ? 'w-[76px]' : 'w-[344px]',
+          'elev-2 my-3 ml-3 hidden shrink-0 overflow-hidden rounded-[26px] border border-line bg-surface transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
+          listCollapsed ? 'w-[60px]' : 'w-[344px]',
         )}
       >
         <ChatList
@@ -301,9 +301,13 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               ? 'settings'
               : activeRoom?.id ?? (hasRooms ? 'list' : 'empty')
           }
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.992 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={
+            reduced
+              ? { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
+              : { type: 'spring', stiffness: 420, damping: 24, mass: 0.75 }
+          }
           className="flex min-h-0 flex-1 flex-col"
         >
         {dialog === 'settings' ? (

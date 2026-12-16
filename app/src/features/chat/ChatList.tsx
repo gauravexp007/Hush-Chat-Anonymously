@@ -63,9 +63,15 @@ export function ChatList({
   const [tab, setTab] = useState<Tab>('chats');
   const [prefs] = usePrefs();
   const filterId = useId();
+  // Counters that replay the bounce animation when a logo is tapped.
+  const [pulse, setPulse] = useState(0);
+  const [markPulse, setMarkPulse] = useState(0);
+  const [newPulse, setNewPulse] = useState(0);
+  const [settingsPulse, setSettingsPulse] = useState(0);
 
   function pickTab(next: Tab) {
     setTab(next);
+    setPulse((count) => count + 1);
     if (collapsed) onExpand?.();
   }
 
@@ -97,21 +103,29 @@ export function ChatList({
       <nav
         aria-label="Chat sections"
         className={cn(
-          'flex shrink-0 flex-col items-center gap-1.5 border-r border-line/60 bg-bg/25 py-2.5',
-          collapsed ? 'w-full border-r-0' : 'w-[60px]',
+          'flex w-[60px] shrink-0 flex-col items-center gap-1.5 border-r bg-bg/25 py-2.5 transition-[border-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
+          collapsed ? 'border-transparent' : 'border-line/60',
         )}
       >
         <button
           type="button"
-          onClick={onToggleCollapse}
+          onClick={() => {
+            onToggleCollapse?.();
+            setMarkPulse((count) => count + 1);
+          }}
           aria-label={collapsed ? 'Show chats' : 'Hide chat list'}
           title={collapsed ? 'Show chats' : 'Hide chat list'}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200',
+            'grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
             onToggleCollapse ? 'hover:bg-surface2' : 'cursor-default',
           )}
         >
-          <HushMark className="size-8" />
+          <span
+            key={markPulse}
+            className={cn('grid place-items-center', markPulse > 0 && 'anim-bounce')}
+          >
+            <HushMark className="size-8" />
+          </span>
         </button>
 
         <div className="mt-1.5 flex flex-col items-center gap-1">
@@ -127,13 +141,18 @@ export function ChatList({
                 title={item.label}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'grid size-10 place-items-center rounded-full transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(.16,1,.3,1)] active:scale-95',
+                  'grid size-10 place-items-center rounded-full transition-[background-color,color,box-shadow,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
                   active
                     ? 'bg-surface2 text-text ring-1 ring-accent/60'
                     : 'text-muted hover:bg-surface2/60 hover:text-text',
                 )}
               >
-                <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
+                <span
+                  key={active ? pulse : 'idle'}
+                  className={cn('grid place-items-center', active && pulse > 0 && 'anim-bounce')}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
+                </span>
               </button>
             );
           })}
@@ -141,25 +160,52 @@ export function ChatList({
           {onNew ? (
             <button
               type="button"
-              onClick={onNew}
+              onClick={() => {
+                onNew();
+                setNewPulse((count) => count + 1);
+              }}
               aria-label="New room or club"
               title="New room or club"
-              className="grid size-10 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-150 active:scale-95"
+              className="grid size-10 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90"
             >
-              <Plus size={19} strokeWidth={2.6} />
+              <span
+                key={newPulse}
+                className={cn('grid place-items-center', newPulse > 0 && 'anim-bounce')}
+              >
+                <Plus size={19} strokeWidth={2.6} />
+              </span>
             </button>
           ) : null}
         </div>
 
         <div className="flex-1" />
 
-        <IconButton label="Settings" onClick={onSettings} className="size-10 shrink-0">
-          <Settings size={19} strokeWidth={1.8} />
+        <IconButton
+          label="Settings"
+          onClick={() => {
+            onSettings();
+            setSettingsPulse((count) => count + 1);
+          }}
+          className="size-10 shrink-0 ease-[cubic-bezier(.34,1.32,.64,1)]"
+        >
+          <span
+            key={settingsPulse}
+            className={cn('grid place-items-center', settingsPulse > 0 && 'anim-bounce')}
+          >
+            <Settings size={19} strokeWidth={1.8} />
+          </span>
         </IconButton>
       </nav>
 
-      {!collapsed ? (
-        <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        aria-hidden={collapsed || undefined}
+        className={cn(
+          'flex min-w-0 flex-1 flex-col overflow-hidden transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] md:w-[284px] md:flex-none md:shrink-0',
+          collapsed
+            ? 'pointer-events-none -translate-x-5 scale-[0.96] opacity-0'
+            : 'translate-x-0 scale-100 opacity-100',
+        )}
+      >
           <div className="shrink-0 px-4 pb-2 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -178,7 +224,7 @@ export function ChatList({
 
             <div className="mt-2 flex items-center gap-2">
               <TabIcon size={16} strokeWidth={2} className="text-muted" aria-hidden />
-              <h2 className="display text-xl font-semibold">
+              <h2 key={tab} className="display text-xl font-semibold anim-bounce-soft">
                 {tab === 'chats' ? title : activeTab.label}
               </h2>
             </div>
@@ -198,7 +244,10 @@ export function ChatList({
             </div>
           </div>
 
-          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
+          <div
+            key={tab}
+            className="scroll-thin anim-bounce-soft min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
+          >
             {groups.map((group) =>
               group.items.length ? (
                 <section key={group.label} className="mt-3">
@@ -299,8 +348,7 @@ export function ChatList({
               </p>
             ) : null}
           </div>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }
