@@ -72,7 +72,7 @@ function WallpaperTile({
       aria-pressed={active}
       onClick={onPick}
       className={cn(
-        'group/tile rounded-[18px] p-0.5 text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
+        'jelly group/tile rounded-[18px] p-0.5 text-left',
         item.group === 'Plain' ? 'col-span-3' : '',
         active ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-muted/60',
       )}
@@ -345,7 +345,7 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={copyMask}
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
+                  className="jelly flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted hover:text-text"
                 >
                   <Copy size={12} strokeWidth={2} aria-hidden />
                   Mask
@@ -360,7 +360,7 @@ export function SettingsDialog({
                   type="button"
                   onClick={() => setPasswordOpen((v) => !v)}
                   aria-expanded={passwordOpen}
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
+                  className="jelly flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] text-muted hover:text-text"
                 >
                   <KeyRound size={12} strokeWidth={2} aria-hidden />
                   Password
@@ -426,7 +426,7 @@ export function SettingsDialog({
                         <button
                           type="submit"
                           disabled={pwBusy}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-accent-ink disabled:opacity-50"
+                          className="jelly inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-semibold text-accent-ink disabled:opacity-50"
                         >
                           {pwBusy ? <Loader2 size={12} className="animate-spin" /> : null}
                           Save password
@@ -464,7 +464,7 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nameBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
+                    className="jelly inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nameBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
@@ -497,7 +497,7 @@ export function SettingsDialog({
                   <button
                     type="submit"
                     disabled={nickBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
+                    className="jelly inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
                   >
                     {nickBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                     Save
@@ -527,7 +527,7 @@ export function SettingsDialog({
                         aria-checked={nickMode === id}
                         onClick={() => setNickMode(id)}
                         className={cn(
-                          'h-8 rounded-xs px-2 text-[13px] font-medium transition-colors duration-200',
+                          'jelly h-8 rounded-xs px-2 text-[13px] font-medium',
                           nickMode === id
                             ? 'bg-accent text-accent-ink'
                             : 'text-muted hover:text-text',
@@ -570,7 +570,7 @@ export function SettingsDialog({
                     aria-pressed={draftTheme === item.id}
                     onClick={() => setDraftTheme(item.id)}
                     className={cn(
-                      'rounded-[18px] p-0.5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-0.5 active:scale-[0.97]',
+                      'jelly rounded-[18px] p-0.5',
                       draftTheme === item.id
                         ? 'ring-2 ring-accent'
                         : 'ring-1 ring-line hover:ring-muted/60',
@@ -628,7 +628,7 @@ export function SettingsDialog({
                   type="button"
                   onClick={saveLook}
                   disabled={!lookDirty}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-ink transition-transform duration-200 ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-[1.03] active:scale-95 disabled:opacity-50"
+                  className="jelly inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-ink disabled:opacity-50"
                 >
                   <Check size={15} strokeWidth={2.8} />
                   Save
@@ -687,7 +687,7 @@ export function SettingsDialog({
                           setBlocked((current) => current.filter((item) => item.id !== person.id));
                           notify('Unblocked.');
                         }}
-                        className="flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] text-muted transition-colors duration-150 hover:text-text"
+                        className="jelly flex h-7 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] text-muted hover:text-text"
                       >
                         <Ban size={11} strokeWidth={2} aria-hidden />
                         Unblock
@@ -713,7 +713,7 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-text transition-colors duration-150 hover:border-accent/40 hover:bg-surface2"
+                  className="jelly flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-text hover:border-accent/40 hover:bg-surface2"
                 >
                   <LogOut size={15} strokeWidth={2} className="text-muted" aria-hidden />
                   Sign out on this device
@@ -736,7 +736,7 @@ export function SettingsDialog({
                         type="button"
                         disabled={wipeBusy || wipeWord.trim().toLowerCase() !== user.username}
                         onClick={() => void wipe()}
-                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-alert px-4 text-[14px] font-semibold text-[#0e1113] disabled:opacity-40"
+                        className="jelly inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-alert px-4 text-[14px] font-semibold text-[#0e1113] disabled:opacity-40"
                       >
                         {wipeBusy ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -751,7 +751,7 @@ export function SettingsDialog({
                   <button
                     type="button"
                     onClick={() => setWipeOpen(true)}
-                    className="flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-alert transition-colors duration-150 hover:border-alert/40 hover:bg-surface2"
+                    className="jelly flex w-full items-center gap-3 rounded-full border border-line px-4 py-2.5 text-left text-[16px] text-alert hover:border-alert/40 hover:bg-surface2"
                   >
                     <ShieldOff size={15} strokeWidth={2} aria-hidden />
                     Wipe me and leave everything

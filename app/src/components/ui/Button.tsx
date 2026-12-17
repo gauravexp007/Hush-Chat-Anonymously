@@ -5,7 +5,7 @@ type Variant = 'primary' | 'quiet' | 'ghost' | 'danger';
 type Size = 'md' | 'lg';
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,color,border-color,box-shadow] duration-300 ease-[cubic-bezier(.34,1.32,.64,1)] hover:-translate-y-px hover:shadow-[0_12px_26px_-18px_rgba(0,0,0,0.8)] active:translate-y-0 active:scale-[0.95] disabled:pointer-events-none disabled:opacity-45';
+  'jelly inline-flex select-none items-center justify-center gap-2 rounded-full font-medium hover:shadow-[0_12px_26px_-18px_rgba(0,0,0,0.8)] disabled:pointer-events-none disabled:opacity-45';
 
 const variants: Record<Variant, string> = {
   primary: 'accent-grad text-accent-ink',

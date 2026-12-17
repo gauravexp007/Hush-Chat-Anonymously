@@ -25,7 +25,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color,border-color] duration-300 ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
+        'jelly inline-flex size-10 shrink-0 items-center justify-center rounded-full',
         variants[variant],
         className,
       )}

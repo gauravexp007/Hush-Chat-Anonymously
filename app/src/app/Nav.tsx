@@ -42,13 +42,15 @@ export function BottomNav({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={item.onPick}
                 className={cn(
-                  'grid size-10 place-items-center rounded-full transition-[background-color,color,transform,box-shadow] duration-300 ease-[cubic-bezier(.34,1.32,.64,1)] active:scale-90',
+                  'jelly grid size-10 place-items-center rounded-full',
                   isActive
                     ? 'bg-accent text-accent-ink shadow-[0_8px_20px_-12px_rgb(var(--accent-glow)/0.85)]'
                     : 'text-muted hover:bg-surface2 hover:text-text',
                 )}
               >
-                <Icon size={19} strokeWidth={isActive ? 2.3 : 1.8} />
+                <span key={isActive ? 'on' : 'off'} className={cn('grid place-items-center', isActive && 'anim-jelly')}>
+                  <Icon size={19} strokeWidth={isActive ? 2.3 : 1.8} />
+                </span>
               </button>
             </li>
           );

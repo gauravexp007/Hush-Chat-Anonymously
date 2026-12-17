@@ -120,7 +120,7 @@ export function ChatList({
           aria-label={collapsed ? 'Show chats' : 'Hide chat list'}
           title={collapsed ? 'Show chats' : 'Hide chat list'}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full border border-transparent transition-[background-color,border-color,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
+            'jelly grid size-11 shrink-0 place-items-center rounded-full border border-transparent',
             onToggleCollapse
               ? 'hover:border-line/70 hover:bg-surface2/70'
               : 'cursor-default',
@@ -147,7 +147,7 @@ export function ChatList({
                 title={item.label}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'grid size-10 place-items-center rounded-full border transition-[background-color,color,border-color,box-shadow,transform] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90',
+                  'jelly grid size-10 place-items-center rounded-full border',
                   active
                     ? 'border-accent/70 bg-accent/20 text-accent shadow-[0_8px_20px_-12px_rgb(var(--accent-glow)/0.85)]'
                     : 'border-line/60 bg-surface2/40 text-muted hover:border-accent/40 hover:bg-surface2 hover:text-text',
@@ -172,7 +172,7 @@ export function ChatList({
               }}
               aria-label="New room or club"
               title="New room or club"
-              className="grid size-10 place-items-center rounded-full border border-transparent bg-accent text-accent-ink transition-transform duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:scale-105 active:scale-90"
+              className="jelly grid size-10 place-items-center rounded-full border border-transparent bg-accent text-accent-ink"
             >
               <span
                 key={newPulse}
@@ -273,7 +273,7 @@ export function ChatList({
                       <button
                         type="button"
                         onClick={onExploreClubs}
-                        className="text-[13px] font-medium text-muted transition-colors duration-150 hover:text-text"
+                        className="jelly rounded-full px-1.5 text-[13px] font-medium text-muted hover:text-text"
                       >
                         Explore
                       </button>
@@ -289,7 +289,7 @@ export function ChatList({
                         aria-current={active ? 'true' : undefined}
                         style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
                         className={cn(
-                          'anim-fade relative flex w-full items-center gap-2.5 rounded-[22px] border px-2 py-1.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-[360ms] ease-[cubic-bezier(.34,1.32,.64,1)] hover:translate-x-0.5 active:scale-[0.98]',
+                          'anim-fade jelly relative flex w-full items-center gap-2.5 rounded-[22px] border px-2 py-1.5 text-left',
                           active
                             ? 'border-accent/55 bg-surface2 shadow-[0_10px_24px_-18px_rgb(var(--accent-glow)/0.75)]'
                             : 'border-line/55 bg-surface/60 hover:border-accent/35 hover:bg-surface2/70',
