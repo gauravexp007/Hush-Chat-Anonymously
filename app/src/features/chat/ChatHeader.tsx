@@ -112,12 +112,14 @@ export function ChatHeader({
               <button
                 type="button"
                 onClick={copyCode}
-                className="group/code -mx-1 flex shrink-0 items-center gap-1 rounded-xs px-1 py-0.5 font-mono tracking-wider text-muted transition-colors duration-150 hover:bg-surface2 hover:text-text"
+                className="group/code jelly -mx-1 flex shrink-0 items-center gap-1 rounded-xs px-1 py-0.5 font-mono tracking-wider text-muted hover:bg-surface2 hover:text-text"
                 aria-label={`Copy room code ${room.code}`}
               >
                 {room.code}
                 {copied ? (
-                  <Check size={11} strokeWidth={3} className="text-accent" />
+                  <span key="copied" className="anim-pop inline-flex">
+                    <Check size={11} strokeWidth={3} className="anim-check text-accent" />
+                  </span>
                 ) : (
                   <Copy
                     size={11}

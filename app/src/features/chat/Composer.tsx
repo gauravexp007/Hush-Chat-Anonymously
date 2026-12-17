@@ -34,6 +34,8 @@ export function Composer({
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [sendKey, setSendKey] = useState(0);
+  const [flying, setFlying] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const reduced = useReducedMotion();
@@ -68,6 +70,9 @@ export function Composer({
     if (!canSend) return;
     setEmojiOpen(false);
     setStickersOpen(false);
+    setSendKey((count) => count + 1);
+    setFlying(true);
+    window.setTimeout(() => setFlying(false), 380);
     const ok = await onSend(value);
     if (!ok) {
       notify('That message did not send. Check the connection.');
@@ -244,11 +249,13 @@ export function Composer({
         />
 
         <button
+          key={sendKey}
           type="submit"
           aria-label="Send message"
           disabled={!canSend}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color,color,opacity,box-shadow] duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:shadow-[0_10px_24px_-14px_color-mix(in_srgb,var(--accent)_60%,transparent)] active:scale-90',
+            'jelly relative grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,color,opacity,box-shadow] duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:shadow-[0_10px_24px_-14px_color-mix(in_srgb,var(--accent)_60%,transparent)]',
+            sendKey > 0 && 'anim-send-ring',
             canSend ? 'bg-accent text-accent-ink' : 'bg-surface2 text-muted opacity-60',
           )}
         >
@@ -257,10 +264,19 @@ export function Composer({
             initial={reduced ? false : { scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 24, mass: 0.8 }}
-            className="grid place-items-center"
+            className={cn('grid place-items-center', flying && 'opacity-0')}
           >
             <ArrowUp size={20} strokeWidth={2.4} />
           </motion.span>
+          {sendKey > 0 ? (
+            <span
+              key={`fly-${sendKey}`}
+              aria-hidden
+              className="anim-send-fly pointer-events-none absolute inset-0 grid place-items-center"
+            >
+              <ArrowUp size={20} strokeWidth={2.4} />
+            </span>
+          ) : null}
         </button>
       </form>
     </div>

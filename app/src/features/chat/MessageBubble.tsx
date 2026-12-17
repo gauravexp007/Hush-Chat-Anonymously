@@ -199,7 +199,7 @@ export function MessageBubble({
                 : mine
                   ? 'bg-accent text-accent-ink'
                   : 'bg-surface2 text-text',
-              message.pending ? 'scale-[0.985] opacity-70' : 'scale-100 opacity-100',
+              message.pending ? 'msg-sending scale-[0.985]' : 'scale-100 opacity-100',
             )}
           >
             {replyTo ? (
@@ -247,10 +247,15 @@ export function MessageBubble({
               <motion.span
                 key={burst.id}
                 aria-hidden
-                initial={{ opacity: 0, y: 4, scale: 0.5 }}
-                animate={{ opacity: [0, 1, 1, 0], y: -42, scale: [0.6, 1.1, 1] }}
+                initial={{ opacity: 0, y: 6, scale: 0.4, rotate: -14 }}
+                animate={{
+                  opacity: [0, 1, 1, 0],
+                  y: -46,
+                  scale: [0.5, 1.35, 0.95],
+                  rotate: [0, 10, -4],
+                }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.7, ease: 'easeOut' }}
+                transition={{ duration: 0.72, ease: [0.22, 0.8, 0.3, 1] }}
                 className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-3xl"
               >
                 {burst.emoji}
@@ -276,7 +281,7 @@ export function MessageBubble({
                     type="button"
                     aria-label={`React ${emoji}`}
                     onClick={() => react(emoji)}
-                    className="grid size-9 place-items-center rounded-xs text-xl transition-transform duration-150 hover:scale-110 hover:bg-surface2 active:scale-95"
+                    className="jelly grid size-9 place-items-center rounded-xs text-xl hover:bg-surface2"
                   >
                     {emoji}
                   </button>
@@ -288,7 +293,7 @@ export function MessageBubble({
                     setPickerOpen(false);
                     setAllOpen(true);
                   }}
-                  className="grid size-9 place-items-center rounded-xs text-muted transition-colors duration-150 hover:bg-surface2 hover:text-text"
+                  className="jelly grid size-9 place-items-center rounded-xs text-muted hover:bg-surface2 hover:text-text"
                 >
                   <Plus size={16} strokeWidth={2.2} />
                 </button>
@@ -396,7 +401,7 @@ export function MessageBubble({
               type="button"
               aria-label="Add a reaction"
               onClick={() => setPickerOpen((v) => !v)}
-              className="text-muted transition-colors duration-150 hover:text-text"
+              className="jelly text-muted transition-colors duration-150 hover:text-text"
             >
               <span className="grid size-8 place-items-center rounded-full border border-line bg-surface">
                 <SmilePlus size={15} strokeWidth={1.9} />
@@ -407,7 +412,7 @@ export function MessageBubble({
               aria-label="More actions"
               aria-expanded={menuOpen}
               onClick={(event) => toggleMenu(event.currentTarget)}
-              className="text-muted transition-colors duration-150 hover:text-text"
+              className="jelly text-muted transition-colors duration-150 hover:text-text"
             >
               <span className="grid size-8 place-items-center rounded-full border border-line bg-surface">
                 <Ellipsis size={15} strokeWidth={1.9} />
@@ -426,13 +431,18 @@ export function MessageBubble({
                 aria-label={`${reaction.emoji} ${reaction.count}, ${reaction.mine ? 'remove yours' : 'add yours'}`}
                 aria-pressed={reaction.mine}
                 className={cn(
-                  'flex h-7 items-center gap-1 rounded-full border px-2 text-[14px] transition-transform duration-150 active:scale-95',
+                  'jelly flex h-7 items-center gap-1 rounded-full border px-2 text-[14px]',
                   reaction.mine
                     ? 'border-accent bg-surface2 text-text'
                     : 'border-line bg-surface text-muted hover:text-text',
                 )}
               >
-                <span className="text-[16px] leading-none">{reaction.emoji}</span>
+                <span
+                  key={`${reaction.emoji}-${reaction.mine}`}
+                  className="anim-react text-[16px] leading-none"
+                >
+                  {reaction.emoji}
+                </span>
                 <motion.span
                   key={reaction.count}
                   initial={reduced ? false : { scale: 0.7, opacity: 0 }}
@@ -467,7 +477,7 @@ export function MessageBubble({
               type="button"
               aria-label="React to this message"
               onClick={() => setPickerOpen((v) => !v)}
-              className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-surface2"
+              className="jelly grid size-8 place-items-center rounded-full text-muted active:bg-surface2"
             >
               <SmilePlus size={14} strokeWidth={2} />
             </button>
@@ -476,7 +486,7 @@ export function MessageBubble({
               aria-label="More actions"
               aria-expanded={menuOpen}
               onClick={(event) => toggleMenu(event.currentTarget)}
-              className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-surface2"
+              className="jelly grid size-8 place-items-center rounded-full text-muted active:bg-surface2"
             >
               <Ellipsis size={14} strokeWidth={2} />
             </button>

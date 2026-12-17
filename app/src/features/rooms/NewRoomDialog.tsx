@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Hash, KeyRound, Loader2, Lock, QrCode, Users } from 'lucide-react';
+import { ArrowLeft, Cloud, Hash, KeyRound, Loader2, Lock, QrCode, Timer, Users } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { api, ApiError } from '../../lib/api';
@@ -341,7 +341,7 @@ export function NewRoomDialog({
                               aria-pressed={kind === id}
                               onClick={() => setKind(id)}
                               className={cn(
-                                'flex flex-col gap-1 rounded-md border p-3 text-left transition-[border-color,background-color,transform] duration-200 ease-[cubic-bezier(.16,1,.3,1)] active:scale-[0.98]',
+                                'jelly flex flex-col gap-1 rounded-md border p-3 text-left',
                                 kind === id
                                   ? 'border-accent bg-surface2'
                                   : 'border-line hover:border-muted/60',
@@ -356,23 +356,41 @@ export function NewRoomDialog({
                       </fieldset>
 
                       {kind === 'room' ? (
-                        <label className="flex items-start gap-2.5 rounded-sm border border-line p-3">
-                          <input
-                            type="checkbox"
-                            checked={lifetime === 'temporary'}
-                            onChange={(event) =>
-                              setLifetime(event.target.checked ? 'temporary' : 'permanent')
-                            }
-                            className="mt-0.5 size-4 accent-[var(--accent)]"
-                          />
-                          <span>
-                            <span className="block text-[14px] font-medium text-text">Temporary room</span>
-                            <span className="mt-0.5 block text-[13px] leading-snug text-muted">
-                              Nothing is copied to the cloud database. The room lives on this server
-                              only.
-                            </span>
-                          </span>
-                        </label>
+                        <fieldset className="flex flex-col gap-1.5">
+                          <legend className="mb-1.5 text-[14px] font-medium text-text">
+                            How long it stays
+                          </legend>
+                          <div className="grid grid-cols-2 gap-2">
+                            {(
+                              [
+                                ['permanent', 'Permanent', 'Kept in the cloud database.', Cloud],
+                                [
+                                  'temporary',
+                                  'Temporary',
+                                  'Lives on this server only. Not copied to the cloud database.',
+                                  Timer,
+                                ],
+                              ] as const
+                            ).map(([id, label, copy, Icon]) => (
+                              <button
+                                key={id}
+                                type="button"
+                                aria-pressed={lifetime === id}
+                                onClick={() => setLifetime(id)}
+                                className={cn(
+                                  'jelly flex flex-col gap-1 rounded-md border p-3 text-left',
+                                  lifetime === id
+                                    ? 'border-accent bg-surface2'
+                                    : 'border-line hover:border-muted/60',
+                                )}
+                              >
+                                <Icon size={16} strokeWidth={2} className="text-muted" aria-hidden />
+                                <span className="text-[14px] font-medium text-text">{label}</span>
+                                <span className="text-[13px] leading-snug text-muted">{copy}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </fieldset>
                       ) : null}
 
                       {kind === 'club' ? (
@@ -415,13 +433,23 @@ export function NewRoomDialog({
                         </p>
                       ) : null}
 
-                      <Button type="submit" disabled={busy} className="w-full">
+                      <Button
+                        type="submit"
+                        disabled={busy}
+                        className={cn('w-full', busy && 'btn-generating')}
+                      >
                         {busy ? (
                           <Loader2 size={16} strokeWidth={2.2} className="animate-spin" />
                         ) : (
                           <Hash size={16} strokeWidth={2.2} />
                         )}
-                        {kind === 'room' ? 'Open the room' : 'Start the club'}
+                        {busy
+                          ? kind === 'room'
+                            ? 'Making the room…'
+                            : 'Starting the club…'
+                          : kind === 'room'
+                            ? 'Open the room'
+                            : 'Start the club'}
                       </Button>
                     </form>
                   ) : (
@@ -469,11 +497,15 @@ export function NewRoomDialog({
                         </p>
                       ) : null}
 
-                      <Button type="submit" disabled={busy} className="w-full">
+                      <Button
+                        type="submit"
+                        disabled={busy}
+                        className={cn('w-full', busy && 'btn-generating')}
+                      >
                         {busy ? (
                           <Loader2 size={16} strokeWidth={2.2} className="animate-spin" />
                         ) : null}
-                        Knock
+                        {busy ? 'Knocking…' : 'Knock'}
                       </Button>
                     </form>
                   )}
