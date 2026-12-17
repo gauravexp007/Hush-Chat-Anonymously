@@ -1,0 +1,48 @@
+name: Apply UI patch
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-ui-patch.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          cat patches/p* > /tmp/change.b64
+          base64 -d /tmp/change.b64 | gunzip -c > /tmp/change.patch
+          git apply --whitespace=nowarn --recount /tmp/change.patch
+          git config user.name hush-bot
+          git config user.email hush-bot@users.noreply.github.com
+          git add app/src app/index.html
+          git commit -m "Keep the site lavender and add the new logo"
+          git push origin HEAD:main
+      - name: Add logo files
+        run: |
+          python3 -m pip install --quiet pillow
+          curl -fsSL 'https://flow-content.google/image/b9418fc9-5457-44c4-b220-682fb040e843?Expires=1797556831&KeyName=labs-flow-prod-cdn-key&Signature=hF6-o4qUd6IuYgzPTl8e0SopNIo' -o /tmp/logo-src.png
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          im = Image.open('/tmp/logo-src.png').convert('RGBA')
+          print('source', im.size)
+          tile = im.crop((934, 339, 1789, 1194)).resize((1024, 1024), Image.LANCZOS)
+          mask = Image.new('L', (4096, 4096), 0)
+          ImageDraw.Draw(mask).rounded_rectangle((4, 4, 4092, 4092), radius=227 * 4, fill=255)
+          tile.putalpha(mask.resize((1024, 1024), Image.LANCZOS))
+          tile.resize((384, 384), Image.LANCZOS).save('app/public/logo.webp', 'WEBP', quality=90, method=6)
+          tile.resize((64, 64), Image.LANCZOS).save('app/public/favicon.png', optimize=True)
+          PY
+          git add app/public
+          git commit -m "Add the new lavender mask logo and favicon"
+          git push origin HEAD:main
+      - name: Clean up
+        run: |
+          git pull --rebase origin main
+          git rm -r patches .github/workflows/apply-ui-patch.yml
+          git commit -m "Remove the one-time apply step and its parts"
+          git push origin HEAD:main
