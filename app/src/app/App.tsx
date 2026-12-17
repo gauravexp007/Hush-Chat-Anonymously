@@ -40,12 +40,9 @@ function Root() {
     setWallpaper(user.wallpaper as WallpaperId);
   }, [user?.id]);
 
+  // The site stays lavender. The picked theme applies only inside the chat area.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
     localStorage.setItem(THEME_KEY, theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-    if (meta && bg) meta.setAttribute('content', bg);
   }, [theme]);
 
   useEffect(() => {

@@ -291,7 +291,11 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         />
       </div>
 
-      <div className="elev-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[26px] border border-line bg-bg">
+      {/* The picked theme lives only here, in the chat area. The shell stays lavender. */}
+      <div
+        data-theme={theme}
+        className="elev-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[26px] border border-line bg-bg"
+      >
         {!online ? (
           <div className="flex items-center gap-2 border-b border-line bg-surface2 px-4 py-2 text-[14px] text-muted">
             <AlertTriangle size={14} strokeWidth={2} className="text-alert" />
@@ -483,6 +487,8 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         )}
       </div>
 
+      {/* Popups that belong to the chat take the chat theme too. */}
+      <div data-theme={theme}>
       <NewRoomDialog
         open={dialog === 'new'}
         onClose={() => {
@@ -533,6 +539,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
         notify={notify}
         onJoined={joined}
       />
+      </div>
 
     </div>
   );
