@@ -44,6 +44,9 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   const [asking, setAsking] = useState<Room | null>(null);
   const [nickBusy, setNickBusy] = useState(false);
   const [nickError, setNickError] = useState('');
+  // Settings previews a theme on tap. The saved theme changes only on Save.
+  const [previewTheme, setPreviewTheme] = useState<ThemeName | null>(null);
+  const shownTheme = dialog === 'settings' && previewTheme ? previewTheme : theme;
   const [listCollapsed, setListCollapsed] = useState(() => {
     try {
       return localStorage.getItem('hush-list-collapsed') === '1';
@@ -62,6 +65,10 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   }, []);
 
   const toggleList = useCallback(() => setCollapsed(!listCollapsed), [setCollapsed, listCollapsed]);
+
+  useEffect(() => {
+    if (dialog !== 'settings') setPreviewTheme(null);
+  }, [dialog]);
   const online = useOnline();
   const reduced = useReducedMotion();
   const refreshTimer = useRef<number | null>(null);
@@ -268,13 +275,13 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
 
   return (
     <div
-      data-theme={theme}
+      data-theme={shownTheme}
       className="theme-grad flex h-dvh gap-3 overflow-hidden bg-bg p-3 text-text"
     >
       <div
         className={cn(
           'elev-2 theme-grad hidden shrink-0 overflow-hidden rounded-[26px] border border-line transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
-          listCollapsed ? 'w-[68px]' : 'w-[344px]',
+          listCollapsed ? 'w-[76px]' : 'w-[352px]',
         )}
       >
         <ChatList
@@ -323,7 +330,11 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
             open
             onClose={() => setDialog(null)}
             theme={theme}
-            onTheme={onTheme}
+            onTheme={(next) => {
+              onTheme(next);
+              setPreviewTheme(null);
+            }}
+            onPreviewTheme={setPreviewTheme}
             wallpaper={wallpaper}
             onWallpaper={onWallpaper}
             notify={notify}
@@ -488,7 +499,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
       </div>
 
       {/* Popups that belong to the chat take the chat theme too. */}
-      <div data-theme={theme}>
+      <div data-theme={shownTheme}>
       <NewRoomDialog
         open={dialog === 'new'}
         onClose={() => {

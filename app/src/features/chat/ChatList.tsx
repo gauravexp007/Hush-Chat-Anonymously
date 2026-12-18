@@ -107,7 +107,7 @@ export function ChatList({
       <nav
         aria-label="Chat sections"
         className={cn(
-          'my-2.5 ml-2.5 mr-2.5 flex w-[48px] shrink-0 flex-col items-center gap-1.5 rounded-full border bg-bg/50 py-2 transition-[border-color,background-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
+          'my-2.5 ml-2.5 mr-2.5 flex w-[56px] shrink-0 flex-col items-center gap-2 rounded-full border bg-bg/50 py-3 transition-[border-color,background-color] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)]',
           collapsed ? 'border-line/40' : 'border-line/60',
         )}
       >
@@ -120,7 +120,7 @@ export function ChatList({
           aria-label={collapsed ? 'Show chats' : 'Hide chat list'}
           title={collapsed ? 'Show chats' : 'Hide chat list'}
           className={cn(
-            'jelly grid size-11 shrink-0 place-items-center rounded-full border border-transparent',
+            'jelly grid size-12 shrink-0 place-items-center rounded-full border border-transparent',
             onToggleCollapse
               ? 'hover:border-line/70 hover:bg-surface2/70'
               : 'cursor-default',
@@ -130,11 +130,11 @@ export function ChatList({
             key={markPulse}
             className={cn('grid place-items-center', markPulse > 0 && 'anim-bounce')}
           >
-            <HushMark className="size-8" />
+            <HushMark className="size-9" />
           </span>
         </button>
 
-        <div className="mt-1.5 flex flex-col items-center gap-1">
+        <div className="mt-1 flex flex-col items-center gap-1.5">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -147,7 +147,7 @@ export function ChatList({
                 title={item.label}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'jelly grid size-10 place-items-center rounded-full border',
+                  'jelly grid size-11 place-items-center rounded-full border',
                   active
                     ? 'border-accent/70 bg-accent/20 text-accent shadow-[0_8px_20px_-12px_rgb(var(--accent-glow)/0.85)]'
                     : 'border-line/60 bg-surface2/40 text-muted hover:border-accent/40 hover:bg-surface2 hover:text-text',
@@ -157,7 +157,7 @@ export function ChatList({
                   key={active ? pulse : 'idle'}
                   className={cn('grid place-items-center', active && pulse > 0 && 'anim-bounce')}
                 >
-                  <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
+                  <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
                 </span>
               </button>
             );
@@ -172,13 +172,13 @@ export function ChatList({
               }}
               aria-label="New room or club"
               title="New room or club"
-              className="jelly grid size-10 place-items-center rounded-full border border-transparent bg-accent text-accent-ink"
+              className="jelly grid size-11 place-items-center rounded-full border border-transparent bg-accent text-accent-ink"
             >
               <span
                 key={newPulse}
                 className={cn('grid place-items-center', newPulse > 0 && 'anim-bounce')}
               >
-                <Plus size={19} strokeWidth={2.6} />
+                <Plus size={20} strokeWidth={2.6} />
               </span>
             </button>
           ) : null}
@@ -192,13 +192,13 @@ export function ChatList({
             onSettings();
             setSettingsPulse((count) => count + 1);
           }}
-          className="size-10 shrink-0 ease-[cubic-bezier(.34,1.32,.64,1)]"
+          className="size-11 shrink-0 ease-[cubic-bezier(.34,1.32,.64,1)]"
         >
           <span
             key={settingsPulse}
             className={cn('grid place-items-center', settingsPulse > 0 && 'anim-bounce')}
           >
-            <Settings size={19} strokeWidth={1.8} />
+            <Settings size={20} strokeWidth={1.8} />
           </span>
         </IconButton>
       </nav>

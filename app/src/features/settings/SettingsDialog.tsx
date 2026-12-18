@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -21,7 +22,7 @@ import { api, ApiError } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { usePrefs } from '../../lib/prefs';
 import { THEMES } from '../../lib/themes';
-import { WALLPAPERS, type Wallpaper, type WallpaperId } from '../../lib/wallpaper';
+import { WALLPAPERS, wallpaperById, type Wallpaper, type WallpaperId } from '../../lib/wallpaper';
 import { cn } from '../../lib/cn';
 import type { ThemeName } from '../../lib/types';
 
@@ -37,6 +38,8 @@ interface Props {
   onClose: () => void;
   theme: ThemeName;
   onTheme: (theme: ThemeName) => void;
+  /** Show a theme at once, without saving it. */
+  onPreviewTheme: (theme: ThemeName | null) => void;
   wallpaper: WallpaperId;
   onWallpaper: (id: WallpaperId) => void;
   notify: (text: string) => void;
@@ -57,47 +60,162 @@ export function WallpaperSwatch({ item }: { item: Wallpaper }) {
   );
 }
 
-function WallpaperTile({
-  item,
-  active,
-  onPick,
+function BackgroundDropdown({
+  value,
+  onChange,
+  theme,
 }: {
-  item: Wallpaper;
-  active: boolean;
-  onPick: () => void;
+  value: WallpaperId;
+  onChange: (id: WallpaperId) => void;
+  theme: ThemeName;
 }) {
+  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<React.CSSProperties | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const current = wallpaperById(value);
+
+  function toggle() {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    // Use the free space in the window. Open up when the button sits low.
+    const below = window.innerHeight - rect.bottom - 16;
+    const above = rect.top - 16;
+    const up = below < 300 && above > below;
+    setMenu({
+      left: rect.left,
+      width: rect.width,
+      ...(up
+        ? { bottom: window.innerHeight - rect.top + 8 }
+        : { top: rect.bottom + 8 }),
+      maxHeight: Math.min(330, Math.max(170, Math.floor(up ? above : below))),
+    });
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!wrapRef.current?.contains(target) && !panelRef.current?.contains(target)) close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      close();
+    };
+    const onScroll = (event: Event) => {
+      if (panelRef.current?.contains(event.target as Node)) return;
+      close();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open]);
+
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onPick}
-      className={cn(
-        'jelly group/tile rounded-[18px] p-0.5 text-left',
-        item.group === 'Plain' ? 'col-span-3' : '',
-        active ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-muted/60',
+    <div ref={wrapRef} className="relative mt-2">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={toggle}
+        className="flex w-full items-center gap-3 rounded-[18px] border border-line bg-bg/40 p-2 text-left transition-colors duration-150 hover:border-accent/50 focus:border-accent/70 focus:outline-none focus-visible:outline-none"
+      >
+        <span className="relative block h-11 w-16 shrink-0 overflow-hidden rounded-[12px] border border-line/60">
+          <WallpaperSwatch item={current} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium text-text">
+            {current.label}
+          </span>
+          <span className="block truncate text-[12px] uppercase tracking-[0.14em] text-muted">
+            {current.group}
+          </span>
+        </span>
+        <ChevronDown
+          size={17}
+          strokeWidth={2}
+          className={cn(
+            'mr-1 shrink-0 text-muted transition-transform duration-200',
+            open && 'rotate-180',
+          )}
+        />
+      </button>
+
+      {createPortal(
+        <AnimatePresence>
+          {open ? (
+            <motion.div
+              ref={panelRef}
+            style={menu ?? undefined}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            role="listbox"
+            aria-label="Chat background"
+            data-theme={theme}
+            className="scroll-thin fixed z-[70] overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface p-2 shadow-[0_24px_60px_-24px_rgb(var(--shadow-ink)/0.7)]"
+          >
+            {GROUPS.map((group) => (
+              <div key={group} className="mb-1 last:mb-0">
+                <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+                  {group}
+                </p>
+                {WALLPAPERS.filter((item) => item.group === group).map((item) => {
+                  const active = item.id === value;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        onChange(item.id);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        'flex w-full items-center gap-3 rounded-[14px] px-2 py-1.5 text-left transition-colors duration-150',
+                        active
+                          ? 'bg-accent/15 text-text'
+                          : 'text-muted hover:bg-surface2/80 hover:text-text',
+                      )}
+                    >
+                      <span className="relative block h-9 w-14 shrink-0 overflow-hidden rounded-[10px] border border-line/60">
+                        <WallpaperSwatch item={item} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium">
+                        {item.label}
+                      </span>
+                      {active ? (
+                        <Check size={15} strokeWidth={2.8} className="shrink-0 text-accent" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>,
+        document.body,
       )}
-    >
-      <span className="relative block h-[54px] overflow-hidden rounded-[14px]">
-        <WallpaperSwatch item={item} />
-        {item.group === 'Plain' ? (
-          <span className="absolute inset-0 flex items-center justify-center text-[13px] text-muted">
-            No background
-          </span>
-        ) : (
-          <span className="absolute inset-x-2 top-2.5 flex flex-col gap-1" aria-hidden>
-            <span className="h-2 w-9 rounded-full bg-surface2" />
-            <span className="ml-auto h-2 w-11 rounded-full bg-accent/80" />
-            <span className="h-2 w-8 rounded-full bg-surface2" />
-          </span>
-        )}
-        {active ? (
-          <span className="absolute bottom-1 right-1 grid size-4 place-items-center rounded-full bg-accent text-accent-ink">
-            <Check size={10} strokeWidth={3.4} />
-          </span>
-        ) : null}
-      </span>
-      <span className="mt-1 block truncate px-0.5 text-[13px] text-muted">{item.label}</span>
-    </button>
+    </div>
   );
 }
 
@@ -146,6 +264,7 @@ export function SettingsDialog({
   onClose,
   theme,
   onTheme,
+  onPreviewTheme,
   wallpaper,
   onWallpaper,
   notify,
@@ -177,6 +296,12 @@ export function SettingsDialog({
     setDraftTheme(theme);
     setDraftWallpaper(wallpaper);
   }, [open, theme, wallpaper]);
+
+  // Leaving settings drops any theme preview that was not saved.
+  useEffect(() => {
+    if (!open) return;
+    return () => onPreviewTheme(null);
+  }, [open, onPreviewTheme]);
 
   const lookDirty = draftTheme !== theme || draftWallpaper !== wallpaper;
 
@@ -565,9 +690,14 @@ export function SettingsDialog({
                   <Palette size={14} strokeWidth={2} aria-hidden />
                 </span>
                 <h3 className="text-[14px] font-semibold text-text">Theme</h3>
+                {draftTheme !== theme ? (
+                  <span className="ml-auto rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-medium text-accent">
+                    Preview
+                  </span>
+                ) : null}
               </div>
               <p className="mt-0.5 text-[13px] text-muted">
-                Colours for every screen. Pick one, then tap Save below the background.
+                Tap a theme to preview it. Tap Save below the background to keep it.
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {THEMES.map((item) => (
@@ -575,7 +705,10 @@ export function SettingsDialog({
                     key={item.id}
                     type="button"
                     aria-pressed={draftTheme === item.id}
-                    onClick={() => setDraftTheme(item.id)}
+                    onClick={() => {
+                      setDraftTheme(item.id);
+                      onPreviewTheme(item.id);
+                    }}
                     className={cn(
                       'jelly rounded-[18px] p-0.5',
                       draftTheme === item.id
@@ -600,24 +733,14 @@ export function SettingsDialog({
             <section className={card}>
               <h3 className="text-[14px] font-semibold text-text">Chat background</h3>
               <p className="mt-0.5 text-[13px] text-muted">
-                Shown behind messages in every room. Plain, gradients, patterns and textures. Pick
-                one, then tap Save below.
+                Shown behind messages in every room. Open the list and pick a plain colour, gradient,
+                pattern or texture. Tap Save below to keep it.
               </p>
-              {GROUPS.map((group) => (
-                <div key={group} className="mt-3">
-                  <h4 className="text-[13px] text-muted">{group}</h4>
-                  <div className="mt-1.5 grid grid-cols-3 gap-2">
-                    {WALLPAPERS.filter((item) => item.group === group).map((item) => (
-                      <WallpaperTile
-                        key={item.id}
-                        item={item}
-                        active={draftWallpaper === item.id}
-                        onPick={() => setDraftWallpaper(item.id)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
+              <BackgroundDropdown
+                value={draftWallpaper}
+                onChange={setDraftWallpaper}
+                theme={draftTheme}
+              />
             </section>
 
             {/* ── Save theme and background ───────────────────────── */}
@@ -627,7 +750,7 @@ export function SettingsDialog({
                   <h3 className="text-[14px] font-semibold text-text">Save theme and background</h3>
                   <p className="mt-0.5 text-[13px] text-muted">
                     {lookDirty
-                      ? 'You picked a new look. Tap Save to use it.'
+                      ? 'Preview only. Tap Save to keep this theme and background.'
                       : 'Your theme and background are saved.'}
                   </p>
                 </div>
