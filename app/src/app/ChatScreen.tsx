@@ -281,7 +281,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
       <div
         className={cn(
           'elev-2 theme-grad hidden shrink-0 overflow-hidden rounded-[26px] border border-line transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
-          listCollapsed ? 'w-[76px]' : 'w-[352px]',
+          listCollapsed ? 'w-[84px]' : 'w-[360px]',
         )}
       >
         <ChatList
