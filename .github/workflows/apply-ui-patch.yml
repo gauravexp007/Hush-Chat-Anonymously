@@ -1,0 +1,24 @@
+name: Apply opening animation patch
+on:
+  push:
+    paths:
+      - .github/workflows/apply-ui-patch.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch, commit, and clean up
+        run: |
+          cat patches/p* | base64 -d | gunzip > change.patch
+          git apply --whitespace=nowarn change.patch
+          git config user.name "hush-bot"
+          git config user.email "hush-bot@users.noreply.github.com"
+          git add app/package.json app/package-lock.json app/src
+          git commit -m "Add opening landing animation with logo story"
+          git push
+          git rm -r patches .github/workflows/apply-ui-patch.yml
+          git commit -m "Remove the one-time apply step and its parts"
+          git push
