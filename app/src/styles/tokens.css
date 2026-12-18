@@ -1046,7 +1046,7 @@ body {
   background: transparent;
 }
 
-/* ── Opening story: lavender wall, logo face, shine bar, cursive word ── */
+/* ── Opening story: lavender wall, logo, shine bar, cursive word ── */
 .intro-veil {
   background-image:
     radial-gradient(circle at 26% 16%, rgb(255 255 255 / 0.62), transparent 36%),
@@ -1062,98 +1062,26 @@ body {
     transform: translate(-50%, -50%) scale(1);
   }
 }
-.intro-bubble {
-  transform-box: fill-box;
+.intro-logo {
   transform-origin: center;
-  animation: intro-bubble 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s both;
+  animation: intro-logo 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s both;
 }
-@keyframes intro-bubble {
+@keyframes intro-logo {
   0% {
     opacity: 0;
-    transform: translateY(16px) scale(0.3) rotate(-10deg);
+    transform: scale(0.35) rotate(-10deg);
   }
   55% {
     opacity: 1;
-    transform: translateY(-5px) scale(1.1) rotate(3deg);
+    transform: scale(1.1) rotate(3deg);
   }
   78% {
     opacity: 1;
-    transform: translateY(0) scale(0.96) rotate(-1deg);
+    transform: scale(0.96) rotate(-1deg);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-}
-.intro-mask-group {
-  transform-box: fill-box;
-  transform-origin: center;
-  filter: drop-shadow(0 6px 8px rgb(72 48 150 / 0.34));
-  animation: intro-mask 1s cubic-bezier(0.34, 1.6, 0.64, 1) 1.62s both;
-}
-@keyframes intro-mask {
-  0% {
-    opacity: 0;
-    transform: translateY(-30px) scale(0.5) rotate(-12deg);
-  }
-  52% {
-    opacity: 1;
-    transform: translateY(3px) scale(1.12) rotate(4deg);
-  }
-  72% {
-    opacity: 1;
-    transform: translateY(-2px) scale(0.95) rotate(-1.5deg);
-  }
-  88% {
-    opacity: 1;
-    transform: translateY(0) scale(1.04) rotate(0.5deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-}
-.intro-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: intro-eyes 0.55s cubic-bezier(0.34, 1.7, 0.64, 1) 2.15s both;
-}
-@keyframes intro-eyes {
-  0% {
-    opacity: 0;
-    transform: scale(0.35);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.intro-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: intro-blink 3.6s ease-in-out 3.05s both;
-}
-.intro-eye-right {
-  animation-delay: 3.11s;
-}
-@keyframes intro-blink {
-  0%,
-  88%,
-  100% {
-    transform: scaleY(1);
-  }
-  93% {
-    transform: scaleY(0.08);
-  }
-}
-.intro-smile {
-  stroke-dasharray: 34;
-  stroke-dashoffset: 34;
-  animation: intro-draw 0.5s ease-out 2.6s forwards;
-}
-@keyframes intro-draw {
-  to {
-    stroke-dashoffset: 0;
+    transform: scale(1) rotate(0deg);
   }
 }
 .intro-shine {
@@ -1199,7 +1127,7 @@ body {
   display: inline-block;
   font-family: "Great Vibes", cursive;
   font-weight: 400;
-  font-size: clamp(5.6rem, 22vw, 10.6rem);
+  font-size: clamp(4.4rem, min(22vw, 17vh), 10rem);
   line-height: 0.95;
   padding: 0 0.14em 0.16em;
   background-image: linear-gradient(160deg, #ffffff 0%, #f0e8ff 35%, #c5adfa 72%, #9a7be9 100%);
