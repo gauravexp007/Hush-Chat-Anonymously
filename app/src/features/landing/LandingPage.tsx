@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AuthScreen } from '../auth/AuthScreen';
-import { HushMark } from '../../components/Brand';
 
 const FLOW = [0.65, 0, 0.35, 1] as const;
 const VEIL_EASE = [0.76, 0, 0.24, 1] as const;
@@ -98,7 +97,23 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                 className="relative z-30 shrink-0"
                 style={{ width: TILE_SIZE, height: TILE_SIZE }}
               >
-                <HushMark className="intro-logo relative z-10 size-full" glow />
+                <span className="intro-logo relative z-10 block size-full">
+                  <img
+                    src="/logo-base.webp"
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="size-full select-none object-contain drop-shadow-[0_18px_44px_rgb(196_174_247/0.5)]"
+                  />
+                  {/* The goggles bounce on their own, on top of the same logo. */}
+                  <img
+                    src="/logo-goggles.webp"
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="intro-goggles absolute inset-0 size-full select-none object-contain"
+                  />
+                </span>
 
                 {/* The shining bar that sweeps across the logo */}
                 <div
@@ -123,29 +138,56 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
               </div>
             </div>
 
-            {/* The lavender wall. It starts full screen and shrinks into the tile. */}
+            {/* The lavender wall. It starts full screen and shrinks into the tile.
+                A soft blurred twin trails behind it, so the edges stay blurry as it moves. */}
             {box ? (
-              <motion.div
-                aria-hidden
-                className="intro-veil pointer-events-none fixed left-0 top-0 z-20"
-                initial={{
-                  x: 0,
-                  y: 0,
-                  width: box.vw,
-                  height: box.vh,
-                  borderRadius: 0,
-                  boxShadow: '0 0 0 0 rgba(154,124,245,0)',
-                }}
-                animate={{
-                  x: box.x,
-                  y: box.y,
-                  width: box.w,
-                  height: box.h,
-                  borderRadius: box.w * 0.25,
-                  boxShadow: '0 30px 84px -22px rgba(154,124,245,0.62)',
-                }}
-                transition={{ duration: 1.05, delay: 0.5, ease: VEIL_EASE }}
-              />
+              <>
+                <motion.div
+                  aria-hidden
+                  className="intro-veil pointer-events-none fixed left-0 top-0 z-10"
+                  initial={{
+                    x: -18,
+                    y: -18,
+                    width: box.vw + 36,
+                    height: box.vh + 36,
+                    borderRadius: 56,
+                    opacity: 0.85,
+                  }}
+                  animate={{
+                    x: box.x - 18,
+                    y: box.y - 18,
+                    width: box.w + 36,
+                    height: box.h + 36,
+                    borderRadius: box.w * 0.36 + 18,
+                    opacity: 0.85,
+                  }}
+                  transition={{ duration: 1.05, delay: 0.5, ease: VEIL_EASE }}
+                  style={{ filter: 'blur(34px)' }}
+                />
+                <motion.div
+                  aria-hidden
+                  className="intro-veil pointer-events-none fixed left-0 top-0 z-20"
+                  initial={{
+                    x: 0,
+                    y: 0,
+                    width: box.vw,
+                    height: box.vh,
+                    borderRadius: 56,
+                    filter: 'blur(0px)',
+                    boxShadow: '0 0 0 0 rgba(154,124,245,0)',
+                  }}
+                  animate={{
+                    x: box.x,
+                    y: box.y,
+                    width: box.w,
+                    height: box.h,
+                    borderRadius: [56, box.w * 0.55, box.w * 0.36],
+                    filter: ['blur(0px)', 'blur(9px)', 'blur(0px)'],
+                    boxShadow: '0 30px 84px -22px rgba(154,124,245,0.62)',
+                  }}
+                  transition={{ duration: 1.05, delay: 0.5, ease: VEIL_EASE, times: [0, 0.55, 1] }}
+                />
+              </>
             ) : null}
 
             <motion.button

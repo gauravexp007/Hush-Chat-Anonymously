@@ -1084,6 +1084,29 @@ body {
     transform: scale(1) rotate(0deg);
   }
 }
+.intro-goggles {
+  transform-origin: 50% 42%;
+  animation: intro-goggles 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s infinite both;
+}
+@keyframes intro-goggles {
+  0%,
+  52%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  61% {
+    transform: translateY(-8px) scale(1.02, 1.05);
+  }
+  71% {
+    transform: translateY(1px) scale(1.025, 0.965);
+  }
+  81% {
+    transform: translateY(-2px) scale(1.005, 1.01);
+  }
+  90% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
 .intro-shine {
   position: absolute;
   left: 0;
