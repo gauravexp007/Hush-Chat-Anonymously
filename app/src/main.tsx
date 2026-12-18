@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/lexend';
+import '@fontsource/great-vibes';
 import './styles/tokens.css';
 import { App } from './app/App';
 import { startAnalytics } from './lib/firebase';
