@@ -21,7 +21,7 @@ from ..db import get_db
 from .. import cloud
 from ..firebase_auth import verify_id_token
 from ..mail import mail_ready, send_code_mail, send_reset_mail
-from ..models import Membership, ResetToken, Room, SignupCode, User
+from ..models import DeviceToken, Membership, ResetToken, Room, SignupCode, User
 from ..realtime import hub
 from ..security import (
     current_user,
@@ -54,6 +54,7 @@ def make_mask() -> str:
 MAIL = TypeAdapter(EmailStr)
 PHONE_NOISE = re.compile(r"[\s\-().]")
 CODE_TTL = 600  # ten minutes
+DEVICE_TTL = 60 * 60 * 24 * 90  # ninety days for one-click sign in
 MAX_TRIES = 5
 # A Google account has no password of its own. Login asks for Google instead.
 GOOGLE_ONLY = "google"
@@ -75,6 +76,29 @@ def read_contact(raw: str) -> tuple[str, str]:
 
 def make_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def device_hash(raw: str) -> str:
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+async def issue_device_token(db: AsyncSession, user: User) -> str:
+    """Make a long-lived key for this browser. Only its hash is kept."""
+    raw = secrets.token_urlsafe(32)
+    now = int(time.time())
+    await db.execute(
+        delete(DeviceToken).where(DeviceToken.user_id == user.id, DeviceToken.expires_at < now)
+    )
+    db.add(
+        DeviceToken(
+            user_id=user.id,
+            token_hash=device_hash(raw),
+            token_version=user.token_version,
+            expires_at=now + DEVICE_TTL,
+        )
+    )
+    await db.commit()
+    return raw
 
 
 def code_hash(contact: str, code: str) -> str:
@@ -154,6 +178,10 @@ class ForgotIn(BaseModel):
 class ResetIn(BaseModel):
     token: str
     password: str = Field(min_length=8, max_length=128)
+
+
+class OneTapIn(BaseModel):
+    deviceToken: str = Field(min_length=20, max_length=200)
 
 
 class StyleIn(BaseModel):
@@ -289,7 +317,13 @@ async def signup_verify(
     await db.commit()
     mirror_user(user)
     limiter.reset(f"verify:{request.client.host}")
-    return {"token": create_token(user), "user": user_out(user), "rooms": await rooms_for_user(db, user.id)}
+    device = await issue_device_token(db, user)
+    return {
+        "token": create_token(user),
+        "user": user_out(user),
+        "rooms": await rooms_for_user(db, user.id),
+        "deviceToken": device,
+    }
 
 
 @router.post("/google")
@@ -315,10 +349,12 @@ async def google_sign_in(
     ).scalar_one_or_none()
     if user:
         limiter.reset(f"google:{request.client.host}")
+        device = await issue_device_token(db, user)
         return {
             "token": create_token(user),
             "user": user_out(user),
             "rooms": await rooms_for_user(db, user.id),
+            "deviceToken": device,
         }
 
     if not body.username:
@@ -355,10 +391,12 @@ async def google_sign_in(
     await db.commit()
     mirror_user(user)
     limiter.reset(f"google:{request.client.host}")
+    device = await issue_device_token(db, user)
     return {
         "token": create_token(user),
         "user": user_out(user),
         "rooms": await rooms_for_user(db, user.id),
+        "deviceToken": device,
     }
 
 
@@ -384,15 +422,65 @@ async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_
         await db.commit()
         mirror_user(user)
         limiter.reset(key)
+        device = await issue_device_token(db, user)
         return {
             "token": create_token(user),
             "user": user_out(user),
             "rooms": await rooms_for_user(db, user.id),
+            "deviceToken": device,
         }
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong username or password.")
     limiter.reset(key)
-    return {"token": create_token(user), "user": user_out(user), "rooms": await rooms_for_user(db, user.id)}
+    device = await issue_device_token(db, user)
+    return {
+        "token": create_token(user),
+        "user": user_out(user),
+        "rooms": await rooms_for_user(db, user.id),
+        "deviceToken": device,
+    }
+
+
+@router.post("/one-tap")
+async def one_tap(body: OneTapIn, request: Request, db: AsyncSession = Depends(get_db)) -> dict:
+    """Sign in with the key this browser kept from the last visit."""
+    if not limiter.allow(f"onetap:{request.client.host}", 30, 600):
+        raise HTTPException(status_code=429, detail="Too many tries. Wait a few minutes.")
+    row = (
+        await db.execute(
+            select(DeviceToken).where(DeviceToken.token_hash == device_hash(body.deviceToken))
+        )
+    ).scalar_one_or_none()
+    now = int(time.time())
+    user = await db.get(User, row.user_id) if row else None
+    if not row or not user or row.expires_at < now or row.token_version != user.token_version:
+        if row:
+            await db.delete(row)
+            await db.commit()
+        raise HTTPException(
+            status_code=401, detail="The saved sign-in ended. Type your password once."
+        )
+    # Swap the key for a fresh one on every use.
+    await db.delete(row)
+    await db.commit()
+    device = await issue_device_token(db, user)
+    limiter.reset(f"onetap:{request.client.host}")
+    return {
+        "token": create_token(user),
+        "user": user_out(user),
+        "rooms": await rooms_for_user(db, user.id),
+        "deviceToken": device,
+    }
+
+
+@router.post("/one-tap/forget")
+async def forget_one_tap(body: OneTapIn, db: AsyncSession = Depends(get_db)) -> dict:
+    """Drop the key for this browser, so one tap stops working here."""
+    await db.execute(
+        delete(DeviceToken).where(DeviceToken.token_hash == device_hash(body.deviceToken))
+    )
+    await db.commit()
+    return {"ok": True}
 
 
 @router.get("/me")
@@ -443,7 +531,8 @@ async def change_password(
     user.token_version += 1
     await db.commit()
     mirror_user(user)
-    return {"token": create_token(user)}
+    device = await issue_device_token(db, user)
+    return {"token": create_token(user), "deviceToken": device}
 
 
 @router.post("/forgot")
@@ -503,4 +592,5 @@ async def reset(body: ResetIn, db: AsyncSession = Depends(get_db)) -> dict:
     row.used = True
     await db.commit()
     mirror_user(user)
-    return {"token": create_token(user), "user": user_out(user)}
+    device = await issue_device_token(db, user)
+    return {"token": create_token(user), "user": user_out(user), "deviceToken": device}

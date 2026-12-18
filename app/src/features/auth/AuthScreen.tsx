@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
 import { useSession } from '../../lib/session';
+import { clearRemembered, getRemembered, type Remembered } from '../../lib/remember';
 import { GoogleError, googleIdToken } from '../../lib/google';
 import { HushMark, HushWord } from '../../components/Brand';
 import { cn } from '../../lib/cn';
@@ -142,12 +143,15 @@ export function AuthScreen({
   onDone?: () => void;
   enter?: boolean;
 }) {
-  const { signIn, signUpStart, signUpVerify, signInGoogle, adopt } = useSession();
+  const { signIn, signInOneTap, forgetOneTap, signUpStart, signUpVerify, signInGoogle, adopt } =
+    useSession();
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>(resetToken ? 'reset' : initialMode);
+  const [saved, setSaved] = useState<Remembered | null>(() => getRemembered());
+  const [oneTapBusy, setOneTapBusy] = useState(false);
   const [googleToken, setGoogleToken] = useState('');
   const [googleEmail, setGoogleEmail] = useState('');
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState(() => getRemembered()?.username ?? '');
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
   const [ticket, setTicket] = useState<{
@@ -253,7 +257,7 @@ export function AuthScreen({
         setMail({ mailSent: Boolean(res.mailSent), devLink: res.devLink });
       } else if (mode === 'reset' && resetToken) {
         const res = await api.reset({ token: resetToken, password });
-        adopt(res.token, res.user);
+        adopt(res.token, res.user, res.deviceToken);
         history.replaceState({}, '', location.pathname);
         onDone?.();
       }
@@ -285,11 +289,37 @@ export function AuthScreen({
     }
   }
 
+  async function useOneTap() {
+    setError('');
+    setOneTapBusy(true);
+    try {
+      await signInOneTap();
+      onDone?.();
+    } catch (caught) {
+      // Only a dead key is dropped. A sleeping server keeps the saved account.
+      if (caught instanceof ApiError && caught.status === 401) {
+        clearRemembered();
+        setSaved(null);
+      }
+      setError(errorText(caught));
+    } finally {
+      setOneTapBusy(false);
+    }
+  }
+
+  async function useAnother() {
+    setError('');
+    await forgetOneTap();
+    setSaved(null);
+    setUsername('');
+    setPassword('');
+  }
+
   async function useDemo() {
     setBusy(true);
     setError('');
     try {
-      await signIn(DEMO_LOGIN.username, DEMO_LOGIN.password);
+      await signIn(DEMO_LOGIN.username, DEMO_LOGIN.password, false);
       onDone?.();
     } catch (caught) {
       setError(errorText(caught));
@@ -437,8 +467,43 @@ export function AuthScreen({
               </div>
             ) : (
               <>
+                {mode === 'signin' && saved ? (
+                  <div className="mt-7 rounded-2xl border border-line bg-surface p-4">
+                    <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
+                      One-click sign in
+                    </p>
+                    <p className="mt-1.5 text-[16px] leading-snug text-text">
+                      You used <span className="font-semibold">{saved.username}</span> on this
+                      browser. One tap takes you back in.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={useOneTap}
+                      disabled={oneTapBusy || busy}
+                      className="press accent-grad mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[16px] font-semibold text-accent-ink disabled:opacity-50"
+                    >
+                      {oneTapBusy ? (
+                        <Loader2 size={17} strokeWidth={2.2} className="animate-spin" />
+                      ) : (
+                        <>
+                          Continue as {saved.username}
+                          <ArrowRight size={16} strokeWidth={2.2} />
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={useAnother}
+                      disabled={oneTapBusy}
+                      className="mt-2.5 text-[14px] text-muted underline-offset-4 transition-colors duration-150 hover:text-text hover:underline disabled:opacity-50"
+                    >
+                      Use another account
+                    </button>
+                  </div>
+                ) : null}
+
                 {mode === 'signin' || mode === 'signup' ? (
-                  <div className="mt-7">
+                  <div className={saved && mode === 'signin' ? 'mt-4' : 'mt-7'}>
                     <button
                       type="button"
                       onClick={useGoogle}

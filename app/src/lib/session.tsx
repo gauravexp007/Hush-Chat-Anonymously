@@ -7,14 +7,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { api, getToken, setToken } from './api';
+import { api, getToken, setToken } from './api'
+import { clearRemembered, getRemembered, rememberAccount } from './remember';
 import { socket } from './realtime';
 import type { SessionUser } from './types';
 
 interface SessionValue {
   user: SessionUser | null;
   ready: boolean;
-  signIn: (username: string, password: string) => Promise<void>;
+  signIn: (username: string, password: string, remember?: boolean) => Promise<void>;
+  signInOneTap: () => Promise<void>;
+  forgetOneTap: () => Promise<void>;
   signUpStart: (input: {
     contact: string;
     username: string;
@@ -26,7 +29,7 @@ interface SessionValue {
     username?: string,
     password?: string,
   ) => Promise<{ needsUsername: true; email: string } | null>;
-  adopt: (token: string, user: SessionUser) => void;
+  adopt: (token: string, user: SessionUser, deviceToken?: string) => void;
   signOut: () => void;
   updateUser: (patch: Partial<SessionUser>) => void;
   accessToken: string;
@@ -67,8 +70,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => socket.disconnect();
   }, [user]);
 
-  const signIn = useCallback(async (username: string, password: string) => {
+  const signIn = useCallback(async (username: string, password: string, remember = true) => {
     const res = await api.login({ username, password });
+    if (remember) rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
     setUser(res.user);
   }, []);
@@ -81,6 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signUpVerify = useCallback(async (contact: string, code: string) => {
     const res = await api.signupVerify({ contact, code });
+    rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
     setUser(res.user);
   }, []);
@@ -88,12 +93,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signInGoogle = useCallback(async (idToken: string, username?: string, password?: string) => {
     const res = await api.google({ idToken, username, password });
     if ('needsUsername' in res) return res;
+    rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
     setUser(res.user);
     return null;
   }, []);
 
-  const adopt = useCallback((token: string, next: SessionUser) => {
+  const signInOneTap = useCallback(async () => {
+    const saved = getRemembered();
+    if (!saved) throw new Error('No saved account');
+    const res = await api.oneTap(saved.token);
+    rememberAccount(res.user.username, res.deviceToken);
+    setToken(res.token);
+    setUser(res.user);
+  }, []);
+
+  const forgetOneTap = useCallback(async () => {
+    const saved = getRemembered();
+    clearRemembered();
+    if (saved) {
+      await api.forgetOneTap(saved.token).catch(() => undefined);
+    }
+  }, []);
+
+  const adopt = useCallback((token: string, next: SessionUser, deviceToken?: string) => {
+    rememberAccount(next.username, deviceToken);
     setToken(token);
     setUser(next);
   }, []);
@@ -115,13 +139,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       signUpStart,
       signUpVerify,
-      signInGoogle,
-      adopt,
-      signOut,
-      updateUser,
-      accessToken: getToken(),
+            signInOneTap, forgetOneTap, signInGoogle, adopt, signOut, updateUser, accessToken: getToken(),
     }),
-    [user, ready, signIn, signUpStart, signUpVerify, signInGoogle, adopt, signOut, updateUser],
+    [user, ready, signIn, signUpStart, signUpVerify, signInGoogle, signInOneTap, forgetOneTap, adopt, signOut, updateUser],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

@@ -156,6 +156,19 @@ class ResetToken(Base):
     used: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class DeviceToken(Base):
+    """A long-lived key kept in one browser, so one tap signs the person back in."""
+
+    __tablename__ = "device_tokens"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[int] = mapped_column(Integer, default=now_ms)
+
+
 class Upload(Base):
     __tablename__ = "uploads"
 

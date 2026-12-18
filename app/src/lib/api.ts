@@ -109,6 +109,7 @@ export function warmServer() {
 }
 
 export interface AuthResponse {
+  deviceToken?: string;
   token: string;
   user: SessionUser;
   rooms?: Room[];
@@ -134,6 +135,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  oneTap: (deviceToken: string) =>
+    request<AuthResponse>('/api/auth/one-tap', {
+      method: 'POST',
+      body: JSON.stringify({ deviceToken }),
+    }),
+  forgetOneTap: (deviceToken: string) =>
+    request<{ ok: boolean }>('/api/auth/one-tap/forget', {
+      method: 'POST',
+      body: JSON.stringify({ deviceToken }),
+    }),
   login: (body: { username: string; password: string }) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request<{ user: SessionUser }>('/api/auth/me'),
@@ -146,7 +157,7 @@ export const api = {
   }) =>
     request<{ user: SessionUser }>('/api/auth/me', { method: 'PATCH', body: JSON.stringify(body) }),
   changePassword: (body: { current: string; next: string }) =>
-    request<{ token: string }>('/api/auth/password', {
+    request<{ token: string; deviceToken?: string }>('/api/auth/password', {
       method: 'POST',
       body: JSON.stringify(body),
     }),

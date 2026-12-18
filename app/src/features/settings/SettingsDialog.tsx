@@ -151,7 +151,7 @@ export function SettingsDialog({
   notify,
   onRoomsChanged,
 }: Props) {
-  const { user, signOut, updateUser } = useSession();
+  const { user, signOut, forgetOneTap, updateUser } = useSession();
   const [prefs, setPrefs] = usePrefs();
   const [blocked, setBlocked] = useState<Array<{ id: string; mask: string; color: string }>>([]);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -282,6 +282,12 @@ export function SettingsDialog({
     try {
       const res = await api.changePassword({ current, next });
       localStorage.setItem('alibi-token', res.token);
+      if (user && res.deviceToken) {
+        localStorage.setItem(
+          'hush-remember',
+          JSON.stringify({ username: user.username, token: res.deviceToken }),
+        );
+      }
       setCurrent('');
       setNext('');
       setPasswordOpen(false);
@@ -304,6 +310,7 @@ export function SettingsDialog({
       await api.wipe();
       notify('Everything is gone. You are signed out.');
       onRoomsChanged?.();
+      await forgetOneTap();
       signOut();
     } catch {
       notify('The wipe did not finish. Try again.');
