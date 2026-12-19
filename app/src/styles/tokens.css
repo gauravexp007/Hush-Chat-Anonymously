@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
 /* ── Scale tokens: one radius scale, one spacing base (4px) ─────────────── */
+/* Runethia: the lettering of the hush brand name. */
+@font-face {
+  font-family: "Runethia";
+  src: url("/fonts/runethia.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
+  --font-brand: "Runethia", "Great Vibes", cursive;
+  --font-script: "Great Vibes", "Runethia", cursive;
   --font-display: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-luxe: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
@@ -933,10 +944,12 @@ body {
   letter-spacing: 0.015em;
   font-variant-ligatures: common-ligatures;
 }
+/* The brand name uses Runethia everywhere it appears. */
 .luxe-word {
-  font-family: var(--font-luxe);
-  font-weight: 300;
-  letter-spacing: 0.02em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: lowercase;
 }
 /* The sheen sits on each letter, so the letters can still move and blur. */
 .luxe-letter {
@@ -1146,76 +1159,29 @@ body {
   position: relative;
   filter: drop-shadow(0 12px 36px rgb(170 142 250 / 0.5));
 }
+/* Two h letters meet in the middle, then the word opens into "hush". */
 .intro-script {
-  display: inline-block;
-  font-family: "Great Vibes", cursive;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-brand);
   font-weight: 400;
   font-size: clamp(4.4rem, min(22vw, 17vh), 10rem);
-  line-height: 0.95;
-  padding: 0 0.14em 0.16em;
+  line-height: 1.02;
+  padding: 0 0.1em 0.14em;
+}
+.intro-glyph {
+  display: inline-block;
   background-image: linear-gradient(160deg, #ffffff 0%, #f0e8ff 35%, #c5adfa 72%, #9a7be9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  clip-path: inset(-15% 100% -15% -22%);
-  animation: intro-write 1.65s cubic-bezier(0.6, 0.04, 0.3, 1) 3.5s both;
 }
-@keyframes intro-write {
-  0% {
-    clip-path: inset(-15% 100% -15% -22%);
-    opacity: 0;
-  }
-  3% {
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(-15% -8% -15% -22%);
-    opacity: 1;
-  }
-}
-.intro-pen {
-  position: absolute;
-  left: 8%;
-  top: 54%;
-  z-index: 2;
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: radial-gradient(circle, #ffffff 0%, #efe6ff 42%, rgb(239 230 255 / 0) 72%);
-  box-shadow: 0 0 18px 5px rgb(239 230 255 / 0.85);
-  opacity: 0;
-  animation: intro-pen 1.65s cubic-bezier(0.6, 0.04, 0.3, 1) 3.5s both;
-}
-@keyframes intro-pen {
-  0% {
-    left: 8%;
-    top: 55%;
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  8% {
-    opacity: 0.95;
-    transform: scale(1);
-  }
-  42% {
-    top: 36%;
-  }
-  72% {
-    top: 62%;
-  }
-  92% {
-    opacity: 0.9;
-  }
-  100% {
-    left: 88%;
-    top: 48%;
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-/* The line types itself, one letter at a time, while "hush" is written. */
+/* The line types itself, one letter at a time, in a script close to Runethia. */
 .intro-desc {
   min-height: 3.2em;
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 .intro-char {
   opacity: 0;

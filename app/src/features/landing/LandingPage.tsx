@@ -218,13 +218,12 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
               {/* The word and description grow below the centered logo. */}
               <div className="pointer-events-none absolute left-1/2 top-full flex w-[min(92vw,780px)] -translate-x-1/2 flex-col items-center pt-2 text-center sm:pt-4">
                 <div className="intro-word relative leading-none">
-                  <span className="intro-script">hush</span>
-                  <span aria-hidden className="intro-pen" />
+                  <IntroWord reduced={reduced} />
                 </div>
 
                 <p
                   ref={descRef}
-                  className="intro-desc relative mt-1 max-w-[37ch] text-[17px] leading-relaxed text-[#d8d0ee] sm:mt-2 sm:text-[18.5px]"
+                  className="intro-desc relative mt-1 max-w-[32ch] text-[26px] leading-[1.5] text-[#e6dffa] sm:mt-2 sm:text-[29px]"
                 >
                   <span className="sr-only">{DESC}</span>
                   <span aria-hidden>
@@ -308,5 +307,88 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
         ) : null}
       </AnimatePresence>
     </>
+  );
+}
+
+const WORD = ['h', 'u', 's', 'h'];
+/** Fall back if the word cannot be measured. */
+const MEET_FALLBACK = [42, 14, -14, -42];
+
+/**
+ * The brand name builds itself. The two h letters fade in far apart, come
+ * close and sit on top of each other in the middle, then open out to the
+ * sides while the u and the s fade in between them.
+ */
+function IntroWord({ reduced }: { reduced: boolean }) {
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const [meet, setMeet] = useState<number[] | null>(null);
+
+  /* Measure where each letter sits, so the two h letters meet in the middle. */
+  useLayoutEffect(() => {
+    const el = wordRef.current;
+    if (!el) return;
+    const measure = () => {
+      const word = el.getBoundingClientRect();
+      const mid = word.left + word.width / 2;
+      const glyphs = Array.from(el.querySelectorAll<HTMLElement>('.intro-glyph'));
+      if (glyphs.length !== WORD.length || !word.width) return;
+      setMeet(
+        glyphs.map((glyph) => {
+          const rect = glyph.getBoundingClientRect();
+          return mid - (rect.left + rect.width / 2);
+        }),
+      );
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  const ready = !reduced && meet !== null;
+
+  return (
+    <span ref={wordRef} className="intro-script" aria-label="hush">
+      {WORD.map((letter, index) => {
+        const isH = index === 0 || index === WORD.length - 1;
+        const centre = (meet ?? MEET_FALLBACK)[index];
+        return (
+          <motion.span
+            key={`${letter}-${index}`}
+            aria-hidden
+            className="intro-glyph"
+            initial={ready ? { x: centre * 2.4, opacity: 0 } : false}
+            animate={
+              ready
+                ? isH
+                  ? {
+                      x: [centre * 2.4, centre, centre, 0],
+                      opacity: [0, 1, 1, 1],
+                    }
+                  : { x: 0, opacity: [0, 0, 0, 1] }
+                : { x: 0, opacity: 1 }
+            }
+            transition={
+              ready
+                ? isH
+                  ? {
+                      duration: 1.85,
+                      times: [0, 0.34, 0.6, 1],
+                      ease: [0.55, 0, 0.28, 1],
+                      delay: 1.35,
+                    }
+                  : {
+                      duration: 1.05,
+                      times: [0, 0.45, 0.8, 1],
+                      ease: [0.4, 0, 0.2, 1],
+                      delay: 2.25,
+                    }
+                : { duration: 0.3 }
+            }
+          >
+            {letter}
+          </motion.span>
+        );
+      })}
+    </span>
   );
 }
