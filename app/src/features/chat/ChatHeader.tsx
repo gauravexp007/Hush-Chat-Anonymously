@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Check, Copy, Ellipsis, LogOut, QrCode, Search, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Ellipsis, LogOut, Pencil, QrCode, Search, Users, X } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { IconButton } from '../../components/ui/IconButton';
 import { Modal } from '../../components/ui/Modal';
 import { RoomInvite } from '../rooms/RoomInvite';
+import { copyText } from '../../lib/copy';
 import type { Person, Room } from '../../lib/types';
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   matchCount: number;
   onLeave: () => void;
   onOpenPeople: () => void;
+  /** Opens the drawing pad. Phones reach it from this menu. */
+  onDraw?: () => void;
   notify: (text: string) => void;
 }
 
@@ -30,6 +33,7 @@ export function ChatHeader({
   matchCount,
   onLeave,
   onOpenPeople,
+  onDraw,
   notify,
 }: Props) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -70,11 +74,11 @@ export function ChatHeader({
       notify('Clubs are public. Share the name instead.');
       return;
     }
-    try {
-      await navigator.clipboard.writeText(room.code);
+    const ok = await copyText(room.code);
+    if (ok) {
       setCopied(true);
       notify('Room code copied.');
-    } catch {
+    } else {
       notify(`Your code is ${room.code}. Copy it by hand.`);
     }
   }
@@ -112,7 +116,7 @@ export function ChatHeader({
               <button
                 type="button"
                 onClick={copyCode}
-                className="group/code jelly -mx-1 flex shrink-0 items-center gap-1 rounded-xs px-1 py-0.5 font-mono tracking-wider text-muted hover:bg-surface2 hover:text-text"
+                className={`group/code jelly -mx-1 flex shrink-0 items-center gap-1 rounded-xs px-1 py-0.5 font-mono tracking-wider text-muted hover:bg-surface2 hover:text-text ${copied ? 'copy-burst text-text' : ''}`}
                 aria-label={`Copy room code ${room.code}`}
               >
                 {room.code}
@@ -207,6 +211,19 @@ export function ChatHeader({
                 className="elev-3 absolute right-0 top-full z-30 mt-1 w-52 rounded-md border border-line bg-surface p-1"
                 onClick={(event) => event.stopPropagation()}
               >
+                {onDraw ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDraw();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2 sm:hidden"
+                  >
+                    <Pencil size={15} strokeWidth={1.9} className="text-muted" />
+                    Draw a picture
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {

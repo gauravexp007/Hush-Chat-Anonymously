@@ -215,7 +215,8 @@ export function ChatList({
           <div className="shrink-0 px-4 pb-2 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="display truncate rounded-full border border-line/70 bg-surface2/50 px-2.5 py-1 text-[16px] font-semibold leading-none tracking-tight">
+                {/* The brand name, in the same lettering as the landing page. */}
+                <span className="luxe-word truncate rounded-full border border-line/70 bg-surface2/50 px-3 pb-1.5 pt-0.5 text-[22px] leading-none">
                   hush
                 </span>
               </div>

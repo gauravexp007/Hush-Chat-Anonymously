@@ -19,6 +19,7 @@ import {
 import { IconButton } from '../../components/ui/IconButton';
 import { Avatar } from '../../components/ui/Avatar';
 import { api, ApiError } from '../../lib/api';
+import { copyText } from '../../lib/copy';
 import { useSession } from '../../lib/session';
 import { usePrefs } from '../../lib/prefs';
 import { THEMES } from '../../lib/themes';
@@ -339,12 +340,8 @@ export function SettingsDialog({
 
   async function copyMask() {
     if (!user) return;
-    try {
-      await navigator.clipboard.writeText(user.mask);
-      notify('Mask copied.');
-    } catch {
-      notify('Could not copy. Select the mask by hand.');
-    }
+    const ok = await copyText(user.mask);
+    notify(ok ? 'Mask copied.' : 'Could not copy. Select the mask by hand.');
   }
 
   async function saveUsername(event: React.FormEvent) {

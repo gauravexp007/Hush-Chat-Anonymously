@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowRight, Check, Copy, Link2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { copyText } from '../../lib/copy';
 import type { Room } from '../../lib/types';
+
+const cnCopy = (done: boolean) =>
+  `jelly flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium ${
+    done
+      ? 'copy-burst border-accent/70 bg-accent/10 text-text'
+      : 'border-line text-text hover:bg-surface'
+  }`;
 
 /** The invite link a QR code opens. The app reads ?join= and fills the code. */
 export function inviteLink(code: string) {
@@ -28,12 +36,9 @@ export function RoomInvite({
 
   async function copy(kind: 'code' | 'link') {
     const text = kind === 'code' ? room.code ?? '' : link;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(kind);
-    } catch {
-      setCopied('');
-    }
+    setCopied('');
+    const ok = await copyText(text);
+    if (ok) setCopied(kind);
   }
 
   if (!room.code) {
@@ -67,7 +72,7 @@ export function RoomInvite({
           <button
             type="button"
             onClick={() => void copy('code')}
-            className="jelly flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-medium text-text hover:bg-surface"
+            className={cnCopy(copied === 'code')}
           >
             <span
               key={copied === 'code' ? 'on' : 'off'}
@@ -84,7 +89,7 @@ export function RoomInvite({
           <button
             type="button"
             onClick={() => void copy('link')}
-            className="jelly flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-medium text-text hover:bg-surface"
+            className={cnCopy(copied === 'link')}
           >
             <span
               key={copied === 'link' ? 'on' : 'off'}
@@ -102,16 +107,19 @@ export function RoomInvite({
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <div className="qr-frame anim-qr-in rounded-md bg-white p-3 elev-2">
-          <QRCodeSVG
-            value={link}
-            size={164}
-            level="M"
-            marginSize={0}
-            bgColor="#ffffff"
-            fgColor="#0e1113"
-            title={`QR code for ${room.name}`}
-          />
+        {/* A white sheet lands, then the black cells form the code. */}
+        <div className="qr-sheet">
+          <div className="qr-ink">
+            <QRCodeSVG
+              value={link}
+              size={164}
+              level="M"
+              marginSize={0}
+              bgColor="#ffffff"
+              fgColor="#0e1113"
+              title={`QR code for ${room.name}`}
+            />
+          </div>
         </div>
         <p className="max-w-[36ch] text-center text-[13px] leading-snug text-muted">
           Anyone with this code can join. A picture from a phone camera opens the room.

@@ -129,48 +129,95 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
           >
             {/* The whole page sways a little, like a slow breath. */}
             <div className="intro-swing absolute inset-0">
-              {/* Clay pieces about quiet, anonymous talking. They land with the logo. */}
+              {/* Flat 2D art about hush, placed around the page at mixed sizes. */}
               <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-                <div className="intro-clay intro-clay-1" style={{ left: '7%', top: '20%' }}>
-                  <div className="clay intro-clay-tile" style={{ rotate: '-8deg' }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6.5L6 19.5V16H7a3 3 0 0 1-3-3z" />
-                      <circle cx="9" cy="10" r="0.9" fill="currentColor" stroke="none" />
-                      <circle cx="12.4" cy="10" r="0.9" fill="currentColor" stroke="none" />
-                      <circle cx="15.8" cy="10" r="0.9" fill="currentColor" stroke="none" />
-                    </svg>
-                  </div>
+                <div
+                  className="intro-art intro-art-1"
+                  style={{ left: '6%', top: '16%', width: 118, height: 118, rotate: '-8deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 50V28a12 12 0 0 1 24 0v22l-4-3.2-4 3.2-4-3.2-4 3.2-4-3.2z" />
+                    <circle cx="27" cy="29" r="1.7" fill="currentColor" stroke="none" />
+                    <circle cx="37" cy="29" r="1.7" fill="currentColor" stroke="none" />
+                    <path d="M29 37c1 1 5 1 6 0" />
+                  </svg>
                 </div>
 
-                <div className="intro-clay intro-clay-2" style={{ right: '7%', top: '26%' }}>
-                  <div className="clay intro-clay-tile" style={{ rotate: '7deg' }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="6" width="18" height="12" rx="3" />
-                      <path d="m4.5 8.5 7.5 4.7 7.5-4.7" />
-                      <path d="M4.5 19.5 19.5 4.5" strokeWidth="2.2" />
-                    </svg>
-                  </div>
+                <div
+                  className="intro-art intro-art-2"
+                  style={{ right: '7%', top: '15%', width: 92, height: 92, rotate: '7deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H31l-9 8v-8h-2a8 8 0 0 1-8-8z" />
+                    <circle cx="24" cy="27" r="1.9" fill="currentColor" stroke="none" />
+                    <circle cx="32" cy="27" r="1.9" fill="currentColor" stroke="none" />
+                    <circle cx="40" cy="27" r="1.9" fill="currentColor" stroke="none" />
+                  </svg>
                 </div>
 
-                <div className="intro-clay intro-clay-3" style={{ left: '12%', bottom: '24%' }}>
-                  <div className="clay intro-clay-tile clay-sm" style={{ rotate: '6deg' }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="5" y="10.5" width="14" height="9.5" rx="3" />
-                      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-                      <circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none" />
-                    </svg>
-                  </div>
+                <div
+                  className="intro-art intro-art-3"
+                  style={{ left: '11%', bottom: '19%', width: 106, height: 106, rotate: '5deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 30c7-5 15-7 24-7s17 2 24 7c-1 9-5 15-10 15-4 0-6-3-7-8-2 1-5 1.6-7 1.6S28 38 26 37c-1 5-3 8-7 8-5 0-9-6-11-15z" />
+                    <circle cx="24" cy="30" r="2" fill="currentColor" stroke="none" />
+                    <circle cx="40" cy="30" r="2" fill="currentColor" stroke="none" />
+                  </svg>
                 </div>
 
-                <div className="intro-clay intro-clay-4" style={{ right: '12%', bottom: '29%' }}>
-                  <div className="clay intro-clay-tile clay-sm" style={{ rotate: '-6deg' }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5.6 20V11a6.4 6.4 0 0 1 12.8 0v9l-2.2-1.8-2.1 1.8L12 18.2l-2.1 1.8-2.1-1.8z" />
-                      <circle cx="9.7" cy="11.2" r="1.15" fill="currentColor" stroke="none" />
-                      <circle cx="14.3" cy="11.2" r="1.15" fill="currentColor" stroke="none" />
-                    </svg>
-                  </div>
+                <div
+                  className="intro-art intro-art-4"
+                  style={{ right: '9%', bottom: '17%', width: 88, height: 88, rotate: '-6deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="9" y="17" width="46" height="30" rx="6" />
+                    <path d="m12 23 20 13 20-13" />
+                    <path d="M13 49 51 15" />
+                  </svg>
                 </div>
+
+                <div
+                  className="intro-art intro-art-5"
+                  style={{ left: '27%', top: '9%', width: 46, height: 46, rotate: '12deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M32 50S14 39 14 27.5A9.5 9.5 0 0 1 32 23a9.5 9.5 0 0 1 18 4.5C50 39 32 50 32 50z" />
+                  </svg>
+                </div>
+
+                <div
+                  className="intro-art intro-art-6"
+                  style={{ right: '24%', top: '29%', width: 56, height: 56, rotate: '-4deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M40 12a20 20 0 1 0 12 34 22 22 0 0 1-12-34z" />
+                    <path d="M48 13v6M45 16h6" />
+                  </svg>
+                </div>
+
+                <div
+                  className="intro-art intro-art-7"
+                  style={{ left: '3.5%', top: '52%', width: 44, height: 44, rotate: '8deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="17" y="29" width="30" height="22" rx="7" />
+                    <path d="M24 29v-6a8 8 0 0 1 16 0v6" />
+                    <circle cx="32" cy="39" r="2.6" fill="currentColor" stroke="none" />
+                  </svg>
+                </div>
+
+                <div
+                  className="intro-art intro-art-8"
+                  style={{ right: '3%', bottom: '41%', width: 38, height: 38, rotate: '-10deg' }}
+                >
+                  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M32 10v12M32 42v12M10 32h12M42 32h12" />
+                    <circle cx="32" cy="32" r="5" />
+                  </svg>
+                </div>
+
+
               </div>
 
               <div

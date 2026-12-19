@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Ban, Clock, Copy, Ellipsis, Flag, Image as ImageIcon, Pencil, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
+import { Ban, Clock, Copy, Ellipsis, Flag, Image as ImageIcon, Plus, SmilePlus, Trash2, Reply } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import { EmojiPopover } from './EmojiPicker';
 import { cn } from '../../lib/cn';
+import { copyText } from '../../lib/copy';
 import { usePrefs } from '../../lib/prefs';
 import type { Message, Person } from '../../lib/types';
 
 const QUICK = ['😂', '🔥', '🫶', '👀'];
+
+/* The small hearts that drift up with the big one on a double tap. */
+const SMALL_HEARTS = [
+  { x: 18, y: 40, dx: -26, size: 14, delay: 0.02 },
+  { x: 30, y: 58, dx: -14, size: 9, delay: 0.12 },
+  { x: 44, y: 30, dx: -6, size: 12, delay: 0.06 },
+  { x: 56, y: 52, dx: 12, size: 10, delay: 0.16 },
+  { x: 68, y: 36, dx: 24, size: 15, delay: 0.04 },
+  { x: 76, y: 60, dx: 30, size: 8, delay: 0.2 },
+];
+
+const HEART_PATH =
+  'M12 21s-7.5-4.9-9.6-9.2C.9 8.3 2.6 4.9 6 4.3c2.1-.4 4 .6 6 2.7 2-2.1 3.9-3.1 6-2.7 3.4.6 5.1 4 3.6 7.5C19.5 16.1 12 21 12 21z';
 
 /** A message that holds only emoji plays its own small animation. */
 const EMOJI_ONLY =
@@ -37,7 +51,6 @@ interface Props {
   replyTo?: { mask: string; snippet: string };
   onReact: (messageId: string, emoji: string) => void;
   onReply: (message: Message) => void;
-  onDraw: () => void;
   onDelete: (messageId: string) => void;
   onBlock: (author: Person) => void;
   onReport: (author: Person, messageId: string) => void;
@@ -55,7 +68,6 @@ export function MessageBubble({
   replyTo,
   onReact,
   onReply,
-  onDraw,
   onDelete,
   onBlock,
   onReport,
@@ -70,7 +82,13 @@ export function MessageBubble({
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuUp, setMenuUp] = useState(false);
   const [bursts, setBursts] = useState<Array<{ id: number; emoji: string }>>([]);
+  const [hearts, setHearts] = useState<number[]>([]);
   const menuRef = useRef<HTMLDivElement>(null);
+  /* A long press opens the emoji row. Two quick taps send a red heart. */
+  const holdTimer = useRef<number | null>(null);
+  const holdFired = useRef(false);
+  const tapAt = useRef(0);
+  const likeLock = useRef(0);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -101,6 +119,54 @@ export function MessageBubble({
     setMenuOpen(true);
   }
 
+  useEffect(
+    () => () => {
+      if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    },
+    [],
+  );
+
+  function startHold() {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    holdFired.current = false;
+    holdTimer.current = window.setTimeout(() => {
+      holdFired.current = true;
+      setPickerOpen(true);
+    }, 420);
+  }
+
+  function endHold() {
+    if (holdTimer.current) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  }
+
+  function sendHeart() {
+    const now = Date.now();
+    if (now < likeLock.current) return;
+    likeLock.current = now + 900;
+    const id = now + Math.random();
+    setHearts((list) => [...list, id]);
+    window.setTimeout(() => setHearts((list) => list.filter((item) => item !== id)), 2100);
+    onReact(message.id, '❤️');
+  }
+
+  /** One tap waits for a second. Two quick taps give the heart. */
+  function tap() {
+    if (holdFired.current) {
+      holdFired.current = false;
+      return;
+    }
+    const now = Date.now();
+    if (now - tapAt.current < 330) {
+      tapAt.current = 0;
+      sendHeart();
+      return;
+    }
+    tapAt.current = now;
+  }
+
   function react(emoji: string) {
     onReact(message.id, emoji);
     const id = Date.now() + Math.random();
@@ -109,13 +175,9 @@ export function MessageBubble({
     setPickerOpen(false);
   }
 
-  async function copyText() {
-    try {
-      await navigator.clipboard.writeText(message.body);
-      notify('Copied.');
-    } catch {
-      notify('Could not copy this message.');
-    }
+  async function copyMessage() {
+    const ok = await copyText(message.body);
+    notify(ok ? 'Copied.' : 'Could not copy this message.');
     setMenuOpen(false);
   }
 
@@ -184,9 +246,16 @@ export function MessageBubble({
           dragConstraints={{ left: 0, right: 96 }}
           dragElastic={0.35}
           dragSnapToOrigin
+          onDragStart={endHold}
           onDragEnd={(_, info) => {
+            endHold();
             if (info.offset.x > 48) onReply(message);
           }}
+          onPointerDown={startHold}
+          onPointerUp={endHold}
+          onPointerLeave={endHold}
+          onPointerCancel={endHold}
+          onTap={tap}
           className="relative"
           style={{ touchAction: 'pan-y' }}
         >
@@ -241,6 +310,58 @@ export function MessageBubble({
               <p className="whitespace-pre-wrap break-words text-[17px] leading-snug">{message.body}</p>
             )}
           </div>
+
+          {/* A double tap leaves a big red heart and a few small ones. */}
+          <AnimatePresence>
+            {hearts.map((heartId) => (
+              <div
+                key={heartId}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-30 grid place-items-center overflow-visible"
+              >
+                <motion.span
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.25, y: 12 }}
+                  animate={
+                    reduced
+                      ? { opacity: [0, 1, 0] }
+                      : {
+                          opacity: [0, 1, 1, 0],
+                          scale: [0.3, 1.25, 1.05, 0.9],
+                          y: [12, -4, -12, -22],
+                        }
+                  }
+                  transition={{ duration: 2, ease: 'easeInOut', times: [0, 0.22, 0.62, 1] }}
+                  className="drop-shadow-[0_8px_20px_rgb(255_64_108/0.55)]"
+                >
+                  <svg viewBox="0 0 24 24" className="size-16" role="presentation">
+                    <path d={HEART_PATH} fill="#ff4567" />
+                  </svg>
+                </motion.span>
+                {SMALL_HEARTS.map((small, index) => (
+                  <motion.span
+                    key={index}
+                    className="absolute text-[#ff4567]"
+                    style={{ left: `${small.x}%`, top: `${small.y}%`, fontSize: small.size }}
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{
+                      opacity: [0, 0.5, 0],
+                      scale: [0.5, 1, 0.72],
+                      x: [0, small.dx],
+                      y: [0, -74],
+                    }}
+                    transition={{
+                      duration: 2,
+                      ease: 'easeInOut',
+                      delay: small.delay,
+                      times: [0, 0.4, 1],
+                    }}
+                  >
+                    ❤
+                  </motion.span>
+                ))}
+              </div>
+            ))}
+          </AnimatePresence>
 
           <AnimatePresence>
             {bursts.map((burst) => (
@@ -326,21 +447,10 @@ export function MessageBubble({
                   <Reply size={15} strokeWidth={1.9} className="text-muted" />
                   Reply
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDraw();
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
-                >
-                  <Pencil size={15} strokeWidth={1.9} className="text-muted" />
-                  Draw
-                </button>
                 {message.kind === 'text' ? (
                   <button
                     type="button"
-                    onClick={copyText}
+                    onClick={copyMessage}
                     className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2"
                   >
                     <Copy size={15} strokeWidth={1.9} className="text-muted" />

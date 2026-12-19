@@ -353,6 +353,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               matchCount={searchIds.length}
               onLeave={leaveRoom}
               onOpenPeople={() => setDialog('people')}
+              onDraw={() => setDrawOpen(true)}
               notify={notify}
             />
 
@@ -368,7 +369,6 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
               searchQuery={searchQuery}
               onReact={chat.react}
               onReply={(message) => chat.setReplyTo(message)}
-              onDraw={() => setDrawOpen(true)}
               onRetry={chat.reload}
               notify={notify}
               onBlock={async (person) => {

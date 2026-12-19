@@ -555,7 +555,7 @@ export function AuthScreen({
                         autoComplete="username"
                         autoCapitalize="none"
                         spellCheck={false}
-                        placeholder="calm-otter"
+                        placeholder="Your username"
                         className={cn(inputClass, 'pl-9')}
                         required
                         minLength={3}
