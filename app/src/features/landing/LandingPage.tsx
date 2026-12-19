@@ -6,6 +6,12 @@ const FLOW = [0.65, 0, 0.35, 1] as const;
 const VEIL_EASE = [0.76, 0, 0.24, 1] as const;
 const TILE_SIZE = 'clamp(136px, 24vmin, 180px)';
 
+/* The line under the word types itself while "hush" is being written. */
+const DESC =
+  'A quiet place to talk without your name. One account, and a new mask in every room. Your mail stays hidden.';
+const TYPE_START_MS = 3400;
+const TYPE_STEP_MS = 24;
+
 type Box = { x: number; y: number; w: number; h: number; vw: number; vh: number };
 
 /**
@@ -19,8 +25,11 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
     () => !new URLSearchParams(location.search).get('reset'),
   );
   const [stage, setStage] = useState(0);
+  const [typed, setTyped] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const tileRef = useRef<HTMLDivElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
 
   const finish = useCallback(() => setShowIntro(false), []);
 
@@ -55,6 +64,42 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
     return () => window.removeEventListener('resize', measure);
   }, [showIntro]);
 
+  /* The line under the word types itself, while "hush" is written. */
+  useEffect(() => {
+    if (!showIntro) return;
+    if (reduced) {
+      setTyped(DESC.length);
+      return;
+    }
+    let count = 0;
+    let tick = 0;
+    const start = window.setTimeout(() => {
+      tick = window.setInterval(() => {
+        count += 1;
+        setTyped(count);
+        if (count >= DESC.length) window.clearInterval(tick);
+      }, TYPE_STEP_MS);
+    }, TYPE_START_MS);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(tick);
+    };
+  }, [showIntro, reduced]);
+
+  /* The caret sits right after the last typed letter, on the same line. */
+  useLayoutEffect(() => {
+    const p = descRef.current;
+    const caret = caretRef.current;
+    if (!p || !caret || typed === 0) return;
+    const last = p.querySelectorAll<HTMLElement>('.intro-char')[typed - 1];
+    if (!last) return;
+    const pRect = p.getBoundingClientRect();
+    const lastRect = last.getBoundingClientRect();
+    caret.style.left = `${lastRect.right - pRect.left}px`;
+    caret.style.top = `${lastRect.top - pRect.top}px`;
+    caret.style.height = `${lastRect.height}px`;
+  }, [typed]);
+
   useEffect(() => {
     if (!showIntro) return;
     if (reduced) {
@@ -63,7 +108,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
     }
     const timers = [
       window.setTimeout(() => setStage(1), 1600),
-      window.setTimeout(() => finish(), 6900),
+      window.setTimeout(() => finish(), 7600),
     ];
     return () => timers.forEach((id) => window.clearTimeout(id));
   }, [showIntro, reduced, finish]);
@@ -82,13 +127,59 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
             exit={{ opacity: 0, scale: 1.015, filter: 'blur(10px)' }}
             transition={{ duration: 0.85, ease: FLOW }}
           >
-            <div
-              aria-hidden
-              className="accent-halo pointer-events-none absolute left-1/2 top-1/2 size-[min(120vw,820px)] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-              style={{
-                animation: 'intro-halo 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.3s both',
-              }}
-            />
+            {/* The whole page sways a little, like a slow breath. */}
+            <div className="intro-swing absolute inset-0">
+              {/* Clay pieces about quiet, anonymous talking. They land with the logo. */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+                <div className="intro-clay intro-clay-1" style={{ left: '7%', top: '20%' }}>
+                  <div className="clay intro-clay-tile" style={{ rotate: '-8deg' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6.5L6 19.5V16H7a3 3 0 0 1-3-3z" />
+                      <circle cx="9" cy="10" r="0.9" fill="currentColor" stroke="none" />
+                      <circle cx="12.4" cy="10" r="0.9" fill="currentColor" stroke="none" />
+                      <circle cx="15.8" cy="10" r="0.9" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="intro-clay intro-clay-2" style={{ right: '7%', top: '26%' }}>
+                  <div className="clay intro-clay-tile" style={{ rotate: '7deg' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="6" width="18" height="12" rx="3" />
+                      <path d="m4.5 8.5 7.5 4.7 7.5-4.7" />
+                      <path d="M4.5 19.5 19.5 4.5" strokeWidth="2.2" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="intro-clay intro-clay-3" style={{ left: '12%', bottom: '24%' }}>
+                  <div className="clay intro-clay-tile clay-sm" style={{ rotate: '6deg' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="5" y="10.5" width="14" height="9.5" rx="3" />
+                      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+                      <circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="intro-clay intro-clay-4" style={{ right: '12%', bottom: '29%' }}>
+                  <div className="clay intro-clay-tile clay-sm" style={{ rotate: '-6deg' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5.6 20V11a6.4 6.4 0 0 1 12.8 0v9l-2.2-1.8-2.1 1.8L12 18.2l-2.1 1.8-2.1-1.8z" />
+                      <circle cx="9.7" cy="11.2" r="1.15" fill="currentColor" stroke="none" />
+                      <circle cx="14.3" cy="11.2" r="1.15" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                aria-hidden
+                className="accent-halo pointer-events-none absolute left-1/2 top-1/2 size-[min(120vw,820px)] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+                style={{
+                  animation: 'intro-halo 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.3s both',
+                }}
+              />
 
             {/* The logo sits at the exact center of the page. */}
             <div className="absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2">
@@ -131,9 +222,21 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                   <span aria-hidden className="intro-pen" />
                 </div>
 
-                <p className="intro-desc mt-1 max-w-[37ch] text-[17px] leading-relaxed text-[#d8d0ee] sm:mt-2 sm:text-[18.5px]">
-                  A quiet place to talk without your name. One account, and a new mask in every
-                  room. Your mail stays hidden.
+                <p
+                  ref={descRef}
+                  className="intro-desc relative mt-1 max-w-[37ch] text-[17px] leading-relaxed text-[#d8d0ee] sm:mt-2 sm:text-[18.5px]"
+                >
+                  <span className="sr-only">{DESC}</span>
+                  <span aria-hidden>
+                    {Array.from(DESC).map((ch, i) => (
+                      <span key={`${ch}-${i}`} className="intro-char" style={{ opacity: i < typed ? 1 : 0 }}>
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                  {typed > 0 && typed < DESC.length ? (
+                    <span ref={caretRef} aria-hidden className="intro-caret" />
+                  ) : null}
                 </p>
               </div>
             </div>
@@ -200,6 +303,7 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
             >
               Skip
             </motion.button>
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
