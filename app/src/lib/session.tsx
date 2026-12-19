@@ -7,8 +7,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { api, getToken, setToken } from './api'
-import { clearRemembered, getRemembered, rememberAccount } from './remember';
+import { api, ApiError, getToken, setToken } from './api';
+import {
+  cacheUser,
+  clearCachedUser,
+  clearRemembered,
+  getCachedUser,
+  getRemembered,
+  rememberAccount,
+} from './remember';
 import { socket } from './realtime';
 import type { SessionUser } from './types';
 
@@ -38,23 +45,38 @@ interface SessionValue {
 const SessionContext = createContext<SessionValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(null);
+  // A saved token means the person is still signed in, even after a refresh.
+  const [user, setUser] = useState<SessionUser | null>(() =>
+    getToken() ? getCachedUser() : null,
+  );
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
     if (!getToken()) {
+      clearCachedUser();
       setReady(true);
       return;
     }
+    // Open the chat at once with the last known account, then check the token.
+    if (getCachedUser()) setReady(true);
     api
       .me()
       .then(({ user: found }) => {
         if (!alive) return;
         setUser(found);
+        cacheUser(found);
       })
-      .catch(() => {
-        setToken(null);
+      .catch((error) => {
+        if (!alive) return;
+        // Only a rejected token ends the session. A sleeping server or a lost
+        // connection must never sign the person out.
+        const status = error instanceof ApiError ? error.status : 0;
+        if (status === 401 || status === 403) {
+          setToken(null);
+          clearCachedUser();
+          setUser(null);
+        }
       })
       .finally(() => {
         if (alive) setReady(true);
@@ -74,6 +96,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const res = await api.login({ username, password });
     if (remember) rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
+    cacheUser(res.user);
     setUser(res.user);
   }, []);
 
@@ -87,6 +110,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const res = await api.signupVerify({ contact, code });
     rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
+    cacheUser(res.user);
     setUser(res.user);
   }, []);
 
@@ -95,6 +119,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if ('needsUsername' in res) return res;
     rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
+    cacheUser(res.user);
     setUser(res.user);
     return null;
   }, []);
@@ -105,6 +130,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const res = await api.oneTap(saved.token);
     rememberAccount(res.user.username, res.deviceToken);
     setToken(res.token);
+    cacheUser(res.user);
     setUser(res.user);
   }, []);
 
@@ -119,17 +145,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((token: string, next: SessionUser, deviceToken?: string) => {
     rememberAccount(next.username, deviceToken);
     setToken(token);
+    cacheUser(next);
     setUser(next);
   }, []);
 
   const signOut = useCallback(() => {
     socket.disconnect();
     setToken(null);
+    clearCachedUser();
     setUser(null);
   }, []);
 
   const updateUser = useCallback((patch: Partial<SessionUser>) => {
-    setUser((current) => (current ? { ...current, ...patch } : current));
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, ...patch };
+      cacheUser(next);
+      return next;
+    });
   }, []);
 
   const value = useMemo(
