@@ -1106,6 +1106,26 @@ body {
   text-wrap: balance;
 }
 
+/* The room name and its meta line stay on one line on a phone, and cut with
+   an ellipsis instead of running under the buttons. */
+.room-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-meta {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Very small phones: the room initial gives its space to the name and code. */
+@media (max-width: 400px) {
+  .room-head-avatar {
+    display: none;
+  }
+}
+
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;

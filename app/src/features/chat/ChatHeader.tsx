@@ -100,18 +100,18 @@ export function ChatHeader({
           <ArrowLeft size={20} strokeWidth={1.9} />
         </IconButton>
 
-        <div className="flex w-fit min-w-0 max-w-[min(62%,420px)] items-center gap-2 rounded-full border border-line/60 bg-surface/85 py-1 pl-1 pr-3 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line/60 bg-surface/85 py-1 pl-1 pr-3 shadow-[0_10px_24px_-20px_rgb(var(--shadow-ink)/0.8)] backdrop-blur-md md:w-fit md:max-w-[420px] md:flex-none">
           <span
             aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
+            className="room-head-avatar grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-lg font-extrabold lowercase text-accent-ink"
           >
             {room?.kind === 'club' ? '#' : (room?.name[0] ?? '·')}
           </span>
-          <div className="min-w-0">
-            <h1 className="display truncate text-[17px] font-semibold leading-tight">
+          <div className="min-w-0 flex-1">
+            <h1 className="display room-title text-[17px] font-semibold leading-tight">
               {room?.name ?? 'Loading room'}
             </h1>
-          <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13px] leading-tight text-muted">
+          <div className="room-meta flex items-center gap-1.5 text-[13px] leading-tight text-muted">
             {room?.code ? (
               <button
                 type="button"
@@ -135,10 +135,10 @@ export function ChatHeader({
             ) : (
               <span className="shrink-0">{room?.kind === 'club' ? 'public club' : 'private room'}</span>
             )}
-            <span aria-hidden className="shrink-0">
+            <span aria-hidden className="hidden shrink-0 sm:inline">
               ·
             </span>
-            <span className="shrink-0">{onlineCount} here</span>
+            <span className="hidden shrink-0 sm:inline">{onlineCount} here</span>
             {room?.role !== 'member' ? (
               <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
                 <span aria-hidden>·</span>
