@@ -4,7 +4,7 @@ import { AuthScreen } from '../auth/AuthScreen';
 
 const FLOW = [0.65, 0, 0.35, 1] as const;
 const VEIL_EASE = [0.76, 0, 0.24, 1] as const;
-const TILE_SIZE = 'clamp(136px, 24vmin, 180px)';
+const TILE_SIZE = 'clamp(116px, 20vmin, 172px)';
 
 /* The line under the word types itself while "hush" is being written. */
 const DESC =
@@ -228,8 +228,10 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                 }}
               />
 
-            {/* The logo sits at the exact center of the page. */}
-            <div className="absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2">
+            {/* The mark, the word and the line sit in one stack in the middle of
+                the page. The stack is centered as a whole, so a short screen
+                never pushes the last line off the bottom. */}
+            <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-5 pb-14 text-center sm:pb-10">
               <div
                 ref={tileRef}
                 className="relative z-30 shrink-0"
@@ -262,29 +264,26 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                 </div>
               </div>
 
-              {/* The word and description grow below the centered logo. */}
-              <div className="pointer-events-none absolute left-1/2 top-full flex w-[min(92vw,780px)] -translate-x-1/2 flex-col items-center pt-2 text-center sm:pt-4">
-                <div className="intro-word relative leading-none">
-                  <IntroWord reduced={reduced} />
-                </div>
-
-                <p
-                  ref={descRef}
-                  className="intro-desc relative mt-1 max-w-[32ch] text-[26px] leading-[1.5] text-[#e6dffa] sm:mt-2 sm:text-[29px]"
-                >
-                  <span className="sr-only">{DESC}</span>
-                  <span aria-hidden>
-                    {Array.from(DESC).map((ch, i) => (
-                      <span key={`${ch}-${i}`} className="intro-char" style={{ opacity: i < typed ? 1 : 0 }}>
-                        {ch}
-                      </span>
-                    ))}
-                  </span>
-                  {typed > 0 && typed < DESC.length ? (
-                    <span ref={caretRef} aria-hidden className="intro-caret" />
-                  ) : null}
-                </p>
+              <div className="intro-word relative mt-[clamp(14px,3.2vh,34px)] leading-none">
+                <IntroWord reduced={reduced} />
               </div>
+
+              <p
+                ref={descRef}
+                className="intro-desc relative mt-[clamp(12px,2.4vh,26px)] max-w-[min(92vw,42ch)] text-[#e6dffa]"
+              >
+                <span className="sr-only">{DESC}</span>
+                <span aria-hidden>
+                  {Array.from(DESC).map((ch, i) => (
+                    <span key={`${ch}-${i}`} className="intro-char" style={{ opacity: i < typed ? 1 : 0 }}>
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+                {typed > 0 && typed < DESC.length ? (
+                  <span ref={caretRef} aria-hidden className="intro-caret" />
+                ) : null}
+              </p>
             </div>
 
             {/* The lavender wall. It starts full screen and shrinks into the tile.

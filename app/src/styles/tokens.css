@@ -16,6 +16,8 @@
   --font-display: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-luxe: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
+  /* Descriptions: a light serif that stays simple and easy to read. */
+  --font-desc: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
 
   --radius-xs: 8px;
   --radius-sm: 14px;
@@ -1225,7 +1227,7 @@ body {
   align-items: baseline;
   font-family: var(--font-brand);
   font-weight: 400;
-  font-size: clamp(4.4rem, min(22vw, 17vh), 10rem);
+  font-size: clamp(3.6rem, min(19vw, 15vh), 9rem);
   line-height: 1.02;
   padding: 0 0.1em 0.14em;
 }
@@ -1252,11 +1254,15 @@ body {
   will-change: transform, opacity;
 }
 /* The line types itself, one letter at a time, in a script close to Runethia. */
+/* The line under the word: a light serif, calm and easy to read. */
 .intro-desc {
-  min-height: 3.2em;
-  font-family: var(--font-script);
+  min-height: 4.8em;
+  font-family: var(--font-desc);
+  font-size: clamp(1.05rem, 1.1vw + 0.65rem, 1.35rem);
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.006em;
+  line-height: 1.6;
+  font-kerning: normal;
 }
 .intro-char {
   opacity: 0;
