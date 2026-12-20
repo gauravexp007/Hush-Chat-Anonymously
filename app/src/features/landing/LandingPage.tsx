@@ -396,23 +396,37 @@ function IntroWord({ reduced }: { reduced: boolean }) {
   return (
     <span ref={wordRef} className="intro-script" aria-label="hush">
       {WORD.map((letter, index) => {
-        const isH = index === 0 || index === WORD.length - 1;
+        const isFront = index === 0;
+        const isBack = index === WORD.length - 1;
+        const isH = isFront || isBack;
         const centre = (meet ?? MEET_FALLBACK)[index];
+        /* The back h stops a little short of the middle, and sits lower, so
+           only a corner of it shows behind the front h. */
+        const behind = centre * 0.62;
         return (
           <motion.span
             key={`${letter}-${index}`}
             aria-hidden
-            className="intro-glyph"
+            className={`intro-glyph${
+              isFront ? ' intro-glyph--front' : isBack ? ' intro-glyph--back' : ''
+            }`}
             initial={ready ? { x: centre * 2.4, opacity: 0 } : false}
             animate={
               ready
-                ? isH
+                ? isFront
                   ? {
                       x: [centre * 2.4, centre, centre, 0],
                       opacity: [0, 1, 1, 1],
+                      y: 0,
                     }
-                  : { x: 0, opacity: [0, 0, 0, 1] }
-                : { x: 0, opacity: 1 }
+                  : isBack
+                    ? {
+                        x: [centre * 2.4, behind, behind, 0],
+                        opacity: [0, 1, 0.16, 1],
+                        y: [0, 10, 10, 0],
+                      }
+                    : { x: 0, opacity: [0, 0, 0, 1] }
+                : { x: 0, opacity: 1, y: 0 }
             }
             transition={
               ready

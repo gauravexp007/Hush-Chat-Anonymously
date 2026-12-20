@@ -1236,6 +1236,21 @@ body {
   background-clip: text;
   color: transparent;
 }
+/* The first h sits in front and casts a shadow on the second h. */
+.intro-glyph--front {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0.035em 0.05em 0.02em rgb(9 5 22 / 0.7))
+    drop-shadow(0.06em 0.09em 0.14em rgb(9 5 22 / 0.45));
+}
+/* The second h stays behind, darker and softer, and fades into shadow. */
+.intro-glyph--back {
+  position: relative;
+  z-index: 1;
+  background-image: linear-gradient(160deg, #b9a8dd 0%, #8f7ec0 40%, #5f4b93 100%);
+  filter: drop-shadow(0 0 0.14em rgb(9 5 22 / 0.55));
+  will-change: transform, opacity;
+}
 /* The line types itself, one letter at a time, in a script close to Runethia. */
 .intro-desc {
   min-height: 3.2em;
