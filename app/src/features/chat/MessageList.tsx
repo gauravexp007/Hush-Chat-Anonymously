@@ -6,6 +6,7 @@ import { TypingDots } from './TypingDots';
 import { MessageBubble } from './MessageBubble';
 import type { LoadStatus, Message, Person } from '../../lib/types';
 import { wallpaperById, type WallpaperId } from '../../lib/wallpaper';
+import { cn } from '../../lib/cn';
 
 const GROUP_WINDOW = 3 * 60_000;
 
@@ -178,7 +179,12 @@ export function MessageList({
         }}
         className="scroll-thin relative h-full overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto w-full max-w-[880px] pb-4 pt-[86px]">
+        <div
+          className={cn(
+            'mx-auto w-full max-w-[880px] pb-4',
+            searching ? 'pt-[144px]' : 'pt-[86px]',
+          )}
+        >
           {status === 'loading' ? <Skeletons /> : null}
 
           {status === 'error' ? (

@@ -245,7 +245,7 @@ export function Composer({
               void submit();
             }
           }}
-          className="scroll-thin max-h-[120px] min-h-10 flex-1 resize-none rounded-[22px] border border-line/60 bg-surface2 px-4 py-2 text-[17px] leading-[22px] text-text transition-[box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:border-accent/60 focus-visible:outline-offset-0 disabled:cursor-not-allowed"
+          className="scroll-thin max-h-[120px] min-h-10 flex-1 resize-none rounded-[22px] border border-line/60 bg-surface2 px-3 py-2 text-[16px] leading-[22px] sm:px-4 sm:text-[17px] text-text transition-[box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.16,1,.3,1)] placeholder:text-muted focus-visible:border-accent/60 focus-visible:outline-offset-0 disabled:cursor-not-allowed"
         />
 
         <button

@@ -69,6 +69,13 @@ export function ChatHeader({
     return () => document.removeEventListener('click', close);
   }, [menuOpen]);
 
+  /** Closing the field also clears the filter, so the room comes back. */
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery('');
+    onSearch('');
+  }
+
   async function copyCode() {
     if (!room?.code) {
       notify('Clubs are public. Share the name instead.');
@@ -179,14 +186,19 @@ export function ChatHeader({
           >
             <Users size={19} strokeWidth={1.8} />
           </IconButton>
-          <IconButton
-            label="Search this chat"
-            variant="ghost"
-            onClick={() => setSearchOpen((v) => !v)}
-            className="size-9"
-          >
-            {searchOpen ? <X size={19} strokeWidth={1.9} /> : <Search size={19} strokeWidth={1.9} />}
-          </IconButton>
+          <span className="hidden sm:inline-flex">
+            <IconButton
+              label="Search this chat"
+              variant="ghost"
+              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+            >
+              {searchOpen ? (
+                <X size={19} strokeWidth={1.9} />
+              ) : (
+                <Search size={19} strokeWidth={1.9} />
+              )}
+            </IconButton>
+          </span>
 
           <div className="relative">
             <IconButton
@@ -211,6 +223,17 @@ export function ChatHeader({
                 className="elev-3 absolute right-0 top-full z-30 mt-1 w-52 rounded-md border border-line bg-surface p-1"
                 onClick={(event) => event.stopPropagation()}
               >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] text-text transition-colors duration-150 hover:bg-surface2 sm:hidden"
+                >
+                  <Search size={15} strokeWidth={1.9} className="text-muted" />
+                  Find in this chat
+                </button>
                 {onDraw ? (
                   <button
                     type="button"
@@ -300,6 +323,14 @@ export function ChatHeader({
                   {matchCount} {matchCount === 1 ? 'match' : 'matches'}
                 </p>
               ) : null}
+              <IconButton
+                label="Close search"
+                variant="ghost"
+                onClick={closeSearch}
+                className="size-8 shrink-0"
+              >
+                <X size={16} strokeWidth={2} />
+              </IconButton>
             </div>
           </motion.div>
         ) : null}
