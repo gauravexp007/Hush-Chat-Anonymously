@@ -1,0 +1,23 @@
+name: Apply UI patch
+on:
+  push:
+    branches: [main]
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the patch
+        run: |
+          cat patches/p* | base64 -d | gzip -d > /tmp/ui.patch
+          git apply --whitespace=nowarn /tmp/ui.patch
+          rm -rf patches
+          git rm .github/workflows/apply-ui-patch.yml
+          git config user.name "hush-bot"
+          git config user.email "bot@hush.local"
+          git add -A
+          git commit -m "Fix the room header on small phones"
+          git push
