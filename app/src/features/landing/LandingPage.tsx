@@ -307,9 +307,16 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                     width: box.w + 36,
                     height: box.h + 36,
                     borderRadius: box.w * 0.36 + 18,
-                    opacity: 0.85,
+                    /* The glow leaves with the wall, so no bright rim shows
+                       through the soft edge of the logo. */
+                    opacity: 0,
                   }}
-                  transition={{ duration: 1.05, delay: 0.5, ease: VEIL_EASE }}
+                  transition={{
+                    duration: 1.05,
+                    delay: 0.5,
+                    ease: VEIL_EASE,
+                    opacity: { delay: 1.8, duration: 0.45, ease: 'easeOut' },
+                  }}
                   style={{ filter: 'blur(34px)' }}
                 />
                 <motion.div
