@@ -246,6 +246,24 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
     }
   }
 
+  const markAllRead = useCallback(async () => {
+    const unread = roomsRef.current.filter((room) => room.unread > 0);
+    if (!unread.length) return;
+    setRooms((current) => current.map((room) => ({ ...room, unread: 0 })));
+    await Promise.all(unread.map((room) => api.read(room.id).catch(() => undefined)));
+    notify('All chats marked read.');
+    void loadRooms();
+  }, [loadRooms, notify]);
+
+  /* The tab title counts unread messages, so a hidden tab still tells. */
+  const unreadTotal = useMemo(
+    () => rooms.reduce((sum, room) => sum + Math.max(0, room.unread), 0),
+    [rooms],
+  );
+  useEffect(() => {
+    document.title = unreadTotal > 0 ? `(${unreadTotal}) hush` : 'hush';
+  }, [unreadTotal]);
+
   async function search(q: string) {
     setSearchQuery(q);
     if (!q.trim() || !activeRoom) {
@@ -291,6 +309,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
           onSettings={() => setDialog('settings')}
           onSectionChange={() => setDialog(null)}
           onExploreClubs={() => setDialog('clubs')}
+          onMarkAllRead={() => void markAllRead()}
           onSelect={(roomId) => {
             setDialog(null);
             openChat(roomId);
@@ -427,6 +446,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                   onSettings={() => setDialog('settings')}
                   onSectionChange={() => setDialog(null)}
                   onExploreClubs={() => setDialog('clubs')}
+                  onMarkAllRead={() => void markAllRead()}
                   onSelect={(roomId) => {
                     setDialog(null);
                     openChat(roomId);
@@ -446,6 +466,15 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
                 Choose a room or club on the left to open it. Chats with new messages are at the
                 top.
               </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <Button onClick={() => setDialog('new')}>
+                  <Plus size={16} strokeWidth={2.4} />
+                  New room
+                </Button>
+                <Button variant="quiet" onClick={() => setDialog('clubs')}>
+                  Explore clubs
+                </Button>
+              </div>
             </div>
           </>
         ) : (

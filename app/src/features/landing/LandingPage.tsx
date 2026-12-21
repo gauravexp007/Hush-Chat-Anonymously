@@ -332,8 +332,17 @@ export function LandingPage({ resetToken }: { resetToken?: string }) {
                     borderRadius: [56, box.w * 0.55, box.w * 0.36],
                     filter: ['blur(0px)', 'blur(9px)', 'blur(0px)'],
                     boxShadow: '0 30px 84px -22px rgba(154,124,245,0.62)',
+                    /* The wall goes once the logo sits on it. Its own rounded
+                       edge would show as a second edge around the logo. */
+                    opacity: 0,
                   }}
-                  transition={{ duration: 1.05, delay: 0.5, ease: VEIL_EASE, times: [0, 0.55, 1] }}
+                  transition={{
+                    duration: 1.05,
+                    delay: 0.5,
+                    ease: VEIL_EASE,
+                    times: [0, 0.55, 1],
+                    opacity: { delay: 1.8, duration: 0.45, ease: 'easeOut' },
+                  }}
                 />
               </>
             ) : null}

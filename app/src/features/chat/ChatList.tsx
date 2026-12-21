@@ -32,6 +32,8 @@ interface Props {
   /** Called when a rail section (Chats, Groups, Channels) is tapped. */
   onSectionChange?: () => void;
   onExploreClubs?: () => void;
+  /** Clears every unread badge in one tap. */
+  onMarkAllRead?: () => void;
   className?: string;
   title?: string;
   /** Shrink the list to a rail that shows only the logos. */
@@ -56,6 +58,7 @@ export function ChatList({
   onSettings,
   onSectionChange,
   onExploreClubs,
+  onMarkAllRead,
   className,
   title = 'Chats',
   collapsed = false,
@@ -277,6 +280,15 @@ export function ChatList({
                         className="jelly rounded-full px-1.5 text-[13px] font-medium text-muted hover:text-text"
                       >
                         Explore
+                      </button>
+                    ) : null}
+                    {group.label === 'Unread' && onMarkAllRead ? (
+                      <button
+                        type="button"
+                        onClick={onMarkAllRead}
+                        className="jelly rounded-full px-1.5 text-[13px] font-medium text-muted hover:text-text"
+                      >
+                        Mark all read
                       </button>
                     ) : null}
                   </div>

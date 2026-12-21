@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   AtSign,
@@ -12,7 +12,6 @@ import {
   Mail,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   UserRound,
 } from 'lucide-react';
 import { api, ApiError, DEMO_LOGIN } from '../../lib/api';
@@ -26,11 +25,43 @@ type Mode = 'signin' | 'signup' | 'signupcode' | 'googlename' | 'forgot' | 'rese
 
 const FLOW_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
-const clayCards = [
-  { icon: UserRound, title: 'One name to join', body: 'Your username stays private.' },
-  { icon: Sparkles, title: 'A new mask in every room', body: 'Rooms only ever see the mask.' },
-  { icon: ShieldCheck, title: 'Your mail stays hidden', body: 'We never show it to anyone.' },
+/* Lines under the big logo. They change by themselves, one by one. */
+const SHOW_LINES = [
+  'Talk like nobody is keeping notes.',
+  'One account, and a new mask in every room.',
+  'Your mail stays hidden from everyone.',
+  'Make a room, share the code, and talk.',
+  'Clubs are open. Your name is not.',
 ];
+
+function RotatingLines({ reduced }: { reduced: boolean }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % SHOW_LINES.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+
+  return (
+    <div className="relative mx-auto mt-5 h-[3.2em] max-w-[32ch] text-[17.5px] leading-snug text-muted">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.p
+          key={index}
+          initial={reduced ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(4px)' }}
+          transition={{ duration: 0.55, ease: FLOW_EASE }}
+          className="luxe absolute inset-x-0 top-0"
+        >
+          {SHOW_LINES[index]}
+        </motion.p>
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function GoogleMark() {
   return (
@@ -397,24 +428,8 @@ export function AuthScreen({
                 size="clamp(4.4rem, 6.4vw, 6rem)"
               />
             </div>
-            <p className="luxe mx-auto mt-5 max-w-[30ch] text-[17.5px] leading-snug text-muted">
-              Talk like nobody is keeping notes.
-            </p>
+            <RotatingLines reduced={Boolean(reduced)} />
           </div>
-        </div>
-
-        <div className="relative grid gap-3">
-          {clayCards.map((card) => (
-            <div key={card.title} className="clay flex items-start gap-3 p-4 text-left">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
-                <card.icon size={17} strokeWidth={1.9} />
-              </span>
-              <div>
-                <p className="text-[15px] font-semibold text-text">{card.title}</p>
-                <p className="text-[13px] leading-snug text-muted">{card.body}</p>
-              </div>
-            </div>
-          ))}
         </div>
       </motion.aside>
 
