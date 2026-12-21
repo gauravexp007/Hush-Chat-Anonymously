@@ -46,7 +46,7 @@ function RotatingLines({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return (
-    <div className="relative mx-auto mt-5 h-[3.2em] max-w-[32ch] text-[17.5px] leading-snug text-muted">
+    <div className="relative mx-auto mt-5 h-[2.9em] w-full max-w-[46ch] text-[17.5px] leading-snug text-muted">
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
           key={index}
@@ -417,7 +417,7 @@ export function AuthScreen({
             aria-hidden
             className="accent-halo pointer-events-none absolute size-[420px] max-w-full rounded-full blur-3xl"
           />
-          <div className={cn('relative', reduced ? undefined : 'mark-drift')}>
+          <div className={cn('relative w-full', reduced ? undefined : 'mark-drift')}>
             <HushMark className="mx-auto size-[128px] xl:size-[152px]" glow />
             <div className="word-glow mt-6">
               <HushWord
