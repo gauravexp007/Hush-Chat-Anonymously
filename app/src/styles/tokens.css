@@ -1,18 +1,11 @@
 @import "tailwindcss";
 
 /* ── Scale tokens: one radius scale, one spacing base (4px) ─────────────── */
-/* Runethia: the lettering of the hush brand name. */
-@font-face {
-  font-family: "Runethia";
-  src: url("/fonts/runethia.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* The brand name is written in Great Vibes: a clean script whose letters
+   keep their own space, so no letter is cut by its neighbour. */
 @theme {
-  --font-brand: "Runethia", "Great Vibes", cursive;
-  --font-script: "Great Vibes", "Runethia", cursive;
+  --font-brand: "Great Vibes", cursive;
+  --font-script: "Great Vibes", cursive;
   --font-display: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-luxe: "Lexend Variable", "Lexend", ui-sans-serif, system-ui, sans-serif;
@@ -1006,7 +999,7 @@ body {
   letter-spacing: 0.015em;
   font-variant-ligatures: common-ligatures;
 }
-/* The brand name uses Runethia everywhere it appears. */
+/* The brand name uses the brand script everywhere it appears. */
 .luxe-word {
   font-family: var(--font-brand);
   font-weight: 400;
@@ -1247,7 +1240,7 @@ body {
   align-items: baseline;
   font-family: var(--font-brand);
   font-weight: 400;
-  font-size: clamp(3.6rem, min(19vw, 15vh), 9rem);
+  font-size: clamp(4.7rem, min(25vw, 20vh), 11.7rem);
   line-height: 1.02;
   padding: 0 0.1em 0.14em;
 }
@@ -1273,7 +1266,7 @@ body {
   filter: drop-shadow(0 0 0.14em rgb(9 5 22 / 0.55));
   will-change: transform, opacity;
 }
-/* The line types itself, one letter at a time, in a script close to Runethia. */
+/* The line types itself, one letter at a time, in the brand script. */
 /* The line under the word: a light serif, calm and easy to read. */
 .intro-desc {
   min-height: 4.8em;

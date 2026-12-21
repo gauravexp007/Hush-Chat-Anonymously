@@ -409,7 +409,7 @@ export function AuthScreen({
         />
         <div className="relative flex items-center gap-2.5">
           <HushMark className="size-9" />
-          <span className="luxe-word luxe-letter text-[32px] leading-none">hush</span>
+          <span className="luxe-word luxe-letter text-[38px] leading-none">hush</span>
         </div>
 
         <div className="relative flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -425,7 +425,7 @@ export function AuthScreen({
                 delay={0.55}
                 letterClassName="luxe-letter"
                 className="luxe-word font-light leading-[0.85]"
-                size="clamp(4.4rem, 6.4vw, 6rem)"
+                size="clamp(5.8rem, 8.4vw, 7.9rem)"
               />
             </div>
             <RotatingLines reduced={Boolean(reduced)} />
@@ -444,7 +444,7 @@ export function AuthScreen({
         <div className="mx-auto w-full max-w-[392px]">
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
             <HushMark className="size-9" />
-            <span className="luxe-word luxe-letter text-[30px] leading-none">hush</span>
+            <span className="luxe-word luxe-letter text-[36px] leading-none">hush</span>
           </div>
 
           <motion.div

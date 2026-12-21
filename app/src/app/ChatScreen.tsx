@@ -300,7 +300,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
       {/* The mark and the name sit at the top centre of the whole page. */}
       <header className="flex shrink-0 items-center justify-center gap-2 pb-2.5 pt-0.5">
         <HushMark className="size-8" />
-        <span className="luxe-word leading-none text-[26px]">hush</span>
+        <span className="luxe-word leading-none text-[32px]">hush</span>
       </header>
 
       <div className="flex min-h-0 flex-1 gap-3">
