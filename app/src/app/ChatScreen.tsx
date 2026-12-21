@@ -13,6 +13,7 @@ import { NicknamePrompt } from '../features/rooms/NicknamePrompt';
 import { ClubExplorer } from '../features/clubs/ClubExplorer';
 import { MembersPanel } from '../features/chat/MembersPanel';
 import { Button } from '../components/ui/Button';
+import { HushMark } from '../components/Brand';
 import { useChat, useOnline } from '../lib/useChat';
 import { useSession } from '../lib/session';
 import { api } from '../lib/api';
@@ -294,8 +295,15 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
   return (
     <div
       data-theme={shownTheme}
-      className="theme-grad flex h-dvh gap-3 overflow-hidden bg-bg p-3 text-text"
+      className="theme-grad flex h-dvh flex-col overflow-hidden bg-bg p-3 text-text"
     >
+      {/* The mark and the name sit at the top centre of the whole page. */}
+      <header className="flex shrink-0 items-center justify-center gap-2 pb-2.5 pt-0.5">
+        <HushMark className="size-8" />
+        <span className="luxe-word leading-none text-[26px]">hush</span>
+      </header>
+
+      <div className="flex min-h-0 flex-1 gap-3">
       <div
         className={cn(
           'elev-2 theme-grad hidden shrink-0 overflow-hidden rounded-[26px] border border-line transition-[width] duration-[460ms] ease-[cubic-bezier(.34,1.32,.64,1)] will-change-[width] md:block',
@@ -525,6 +533,7 @@ export function ChatScreen({ theme, onTheme, wallpaper, onWallpaper, notify }: P
             }}
           />
         )}
+      </div>
       </div>
 
       {/* Popups that belong to the chat take the chat theme too. */}

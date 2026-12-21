@@ -9,7 +9,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
-import { HushMark } from '../../components/Brand';
 import { IconButton } from '../../components/ui/IconButton';
 import { usePrefs } from '../../lib/prefs';
 import { cn } from '../../lib/cn';
@@ -71,7 +70,6 @@ export function ChatList({
   const filterId = useId();
   // Counters that replay the bounce animation when a logo is tapped.
   const [pulse, setPulse] = useState(0);
-  const [markPulse, setMarkPulse] = useState(0);
   const [newPulse, setNewPulse] = useState(0);
   const [settingsPulse, setSettingsPulse] = useState(0);
 
@@ -114,30 +112,7 @@ export function ChatList({
           collapsed ? 'border-line/40' : 'border-line/60',
         )}
       >
-        <button
-          type="button"
-          onClick={() => {
-            onToggleCollapse?.();
-            setMarkPulse((count) => count + 1);
-          }}
-          aria-label={collapsed ? 'Show chats' : 'Hide chat list'}
-          title={collapsed ? 'Show chats' : 'Hide chat list'}
-          className={cn(
-            'jelly grid size-12 shrink-0 place-items-center rounded-full border border-transparent',
-            onToggleCollapse
-              ? 'hover:border-line/70 hover:bg-surface2/70'
-              : 'cursor-default',
-          )}
-        >
-          <span
-            key={markPulse}
-            className={cn('grid place-items-center', markPulse > 0 && 'anim-bounce')}
-          >
-            <HushMark className="size-9" />
-          </span>
-        </button>
-
-        <div className="mt-1 flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center gap-1.5">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -218,28 +193,19 @@ export function ChatList({
           <div className="shrink-0 px-4 pb-2 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                {/* The brand name, in the same lettering as the landing page. */}
-                <span className="luxe-word truncate rounded-full border border-line/70 bg-surface2/50 px-3 pb-1.5 pt-0.5 text-[22px] leading-none">
-                  hush
-                </span>
+                <TabIcon size={16} strokeWidth={2} className="text-muted" aria-hidden />
+                <h2
+                  key={tab}
+                  className="display anim-bounce-soft truncate rounded-full border border-line/70 bg-surface2/50 px-3 py-1 text-lg font-semibold leading-tight"
+                >
+                  {tab === 'chats' ? title : activeTab.label}
+                </h2>
               </div>
-              <div className="flex shrink-0 items-center gap-0.5">
-                {onToggleCollapse ? (
-                  <IconButton label="Hide chat list" onClick={onToggleCollapse} className="size-10">
-                    <PanelLeftClose size={19} strokeWidth={1.8} />
-                  </IconButton>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="mt-2 flex items-center gap-2">
-              <TabIcon size={16} strokeWidth={2} className="text-muted" aria-hidden />
-              <h2
-                key={tab}
-                className="display anim-bounce-soft truncate rounded-full border border-line/70 bg-surface2/50 px-3 py-1 text-lg font-semibold leading-tight"
-              >
-                {tab === 'chats' ? title : activeTab.label}
-              </h2>
+              {onToggleCollapse ? (
+                <IconButton label="Hide chat list" onClick={onToggleCollapse} className="size-10 shrink-0">
+                  <PanelLeftClose size={19} strokeWidth={1.8} />
+                </IconButton>
+              ) : null}
             </div>
 
             <div className="mt-3 flex h-10 items-center gap-2 rounded-full border border-line/60 bg-surface2/70 px-3.5 focus-within:border-accent/60 focus-within:ring-1 focus-within:ring-accent/40">
