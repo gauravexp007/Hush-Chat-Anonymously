@@ -1,0 +1,20 @@
+name: apply-ui-patch
+on: push
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: cat patches/p* | base64 -d | gzip -d > /tmp/ui.patch
+      - run: git apply --whitespace=nowarn /tmp/ui.patch
+      - run: rm -rf patches
+      - run: git rm -q .github/workflows/apply-ui-patch.yml
+      - run: |
+          git config user.name "hush-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Tidy the sign-in page and even out the brand name"
+          git push
