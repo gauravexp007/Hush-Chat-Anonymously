@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   apply:
     if: github.actor != 'github-actions[bot]'
@@ -12,6 +15,7 @@ jobs:
 
       - name: Apply patch
         run: |
+          set -x
           cat patches/p* | base64 -d | gzip -d > /tmp/ui.patch
           git apply --whitespace=nowarn /tmp/ui.patch
           rm -rf patches
