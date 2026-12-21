@@ -343,9 +343,9 @@ export function AuthScreen({
 
   const sub =
     mode === 'signin'
-      ? 'Sign in with your username. Rooms only ever see your mask.'
+      ? 'Sign in with your username.'
       : mode === 'signup'
-        ? 'Give a Gmail address or a phone number. We send one code. After that you sign in with your username and password.'
+        ? 'Give a Gmail address or a phone number. We send one code.'
         : mode === 'signupcode'
           ? 'This code works one time and ends in 10 minutes.'
           : mode === 'googlename'
@@ -469,12 +469,8 @@ export function AuthScreen({
               <>
                 {mode === 'signin' && saved ? (
                   <div className="mt-7 rounded-2xl border border-line bg-surface p-4">
-                    <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
-                      One-click sign in
-                    </p>
-                    <p className="mt-1.5 text-[16px] leading-snug text-text">
-                      You used <span className="font-semibold">{saved.username}</span> on this
-                      browser. One tap takes you back in.
+                    <p className="text-[16px] leading-snug text-text">
+                      You used <span className="font-semibold">{saved.username}</span> here.
                     </p>
                     <button
                       type="button"
@@ -490,14 +486,6 @@ export function AuthScreen({
                           <ArrowRight size={16} strokeWidth={2.2} />
                         </>
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={useAnother}
-                      disabled={oneTapBusy}
-                      className="mt-2.5 text-[14px] text-muted underline-offset-4 transition-colors duration-150 hover:text-text hover:underline disabled:opacity-50"
-                    >
-                      Use another account
                     </button>
                   </div>
                 ) : null}
@@ -609,7 +597,7 @@ export function AuthScreen({
                     </Field>
                     <p className="flex items-start gap-1.5 text-[13px] leading-snug text-accent">
                       <ShieldCheck size={13} strokeWidth={2} className="mt-px shrink-0" />
-                      We will keep your mail hidden from others.
+                      Your mail stays hidden.
                     </p>
                   </>
                 ) : null}
@@ -747,6 +735,18 @@ export function AuthScreen({
                   )}
                 </button>
                 </form>
+
+                {mode === 'signin' && saved ? (
+                  <button
+                    type="button"
+                    onClick={useAnother}
+                    disabled={oneTapBusy || busy}
+                    className="press mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface2 text-[16px] font-medium text-text transition-colors duration-150 hover:bg-surface disabled:opacity-50"
+                  >
+                    <UserRound size={16} strokeWidth={2} />
+                    Use another account
+                  </button>
+                ) : null}
               </>
             )}
 
@@ -824,8 +824,8 @@ export function AuthScreen({
             {mode === 'signin' ? (
               <div className="mt-9 border-t border-line pt-5">
                 <p className="text-[13px] text-muted">
-                  Demo accounts use <span className="font-mono text-text">host</span> and{' '}
-                  <span className="font-mono text-text">{DEMO_LOGIN.password}</span>.
+                  Demo: <span className="font-mono text-text">host</span> /{' '}
+                  <span className="font-mono text-text">{DEMO_LOGIN.password}</span>
                 </p>
                 <button
                   type="button"
