@@ -181,7 +181,7 @@ export function DrawPad({
                     aria-pressed={color === swatch}
                     onClick={() => setColor(swatch)}
                     className={cn(
-                      'size-7 rounded-full border-2 transition-transform duration-150 active:scale-90',
+                      'size-7 rounded-full border-2 transition-transform duration-150 active:scale-[0.96]',
                       color === swatch ? 'border-text' : 'border-transparent',
                     )}
                     style={{ backgroundColor: swatch }}

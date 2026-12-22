@@ -308,7 +308,7 @@ export function MessageList({
         <button
           type="button"
           onClick={() => end.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
-          className="elev-2 absolute bottom-4 right-4 flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[14px] font-medium text-text transition-transform duration-150 active:scale-95"
+          className="elev-2 absolute bottom-4 right-4 flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[14px] font-medium text-text transition-transform duration-150 active:scale-[0.98]"
         >
           <ArrowDown size={15} strokeWidth={2.2} />
           Latest

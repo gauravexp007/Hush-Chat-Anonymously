@@ -252,7 +252,7 @@ export function ClubExplorer({
                       type="button"
                       onClick={() => void join(club)}
                       disabled={busyId === club.id}
-                      className="flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-[14px] font-semibold text-accent-ink transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                      className="flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-[14px] font-semibold text-accent-ink transition-transform duration-150 active:scale-[0.98] disabled:opacity-50"
                     >
                       {busyId === club.id ? (
                         <Loader2 size={13} className="animate-spin" />
@@ -293,7 +293,7 @@ export function ClubExplorer({
                               type="button"
                               onClick={() => void decide(club, request, 'approve')}
                               aria-label={`Approve ${request.mask}`}
-                              className="grid size-7 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-150 active:scale-90"
+                              className="grid size-7 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-150 active:scale-[0.96]"
                             >
                               <Check size={13} strokeWidth={3} />
                             </button>

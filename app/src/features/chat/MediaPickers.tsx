@@ -49,7 +49,7 @@ export function StickerSheet({
                   type="button"
                   onClick={() => onPick(sticker)}
                   aria-label={`Send sticker ${sticker}`}
-                  className="grid h-11 place-items-center rounded-sm text-[28px] leading-none transition-colors duration-100 hover:bg-surface2 active:scale-90"
+                  className="grid h-11 place-items-center rounded-sm text-[28px] leading-none transition-colors duration-100 hover:bg-surface2 active:scale-[0.97]"
                 >
                   {sticker}
                 </button>
@@ -208,7 +208,7 @@ export function DrawingBoard({
                       aria-pressed={color === swatch}
                       onClick={() => setColor(swatch)}
                       className={cn(
-                        'size-7 rounded-full border-2 transition-transform duration-150 active:scale-90',
+                        'size-7 rounded-full border-2 transition-transform duration-150 active:scale-[0.96]',
                         color === swatch ? 'border-text' : 'border-transparent',
                       )}
                       style={{ backgroundColor: swatch }}

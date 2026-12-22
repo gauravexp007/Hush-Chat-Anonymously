@@ -221,7 +221,7 @@ export function EmojiPicker({ onPick, onClose, className }: PickerProps) {
                   duration: 0.16,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="grid size-10 shrink-0 place-items-center rounded-sm text-[26px] leading-none transition-colors duration-100 hover:bg-surface2 focus-visible:bg-surface2 active:scale-90"
+                className="grid size-10 shrink-0 place-items-center rounded-sm text-[26px] leading-none transition-colors duration-100 hover:bg-surface2 focus-visible:bg-surface2 active:scale-[0.97]"
               >
                 {entry.emoji}
               </motion.button>
