@@ -439,9 +439,10 @@ export function AuthScreen({
           enter ? { opacity: 1, x: 0 } : reduced ? { opacity: 0 } : { opacity: 0, x: 38 }
         }
         transition={{ duration: 0.95, delay: enter ? 0.3 : 0, ease: FLOW_EASE }}
-        className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10"
+        className="flex min-h-dvh flex-col justify-center px-5 py-8 sm:px-10 lg:px-8 xl:px-12"
       >
-        <div className="mx-auto w-full max-w-[392px]">
+        <div className="mx-auto w-full max-w-[392px] lg:max-w-[404px] lg:rounded-[26px] lg:border lg:border-line lg:bg-surface/70 lg:px-7 lg:py-8 lg:shadow-[0_28px_70px_-34px_rgba(0,0,0,0.55)]"
+        >
           <div className="mb-9 flex items-center gap-2.5 lg:hidden">
             <HushMark className="size-9" />
             <span className="luxe-word luxe-letter text-[36px] leading-none">hush</span>
